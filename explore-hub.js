@@ -127,7 +127,7 @@
         frameWrap.hidden = false;
         window.FCLoad?.startMatch(m === "online");
         window.FluffyAudio?.setExploreScene?.('explore');
-        frameWrap.innerHTML = '<iframe id="exFrame" title="絨語祕境・永夜祕境對局" src="explore.html?v=' + encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content || '0.18.0') + '" allow="fullscreen"></iframe>';
+        frameWrap.innerHTML = '<iframe id="exFrame" title="絨語祕境・永夜祕境對局" src="explore.html?v=' + encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content || '0.18.1') + '" allow="fullscreen"></iframe>';
         frameWrap.dataset.mode = m;
         try {
             window.FluffyAudio?.effect?.("click");
@@ -138,13 +138,13 @@
         boot: () => boot,
         assetsReady: async () => { await window.FCLoad?.matchReady(); },
         assetProgress: (n,total)=>window.FCLoad?.progress(n,total),
-        assetsFailed: msg=>window.FCLoad?.error("祕境資源尚未載入："+msg,()=>window.FCExploreBridge.reload()),
+        assetsFailed: msg=>window.FCLoad?.matchFailed?.("祕境載入失敗："+msg),
         reload: async ()=>{
             if(!boot)return;
             window.FCLoad?.startMatch(false);
             try{if(boot.mode==="online"&&room){const res=await api("view",{roomId:room.id});if(!res.ok||!res.room)throw Error(res.error||"無法重連對局");room=res.room;boot.room=room;}
-                const frame=frameWrap.querySelector("iframe");if(frame)frame.src="explore.html?v="+encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content||"0.18.0")+"&retry="+Date.now();
-            }catch(err){window.FCLoad?.error(niceError(err),()=>window.FCExploreBridge.reload());}
+                const frame=frameWrap.querySelector("iframe");if(frame)frame.src="explore.html?v="+encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content||"0.18.1")+"&retry="+Date.now();
+            }catch(err){window.FCLoad?.matchFailed?.(niceError(err));}
         },
         action: async (revision, action, payload) => { if (!room)
             throw Error("沒有房間"); const id = room.id, res = await api("action", { roomId: id, revision, action, payload }); if (room?.id === id && res.room && res.room.revision >= room.revision)
@@ -615,7 +615,7 @@
         readInfo().catch(() => { }); }, 1200); return v; };
     const oldLogin = showLogin;
     showLogin = function () { stopWatch(); active = false; serial++; cancelPending=false;cancelBusy=false;room = null; lastInfo = null; lastInfoOwner = null; treeEpoch++; growthQueue = []; el.hidden = true; window.FCChat?.close(); frameWrap.hidden = true; frameWrap.innerHTML = ""; boot = null; window.FluffyAudio?.setExploreScene?.(null); return oldLogin(); };
-    document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x => x.textContent = "永夜祕境 · V" + (document.querySelector('meta[name="fc-version"]')?.content || "0.18.0"));
+    document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x => x.textContent = "永夜祕境 · V" + (document.querySelector('meta[name="fc-version"]')?.content || "0.18.1"));
     document.title = "絨語祕境｜永夜祕境";
     document.querySelectorAll("button").forEach(b => { if (/殘局挑戰/.test(b.textContent) && b.id !== "fcTrialButton")
         b.hidden = true; });
