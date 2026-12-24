@@ -137,7 +137,7 @@
         const equipped = profile.equippedDecor?.['牌桌'];
         const tableSkin = profile.ownedDecor?.includes(equipped) && ['electronicTable', 'goddessTable'].includes(equipped) ? equipped : 'wood';
         const tableArt = tableSkin === 'electronicTable' ? window.WISH_ART?.table : tableSkin === 'goddessTable' ? 'assets/goddess-table.gif' : null;
-        return { mode: m, n, pet: r, adult: adult(r), reason: profile.talent || "free", reasonLevel: skillLevel(), reasonNodes: currentReasonTree().nodes, name: profile.name, tableSkin, tableArt };
+        return { mode: m, n, pet: r, adult: adult(r), reason: profile.talent || "free", reasonLevel: skillLevel(), reasonNodes: currentReasonTree().nodes, name: profile.name, avatar: profile.avatar, frame: profile.equippedDecor?.["頭像框"], tableSkin, tableArt };
     }
     function launch(m, n, r, serverRoom = null) {
         window.FCEnterLandscape?.();
@@ -157,6 +157,8 @@
     }
     window.FCExploreBridge = {
         boot: () => boot,
+        travelerFrameAssets: () => (window.WISH_ART?.avatars || []).filter(x=>typeof x==="string").map(x=>new URL(x,document.baseURI).href),
+        travelerInfo: async i=>{const c=db();if(!c)return null;const {data,error}=await c.rpc('fc_traveler184',{p_room:boot?.mode==='online'?(boot?.room?.id||room?.id):null,p_index:i});if(error)throw Error(error.message);return {...data,rank:rankReward(data.points||0).name};},
         assetsReady: async () => { await window.FCLoad?.matchReady(); },
         assetProgress: (n,total)=>window.FCLoad?.progress(n,total),
         assetsFailed: msg=>window.FCLoad?.matchFailed?.("祕境載入失敗："+msg),
