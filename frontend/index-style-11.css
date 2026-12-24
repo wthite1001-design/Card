@@ -1,0 +1,106 @@
+
+/* V0.14.6 — keep all controls within reach and give the forest art room. */
+#fcAdminAccess[hidden],#fcCloudAdmin,#hubControl{display:none!important}
+#fcAdminAccess{border:1px solid #ebcc88;background:linear-gradient(135deg,#745031,#48351f);color:#fff4d8;font-weight:800;min-height:44px;justify-content:space-between}
+#fcAdminAccess .fc-admin-entry-state{font-size:11px;color:#f9e2a6;font-weight:600;text-align:right;margin-left:auto}
+#home .fc-social-quick:has(#fcAdminQuick:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+#home .fc-social-quick #fcAdminQuick{grid-column:auto;min-width:0}
+#home .fc-social-quick #fcAdminQuick strong{white-space:normal}
+#lobbyDrawer .fc-app-nudge{font-size:11px;text-align:left;color:#f6e4bf;line-height:1.5;padding:0 4px;margin:3px 0}
+#dialog .fc-admin-access-info{display:grid;gap:9px;color:#f8e9d0;line-height:1.6}
+#dialog .fc-admin-access-info input{width:100%;font-size:13px;min-width:0;color:#36281e;background:#fff8e9;border:1px solid #c9b48d;border-radius:8px;padding:9px}
+#dialog .fc-admin-access-info p{overflow-wrap:anywhere;color:inherit}
+#dialog .fc-admin-access-info label{font-weight:700;color:inherit}
+@media (orientation:portrait) and (max-width:879px){
+ #home.home{display:block;overflow-y:auto;overflow-x:hidden;scroll-padding-top:54px;overscroll-behavior-y:contain}
+ #home .homebox{height:auto;min-height:100%;justify-content:flex-start!important;align-items:stretch;gap:7px;padding:7px 10px calc(10px + env(safe-area-inset-bottom));margin:0 auto;max-width:620px}
+ #home .lobby-toolbar{position:sticky;top:0;z-index:8;flex-wrap:nowrap;gap:5px;min-width:0;padding:5px 4px;background:#30243ce6;border-radius:13px;border:1px solid #edd4b780;box-shadow:0 3px 10px #2b19393b;backdrop-filter:blur(8px)}
+ #home .lobby-shortcuts{flex:none;gap:4px}
+ #home .lobby-icon{min-width:36px;min-height:41px;padding:3px 4px;gap:1px}
+ #home .lobby-icon svg{width:18px;height:18px}
+ #home .lobby-icon span{font-size:10px;line-height:1.1}
+ #home .lobby-funds{min-width:0;max-width:calc(100% - 122px);gap:3px;padding:5px 4px;flex-wrap:wrap;justify-content:flex-end;font-size:11px;line-height:1.15}
+ #home .lobby-funds .currency-amount{gap:2px}
+ #home .lobby-funds .currency-icon{width:19px!important;height:19px!important}
+ #home .hub-header{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:nowrap;min-width:0}
+ #home .hub-profile{flex:1;min-width:0;padding:4px 7px;gap:7px;max-width:100%}
+ #home .hub-profile>div{min-width:0}
+ #home .hub-profile strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+ #home .hub-profile small{font-size:10px;line-height:1.2}
+ #home .hub-profile img,#home .hub-profile .wish-avatar-wrap{width:36px;height:36px;flex:none}
+ #home .hub-right{min-width:0;flex:none}
+ #home #fcServerOnline{padding:6px 8px;gap:4px}
+ #home #fcServerOnline span{font-size:10px}
+ #home #fcServerOnline b{font-size:13px}
+ #home .hub-home-content:not(.hidden){gap:7px;flex:none;min-height:0}
+ #home .fc-social-quick{gap:6px}
+ #home .fc-social-quick button,#home .fc-social-quick #fcAdminQuick{min-height:32px;padding:5px 4px;gap:4px}
+ #home .fc-social-quick button strong{font-size:12px;line-height:1.2}
+ #home .fc-social-quick button>span{font-size:14px}
+ #home .lobby-middle{display:flex;flex-direction:column;flex:none;min-height:0;gap:7px;justify-content:flex-start}
+ #home .lobby-middle .hub-hero{flex:none;min-height:0;gap:4px;padding:4px 3px 3px}
+ #home .lobby-brand h1{font-size:clamp(26px,7.4vw,40px);letter-spacing:.09em;line-height:1.08}
+ #home .lobby-brand small{display:inline-block;font-size:10px;line-height:1.1;padding:3px 8px}
+ #home .lobby-middle .hub-pets{flex:none;height:clamp(112px,24dvh,202px);max-height:none;width:100%;margin:0}
+ #home .lobby-middle .hub-pets img{width:100%;height:100%;max-height:100%;max-width:100%;object-fit:contain}
+ #home .equipped-line{min-width:0;max-width:100%;padding:5px 8px;gap:7px}
+ #home .equipped-line strong{font-size:14px;line-height:1.2}
+ #home .equipped-line small{font-size:10px}
+ #home .equipped-line button{min-height:34px;font-size:12px;white-space:nowrap;padding:5px 8px}
+ #home #hubTalent{font-size:11px;line-height:1.3;padding:3px 7px}
+ #home .lobby-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:100%;gap:7px;margin:0;padding:0}
+ #home #fcCloudStatus{grid-column:1/-1;order:-5;justify-self:center;max-width:100%;background:#42314cdb;color:#fff2d6!important;border-radius:10px;padding:3px 9px;font-size:11px;line-height:1.25;text-shadow:none}
+ #home #fcCloudStatus:empty{display:none}
+ #home #hubGame{order:1}
+ #home #hubOnline{order:2}
+ #home #fcTrialButton{order:3}
+ #home #fcLeaderboardBtn{order:4}
+ #home .lobby-battle,#home #fcLeaderboardBtn{min-width:0;width:100%;min-height:clamp(59px,9dvh,75px);padding:7px 5px!important;gap:3px;border-radius:13px;text-align:center;justify-items:center;align-content:center}
+ #home .lobby-battle strong,#home #fcLeaderboardBtn strong{font-size:clamp(14px,4.25vw,18px);line-height:1.2;white-space:normal}
+ #home .lobby-battle small,#home #fcLeaderboardBtn small{font-size:10px;line-height:1.3;white-space:normal}
+ #home #fcLeaderboardBtn{display:flex;gap:5px;justify-content:center;align-items:center}
+ #home #fcLeaderboardBtn .fc-cup{font-size:20px}
+ #home #fcLeaderboardBtn .fc-board-title{flex:none;min-width:0;gap:3px;text-align:center}
+ #home #fcLeaderboardBtn .fc-board-arrow{display:none}
+ #home #hubNotice{padding:4px 7px;font-size:10px;line-height:1.25;max-width:100%;text-align:center}
+}
+@media (orientation:portrait) and (max-width:350px){
+ #home .homebox{padding-left:6px;padding-right:6px}
+ #home .lobby-icon{min-width:32px}
+ #home .lobby-funds{max-width:calc(100% - 109px)}
+ #home .lobby-funds .currency-icon{width:16px!important;height:16px!important}
+ #home #fcLeaderboardBtn .fc-cup{font-size:17px}
+}
+@media (orientation:portrait) and (max-height:680px) and (max-width:879px){
+ #home .homebox{gap:5px}
+ #home .lobby-middle .hub-pets{height:clamp(98px,21dvh,150px)}
+ #home .lobby-brand h1{font-size:27px}
+ #home .hub-home-content:not(.hidden),#home .lobby-middle{gap:5px}
+ #home .lobby-battle,#home #fcLeaderboardBtn{min-height:57px}
+}
+
+
+
+
+#dialog #fcAdminResult{margin:5px 0;padding:10px 12px;border:1px solid #a9c4ac;background:#294638;color:#f5ffe9!important;border-radius:11px;line-height:1.6;overflow-wrap:anywhere;font-size:13px}
+#dialog #fcAdminResult:empty{display:none}
+#dialog #fcAdminResult[data-kind="error"]{border-color:#edb28e;background:#55302a;color:#fff1df!important}
+#dialog #fcAdminResult[data-kind="warn"]{border-color:#ebc174;background:#4b391c;color:#fff3cc!important}
+#dialog #fcAdminResult[data-kind="success"]{border-color:#a9dc90;background:#28492f;color:#edffda!important}
+#dialog #fcAdminSendPreview{padding:12px;border:1px solid #e9ca88;border-radius:14px;background:#3b3027;color:#fff1d3!important;display:grid;gap:9px}
+#dialog #fcAdminSendPreview h3,#dialog #fcAdminPreviewText{color:#fff1d3!important}
+#dialog #fcAdminPreviewText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:13px}
+#dialog #fcAdminSendPreview button{width:100%;min-height:44px}
+#dialog #fcAdminSendPreview[hidden],#dialog #fcAdminEditSend[hidden],#dialog #fcAdminSend[hidden]{display:none!important}
+#dialog #fcAdminSelf{min-height:36px;padding:6px 10px;margin:4px 0}
+
+
+
+#dialog .fc-trial-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dialog .fc-trial-grid button{min-height:62px;display:grid;grid-template-columns:25px minmax(0,1fr);gap:2px 6px;align-items:center;text-align:left;background:#f6eed9;color:#352a24;border:1px solid #b79b60;border-radius:11px;padding:8px}
+#dialog .fc-trial-grid button b{grid-row:span 2;font-size:17px;text-align:center}
+#dialog .fc-trial-grid button small{color:#523b29!important;letter-spacing:0;line-height:1.4;font-size:12px}
+#dialog .fc-trial-grid button small:last-child{color:#966920!important}
+#dialog .fc-trial-goals{display:grid;gap:5px;color:#f9ebd1}
+#dialog .fc-trial-goals>div{padding:6px 8px;background:#2c412f;border:1px solid #9d8c6480;color:#fff0d2;border-radius:7px;font-size:13px;text-align:left}
+#dialog .fc-trial-goals>div.ok{background:#325e3b;border-color:#afd18c;color:#f0ffd7}

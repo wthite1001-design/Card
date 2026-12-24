@@ -1,0 +1,29 @@
+
+#home #fcTravelerID{font-size:10px;line-height:1.35;color:#ffe8ad;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fc-social-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;flex:none}
+#home .fc-social-quick button{position:relative;min-height:41px;border:1px solid #e5d1a1;background:linear-gradient(135deg,#4d6750,#304c3b);color:#fff3d8;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;box-shadow:0 3px 9px #36273a41;padding:7px}
+#home .fc-social-quick button:nth-child(2){background:linear-gradient(135deg,#77608c,#4e3c68)}
+.fc-social-quick button>span{font-size:19px;line-height:1.1}.fc-social-quick button>strong{font-size:15px;color:#fff2cf}
+.fc-social-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:2px 5px;border-radius:20px;background:#b64e3e;color:#fff8e9;font-size:11px}
+.fc-social-id{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid #dfc286a0;border-radius:11px;background:#3b4e32;color:#fff2ca}
+.fc-social-id b{font-variant-numeric:tabular-nums;color:#ffe8a0;display:block;letter-spacing:.12em;font-size:22px}.fc-social-id span{font-size:11px}.fc-social-id button{flex:none;font-size:12px;min-height:35px}
+.fc-social-search{display:flex;align-items:center;gap:6px}.fc-social-search input{flex:1;min-width:0!important;width:0!important}.fc-social-search button{flex:none;white-space:nowrap;font-size:12px}
+#fcFriendsBody,#fcMailBody,#fcPostFriends{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fc-social-section h3,#fcPostFriends h3{margin:7px 0;font-size:15px;color:#fff0c6}.fc-social-section h3 small{color:#d0c49a;font-size:11px;font-weight:normal}
+.fc-social-person{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;background:#2b4433d9;border:1px solid #b5a47180;border-radius:10px;padding:7px;margin:4px 0;color:#f3e6c4}
+.fc-social-person img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 2px 3px #0004)}
+.fc-social-name{min-width:0;overflow-wrap:anywhere}.fc-social-name strong{display:block;color:#fff2ca;font-size:13px}.fc-social-name small{display:block;font-size:10px;color:#cbbf9b;line-height:1.4}
+.fc-social-name .fc-social-live{color:#b1ecab}.fc-social-person-actions{display:flex;flex-direction:column;gap:4px;align-items:stretch}.fc-social-person-actions button{padding:4px 8px;min-height:29px;font-size:11px;white-space:nowrap}.fc-social-person-actions small{font-size:10px;color:#e6dabb}
+.fc-social-empty{font-size:12px;color:#e3d3b5;margin:6px 0;padding:8px;border:1px dashed #c3a87875;border-radius:8px;text-align:center}
+.fc-social-invite{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:5px;padding:8px;margin:4px 0;background:#334c34;border:1px solid #c6b477;border-radius:10px}.fc-social-invite strong,.fc-social-invite small{display:block;overflow-wrap:anywhere}.fc-social-invite strong{font-size:12px}.fc-social-invite small{font-size:10px;color:#ddcda8}.fc-social-invite button{font-size:11px;padding:5px 7px}
+.fc-mail-top,.fc-mail-pages{display:flex;align-items:center;justify-content:space-between;gap:8px}.fc-mail-top p{font-size:12px;margin:0}.fc-mail-top button,.fc-mail-pages button{font-size:11px;padding:5px 8px;white-space:nowrap}
+#dialog .fc-mail-row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:1px solid #ad957180;background:#364733;padding:10px;border-radius:10px;min-width:0}
+#dialog .fc-mail-row.unread{border-color:#e2c77f;background:linear-gradient(135deg,#68573c,#3a5034)}.fc-mail-row span{min-width:0;overflow-wrap:anywhere}.fc-mail-row strong,.fc-mail-row small{display:block;color:#fef0d4}.fc-mail-row strong{font-size:14px}.fc-mail-row small{font-size:10px;color:#dbcbac}
+.fc-mail-detail{background:#2b4232;border:1px solid #bfa77593;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;color:#fff0cd}.fc-mail-detail p{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0;font-size:14px;line-height:1.65}.fc-mail-detail small{color:#ddcba7;font-size:11px}.fc-mail-detail h3{font-size:14px;margin:0}
+.fc-rewards{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fc-reward-chip{display:inline-block;border:1px solid #c5a871;border-radius:8px;padding:5px 8px;background:#5d4e2f;color:#fff0b9;font-size:11px;overflow-wrap:anywhere}
+#dialog #fcAdminBody{resize:vertical;width:100%;min-height:78px;font-family:inherit;font-size:14px;color:#fff2c9;background:#263d2c;border:1px solid #b6a16f;border-radius:9px;padding:8px}#dialog select{max-width:100%;color:#fff2d1;background:#294031;border:1px solid #b9a572;border-radius:8px;padding:7px}
+.fc-admin-items{display:grid;grid-template-columns:minmax(0,1fr) 76px auto;gap:5px;align-items:center}.fc-admin-items input{min-width:0;width:100%!important}.fc-admin-items button{font-size:12px;white-space:nowrap}
+#fcAdminPlayers{display:grid;gap:4px;max-height:180px;overflow:auto}#fcAdminPlayers button{text-align:left;font-size:11px;padding:5px 8px;overflow-wrap:anywhere}
+#fcAdminTargetPreview{font-size:12px;color:#ffe6a7;padding:4px 0}
+@media(max-width:360px){.fc-social-person{grid-template-columns:37px minmax(0,1fr) auto;gap:4px}.fc-social-person img{width:37px;height:37px}.fc-social-person-actions button{padding:4px 5px}.fc-social-name small{font-size:9px}#home #fcTravelerID{font-size:9px}}
+@media(max-height:500px) and (orientation:landscape){#home .fc-social-quick button{min-height:30px;padding:4px}#home .fc-social-quick button>strong{font-size:12px}}
