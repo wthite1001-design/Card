@@ -35,7 +35,7 @@
             shell('<h2>森林女神</h2><p>Google 登入後，才能向森林女神祈願、解鎖限定獎品及領取成就獎勵。訪客仍可遊玩單機探索。</p>');
             return;
         }
-        shell('<div class="fc-tip-head"><img src="' + window.FC_GODDESS + '"><p>女神正在整理你的旅人紀錄……</p></div>');
+        shell('<div class="fc-tip-head"><img src="assets/assets/exploration/supplies/goddess.png"><p>女神正在整理你的旅人紀錄……</p></div>');
         try {
             const x = await rpc('fluffy_goddess_status');
             if (seq !== navEpoch || modalType !== 'fcGoddess')
@@ -186,8 +186,39 @@
         if (rare.some(x => x[0] === k)) {
             tryReveal(!inBattle);
         }
+        else if (k === 'thanks')
+            showThanks(owner, Number(data.status?.total) || 0);
         else
-            toast(data.replay && k === 'thanks' ? '獎勵已領取' : k === 'thanks' ? '森林女神：願你旅途平安！' : '獲得 ' + rewards[k] + ' ×' + n, 3500);
+            toast('獲得 ' + rewards[k] + ' ×' + n, 3500);
+    }
+    const blessingLines = [
+        '旅人，願你今天走過的每一步，都有森林的微光陪伴。',
+        '即使此刻沒有帶走珍寶，也請記得，你已經值得被溫柔以待。',
+        '雪花落下時，不妨停下來喘口氣。森林會等你。',
+        '願你的魔獸陪伴你，在漫長的旅途中找到屬於自己的安寧。',
+        '有些好事需要一點時間發芽。願你保持期待，也照顧好自己。',
+        '今晚的星光會替你照亮小路，願你平安歸來。',
+        '旅途並不總是順利，但你已經走得很遠了。辛苦了，旅人。',
+        '我沒有珍寶要交給你，卻能為你留下一份祝願：願你心中永遠有溫暖。',
+        '在森林裡，休息也是一種勇氣。願你擁有一個自在的今天。',
+        '願你下一次踏入祕境時，遇見出乎意料的美麗風景。',
+        '請把這一刻的安靜帶走吧。願你身邊一直有值得珍惜的陪伴。',
+        '無論前方通往何處，願你保有自己的步調，也保有笑容。'
+    ];
+    function showThanks(owner, number) {
+        if (owner !== activeAccount || reveal) return;
+        const el = document.createElement('div');
+        el.className = 'fc-goddess-reveal fc179-thanks';
+        el.setAttribute('role','dialog');
+        el.setAttribute('aria-modal','true');
+        el.setAttribute('aria-label','森林女神的祝福');
+        const line = blessingLines[Math.max(0, Math.floor(number)-1) % blessingLines.length];
+        el.innerHTML = '<div class="fc179-thanks-art"><img src="assets/assets/exploration/supplies/goddess.png" alt="森林女神"></div><div class="fc179-thanks-copy"><h2>森林女神</h2><p>「' + esc(line) + '」</p><small>女神的祝福・本次沒有獲得道具</small><button type="button">收下祝福</button></div>';
+        document.body.append(el);
+        reveal = el;
+        const button = el.querySelector('button');
+        button.onclick = () => { el.remove(); if (reveal === el) reveal = null; tryReveal(true); };
+        button.focus();
     }
     function showReveal(k, owner) {
         const item = rare.find(x => x[0] === k);

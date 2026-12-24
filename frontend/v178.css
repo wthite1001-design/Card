@@ -1,19 +1,98 @@
 .fc178-sprite{display:inline-block;flex:0 0 auto;width:52px;aspect-ratio:1;background-repeat:no-repeat;background-size:400% 300%;background-position:var(--sx) var(--sy);vertical-align:middle}.fc178-sprite.entry{background-image:url("../assets/assets/exploration/supplies/entry.png")}.fc178-sprite.battle{background-image:url("../assets/assets/exploration/supplies/battle.png")}.fc178-supply-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fc178-item,.fc178-shopline{display:flex!important;align-items:center;gap:9px;text-align:left!important;min-width:0}.fc178-item span:last-child{min-width:0;overflow-wrap:anywhere}.fc178-item small{display:block}.fc178-shopline>div{flex:1;min-width:0}.fc178-shopline button{flex:none}.fc178-shopline strong,.fc178-shopline small{display:block}.fc178-sprite+div{min-width:0}.fc178-deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px}.fc178-deck article{display:flex;align-items:center;gap:10px;border:1px solid #b9a17d;padding:8px;border-radius:10px;background:#202b40;color:#fff3dc}.fc178-deck img{height:112px;width:78px;object-fit:contain;border-radius:6px;flex:none}.fc178-deck p{font-size:14px;line-height:1.45;margin:4px 0}.fc178-deck b{font-size:16px}.fc178-deck-tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.fc178-deck-tools button{padding:6px 10px}.fc178-goddess .fc-tip-head{background:none!important}.fc178-goddess .fc-tip-head img{width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important;border-radius:12px!important;filter:none!important}.fc178-goddess .fc-tip-head h2,.fc178-goddess .fc-tip-head p{color:#fff0d4!important;text-shadow:0 1px 2px #121923!important}.fc178-goddess .fc-bless-grid{background:none!important}.fc178-supply-grid button{min-height:58px}
-#home .hub-profile .wish-avatar-wrap,.wish-sample-avatar{position:relative!important;display:block!important;width:clamp(46px,8vh,74px)!important;height:clamp(46px,8vh,74px)!important;flex:0 0 auto!important;aspect-ratio:1;overflow:visible!important;isolation:isolate}
-.wish-sample-avatar{width:110px!important;height:110px!important;margin-inline:auto}
-#home .hub-profile .wish-avatar-wrap>img:first-child,.wish-sample-avatar>img:first-child{position:absolute!important;inset:16%!important;width:68%!important;height:68%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;transform:none!important;margin:0!important;border-radius:50%!important;z-index:1}
-#home .hub-profile .wish-avatar-wrap>.wish-avatar-art,#home .hub-profile .wish-avatar-wrap>.fc-goddess-frame-preview,.wish-sample-avatar>.wish-animate-avatar,.wish-sample-avatar>.fc-goddess-frame-preview{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;object-fit:contain!important;border:0!important;border-radius:0!important;margin:0!important;z-index:2}
 #modal,#dialog,.gt-shell,.gt-scroll{min-height:0!important}#dialog,.gt-shell{max-height:calc(var(--fc-h) - 16px)!important;overflow:auto!important}.gt-scroll{overscroll-behavior:contain}
 
 #dialog #fcBlessingPage .fc178-goddess .fc-tip-head{display:flex!important;flex-direction:column!important;background:none!important;box-shadow:none!important;border:none!important}
 #dialog #fcBlessingPage .fc178-goddess .fc-tip-head img{width:100%!important;height:auto!important;max-height:calc(var(--fc-h)*.58)!important;object-fit:contain!important;background:none!important}
 #dialog #fcBlessingPage .fc178-goddess .fc-tip-head h2,#dialog #fcBlessingPage .fc178-goddess .fc-tip-head p{color:#f7eedb!important;text-shadow:none!important}
-#home .hub-profile .wish-avatar-wrap:not(.wish-avatar-on):not(:has(.fc-goddess-frame-preview))>img:first-child{inset:0!important;width:100%!important;height:100%!important}
-#home .hub-profile .wish-avatar-wrap .wish-avatar-art{object-position:center!important}.orderChip>img{border-radius:50%;object-fit:cover}.fc178-ailment{color:#ffbd99!important}
 html.fc-sideways #dialog, html.fc-sideways .gt-shell{width:min(900px,calc(var(--fc-w) - 24px))!important;max-height:calc(var(--fc-h) - 16px)!important}
 
 .fc178-dialog{position:fixed;inset:0;z-index:2147483640;display:grid;place-items:center;background:#101521c9;padding:12px}.fc178-dialog form{width:min(500px,95%);max-height:calc(var(--fc-h) - 24px);overflow:auto;padding:20px;border-radius:16px;border:1px solid #c8ae7c;background:#202a3c;color:#fff3e0;box-shadow:0 10px 40px #0008}.fc178-dialog h3{margin:0 0 10px;font-size:20px}.fc178-dialog p{font-size:16px;line-height:1.55}.fc178-dialog input{width:100%;margin:6px 0 14px}.fc178-dialog .row{justify-content:flex-end}
-/* Position the portrait in the actual transparent aperture of each illustrated frame. */
-#home #profileBtn .wish-avatar-wrap.wish-avatar-on #playerAvatar,.wish-sample-avatar:has(.wish-animate-avatar)>img:first-child{inset:auto!important;left:23%!important;top:34%!important;width:56%!important;height:52%!important}
-#home #profileBtn .wish-avatar-wrap:has(.fc-goddess-frame-preview) #playerAvatar,.wish-sample-avatar:has(.fc-goddess-frame-preview)>img:first-child{inset:auto!important;left:16%!important;top:19%!important;width:67%!important;height:66%!important}
-.wish-sample-avatar.basic>img:first-child{inset:0!important;width:100%!important;height:100%!important}
+.orderChip>img{border-radius:50%;object-fit:cover}.fc178-ailment{color:#ffbd99!important}
+
+/* The portrait and illustrated frame share one isolated coordinate system.
+   Only the outer shell receives the responsive size; nested art uses percentages. */
+#home #profileBtn > .wish-avatar-wrap {
+  --portrait-x:50%;--portrait-y:50%;--portrait-w:100%;--portrait-h:100%;
+  position:relative!important;display:block!important;
+  width:clamp(46px,calc(var(--fc-h)*.092),75px)!important;
+  height:clamp(46px,calc(var(--fc-h)*.092),75px)!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  flex:0 0 auto!important;align-self:center!important;box-sizing:border-box!important;
+  aspect-ratio:1!important;overflow:visible!important;isolation:isolate!important;
+  padding:0!important;margin:0!important;transform:none!important;border:0!important;
+}
+#dialog .wish-sample-avatar {
+  --portrait-x:50%;--portrait-y:50%;--portrait-w:100%;--portrait-h:100%;
+  position:relative!important;display:block!important;width:112px!important;height:112px!important;
+  aspect-ratio:1!important;flex:0 0 auto!important;box-sizing:border-box!important;
+  overflow:visible!important;isolation:isolate!important;padding:0!important;margin:0 auto!important;transform:none!important;
+}
+/* Animated art has ears above the transparent aperture. Use measured aperture centers. */
+#home #profileBtn > .wish-avatar-wrap:has(.wish-avatar-art),#dialog .wish-sample-avatar:has(.wish-animate-avatar) {
+  --portrait-x:50.8%;--portrait-y:60%;--portrait-w:54%;--portrait-h:47%;
+}
+#home #profileBtn > .wish-avatar-wrap:has(.fc-goddess-frame-preview),#dialog .wish-sample-avatar:has(.fc-goddess-frame-preview) {
+  --portrait-x:50%;--portrait-y:52%;--portrait-w:64%;--portrait-h:62%;
+}
+/* Preserve frame-specific position as it animates. */
+:is(#home #profileBtn > .wish-avatar-wrap,#dialog .wish-sample-avatar):has(>img[src*="89ea5b6e60518dd80185"]) {--portrait-x:51.6%;--portrait-y:60%}
+:is(#home #profileBtn > .wish-avatar-wrap,#dialog .wish-sample-avatar):has(>img[src*="826aa47fe27ea08a04ea"]) {--portrait-x:50.6%;--portrait-y:60.2%}
+:is(#home #profileBtn > .wish-avatar-wrap,#dialog .wish-sample-avatar):has(>img[src*="ac65833d2bbebe96c39b"]) {--portrait-x:49.5%;--portrait-y:59.2%}
+:is(#home #profileBtn > .wish-avatar-wrap,#dialog .wish-sample-avatar):has(>img[src*="4af2f17b987b4ab0fbf4"]) {--portrait-x:50.5%;--portrait-y:60%}
+:is(#home #profileBtn > .wish-avatar-wrap,#dialog .wish-sample-avatar):has(>img[src*="e557002288199b86cfbe"]) {--portrait-x:52.2%;--portrait-y:60.8%}
+:is(#home #profileBtn > .wish-avatar-wrap,#dialog .wish-sample-avatar):has(>img[src*="0f476f83fa3d3677768f"]) {--portrait-x:51.4%;--portrait-y:60.5%}
+:is(#home #profileBtn > .wish-avatar-wrap,#dialog .wish-sample-avatar):has(>img[src*="9f4a95541f4a419a7263"]) {--portrait-x:50.3%;--portrait-y:60.3%}
+#home #profileBtn > .wish-avatar-wrap > #playerAvatar,#dialog .wish-sample-avatar > img:first-child {
+  position:absolute!important;inset:auto!important;left:var(--portrait-x)!important;top:var(--portrait-y)!important;
+  width:var(--portrait-w)!important;height:var(--portrait-h)!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;display:block!important;object-fit:cover!important;object-position:center!important;
+  transform:translate(-50%,-50%)!important;border-radius:50%!important;box-sizing:border-box!important;
+  box-shadow:none!important;filter:none!important;z-index:3!important;
+}
+#home #profileBtn > .wish-avatar-wrap:has(>img:is(.wish-avatar-art,.fc-goddess-frame-preview)) > #playerAvatar,
+#dialog .wish-sample-avatar:has(>img:is(.wish-animate-avatar,.fc-goddess-frame-preview)) > img:first-child {
+  border:0!important;background:transparent!important;clip-path:ellipse(50% 50% at center)!important;
+}
+#home #profileBtn > .wish-avatar-wrap > img:is(.wish-avatar-art,.fc-goddess-frame-preview),
+#dialog .wish-sample-avatar > img:is(.wish-animate-avatar,.fc-goddess-frame-preview) {
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;display:block!important;
+  object-fit:contain!important;object-position:center!important;transform:none!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  filter:none!important;pointer-events:none!important;z-index:1!important;
+}
+#home #profileBtn > .wish-avatar-wrap:not(:has(>img:is(.wish-avatar-art,.fc-goddess-frame-preview))) > #playerAvatar {
+  border-width:2px!important;border-style:solid!important;
+}
+#dialog .wish-sample-avatar.basic>img:first-child{border:0!important}
+
+/* Responsive replacement deck menu: full-size character art, separate preview and equip actions. */
+#dialog .fc179-deck-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:10px 0}
+#dialog .fc179-deck-choice article{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:10px;border:1px solid #968466;border-radius:13px;background:linear-gradient(160deg,#302a40,#1e2a3e);color:#f7eedb}
+#dialog .fc179-deck-choice article.selected{border:2px solid #e8c78b;box-shadow:0 0 0 2px #e8c78b30}
+#dialog .fc179-deck-choice article>img{width:100%!important;height:clamp(74px,calc(var(--fc-h)*.25),150px)!important;object-fit:contain!important;padding:0!important;margin:0!important;max-width:165px;background:none;border:0}
+#dialog .fc179-deck-choice article>strong{font-size:16px;text-align:center;line-height:1.25}
+#dialog .fc179-deck-choice article>small{color:#ddd2bd;font-size:12px;text-align:center}
+#dialog .fc179-deck-choice article .fc179-actions{display:flex;gap:5px;width:100%;margin-top:auto}
+#dialog .fc179-actions>button{flex:1;min-width:0;padding:8px 5px!important;font-size:13px;white-space:normal}
+#dialog .fc179-deck-head{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:8px 0}
+#dialog .fc179-deck-head button{padding:8px 12px!important}
+#home #equipChange{white-space:nowrap!important;flex-shrink:0!important}
+
+/* A prayer with no item still gets an intentional, readable RPG conversation. */
+.fc-goddess-reveal.fc179-thanks {
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center!important;justify-items:center;
+  gap:clamp(14px,3vw,40px);padding:clamp(12px,3vw,40px)!important;box-sizing:border-box!important;
+  background:linear-gradient(120deg,#1b2b2b,#303244 70%,#181e2a)!important;text-align:left!important;overflow:auto!important;
+}
+.fc179-thanks .fc179-thanks-art{width:100%;height:100%;min-height:0;display:grid;place-items:center}
+.fc179-thanks .fc179-thanks-art img{width:100%!important;height:100%!important;max-width:540px!important;max-height:calc(var(--fc-h,100vh) - 25px)!important;object-fit:contain!important;object-position:center}
+.fc179-thanks .fc179-thanks-copy{width:100%;max-width:510px;box-sizing:border-box;border:1px solid #cfb77e;border-radius:16px;background:#20293cee;padding:clamp(14px,3vw,28px);box-shadow:0 5px 30px #12181880}
+.fc179-thanks .fc179-thanks-copy h2{color:#f8e5b8!important;text-shadow:none!important;font-size:clamp(19px,calc(var(--fc-h)*.055),30px);margin:0 0 12px!important}
+.fc179-thanks .fc179-thanks-copy p{color:#fff5dd!important;font-size:clamp(15px,calc(var(--fc-h)*.045),22px);line-height:1.65;margin:8px 0}
+.fc179-thanks .fc179-thanks-copy small{display:block;color:#cbd4c5!important;font-size:12px;margin:12px 0}
+.fc179-thanks .fc179-thanks-copy button{width:100%;min-height:40px;font-size:16px;margin-top:4px!important}
+#home #fcEventCarousel #fcEventSlide[data-blessing="true"] .fc-event-copy strong{color:#f8e3b8!important;text-shadow:none!important}
+#home #fcEventCarousel #fcEventSlide[data-blessing="true"] .fc-event-copy small{color:#e0d5c8!important;text-shadow:none!important}
