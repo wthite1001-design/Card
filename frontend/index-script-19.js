@@ -46,6 +46,7 @@
             const result = root.requestFullscreen ? root.requestFullscreen() : root.webkitRequestFullscreen();
             if (result && typeof result.then === 'function')
                 await result;
+            if(media('(pointer:coarse)')){try{await screen.orientation?.lock?.('landscape')}catch{}}
             tell('');
             return true;
         }
@@ -154,7 +155,7 @@
         promptNow();
     }
     window.FCFullscreenAfterLogin = () => {
-        if (inApp() || !pref() || !supported())
+        if (inApp() || !pref() || !supported() || media('(pointer:coarse)'))
             return sync();
         autoArmed = true;
         if (navigator.userActivation?.isActive)

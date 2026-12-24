@@ -428,18 +428,18 @@ function makeLogicTrials(E, specs) {
         const a = accounts.filter(a => a.id !== exclude && parse(accountKey(a.id)));
         if (exclude !== guestId && parse(accountKey(guestId)))
             a.push({ id: guestId, name: '森林訪客', hash: '' });
-        if (legacyProfile && !a.length && confirm('發現舊版未綁定帳號的存檔，是否匯入？'))
+        if (legacyProfile && !a.length && await window.FCDialog.confirm('發現舊版未綁定帳號的存檔，是否匯入？'))
             return normalizeProfile(legacyProfile);
-        if (!a.length || !confirm('是否將舊版的本機進度複製到此新帳號？原本的進度會保留。'))
+        if (!a.length || !await window.FCDialog.confirm('是否將舊版的本機進度複製到此新帳號？原本的進度會保留。'))
             return null;
-        const name = prompt('請輸入要匯入的舊帳號名稱：\n' + a.map(x => x.name).join('、'));
+        const name = await window.FCDialog.prompt('請輸入要匯入的舊帳號名稱：\n' + a.map(x => x.name).join('、'));
         if (name === null)
             return null;
         const x = a.find(x => x.name === name);
         if (!x)
             throw Error('找不到這個本機帳號');
         if (x.hash) {
-            const pass = prompt('輸入原本帳號密碼');
+            const pass = await window.FCDialog.prompt('輸入原本帳號密碼','',{password:true});
             if (pass === null || await passHash(pass, x.salt) !== x.hash)
                 throw Error('舊帳號密碼錯誤');
         }
@@ -523,6 +523,7 @@ function makeLogicTrials(E, specs) {
                 schedule();
         }
     }
+    window.FCAdoptGacha = function(receipt,owner){if(!ready||owner!==uid||owner!==activeAccount||!receipt?.profile)throw Error("帳號已變更");if(Number(receipt.revision)<=rev)return;if(busy||blocked||Number(receipt.revision)!==rev+1)throw Error('抽獎已在伺服器結算，請重新登入同步結果');clearTimeout(timer);timer=null;store(owner,receipt.profile);profile=normalizeProfile(receipt.profile);rev=Number(receipt.revision);baseline=signature(snapshot(owner));dirty=false;localStorage.removeItem(pkey(owner));refreshHub();};
     window.FCCloudFlush = async () => { for (let i = 0; i < 6; i++) {
         if (!ready || blocked)
             return false;
@@ -560,7 +561,7 @@ function makeLogicTrials(E, specs) {
                         dirty = true;
                     }
                     else {
-                        if (!confirm('本機與雲端存檔版本不同。確定要讀取雲端？你的本機進度會另外備份，不會直接刪除。'))
+                        if (!await window.FCDialog.confirm('本機與雲端存檔版本不同。確定要讀取雲端？你的本機進度會另外備份，不會直接刪除。'))
                             throw Error('未覆蓋本機進度；請重新登入選擇。');
                         localStorage.setItem('fluffy-cloud-conflict:' + uid + ':' + Date.now(), JSON.stringify(local));
                         localStorage.removeItem(pkey(uid));
@@ -653,7 +654,7 @@ function makeLogicTrials(E, specs) {
             return;
         signingOut = true;
         await sync();
-        if ((dirty || busy || blocked) && !confirm('雲端尚未同步完成，本機進度已保留。確定返回登入畫面？')) {
+        if ((dirty || busy || blocked) && !await window.FCDialog.confirm('雲端尚未同步完成，本機進度已保留。確定返回登入畫面？')) {
             signingOut = false;
             return;
         }

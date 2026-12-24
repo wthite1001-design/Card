@@ -41,7 +41,7 @@
         if (!x.training && !profile.ownedDecks?.includes(x.game.state.players[0].r)) {
             hubModal('未解鎖此牌組', '<p>此舊對局使用尚未持有的魔獸。你可以取得牌組後接續，或放棄舊局。</p><button id="fcLockedBack">返回大廳</button><button id="fcLockedDiscard">放棄舊局</button>');
             $('fcLockedBack').onclick = () => { closeModal(); showHub(); };
-            $('fcLockedDiscard').onclick = () => { if (confirm('確定放棄舊局？不發放獎勵。')) {
+            $('fcLockedDiscard').onclick = async () => { if (await window.FCDialog.confirm('確定放棄舊局？不發放獎勵。')) {
                 remove(slot);
                 closeModal();
                 showHub();
@@ -132,7 +132,7 @@
         }
     };
     $('menu').onclick = () => { if (!g || paused || g.phase === 'choice')
-        return; openModal('menu', '<h2>對局選單</h2><button id="resume" class="primary">繼續對局</button><button id="leave">暫存並返回大廳</button><button id="ruleHelp">競珍規則</button><button id="fcAbandon">放棄本局</button>'); $('resume').onclick = closeModal; $('leave').onclick = () => home(); $('ruleHelp').onclick = rules; $('fcAbandon').onclick = () => { if (!confirm('確定放棄？本局進度與獎勵都不保留。'))
+        return; openModal('menu', '<h2>對局選單</h2><button id="resume" class="primary">繼續對局</button><button id="leave">暫存並返回大廳</button><button id="ruleHelp">競珍規則</button><button id="fcAbandon">放棄本局</button>'); $('resume').onclick = closeModal; $('leave').onclick = () => home(); $('ruleHelp').onclick = rules; $('fcAbandon').onclick = async () => { if (!await window.FCDialog.confirm('確定放棄？本局進度與獎勵都不保留。'))
         return; remove(type()); g = null; window.FCTrial = null; prevHome(); update(); }; };
     const prevReward = rewardMatch;
     rewardMatch = function () {

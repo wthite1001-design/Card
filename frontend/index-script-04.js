@@ -666,7 +666,7 @@ function editProfile() { hubModal('旅人資料', `<div class="profile-edit"><im
     img.close();
 }
 catch {
-    alert('無法讀取這張照片，請選擇一般圖片檔。');
+    await window.FCDialog.alert('無法讀取這張照片，請選擇一般圖片檔。');
 }
 finally {
     loading = false;

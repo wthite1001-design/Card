@@ -48,7 +48,7 @@ window.FC_GODDESS = "assets/890b75928da028f2821f.webp";
     nav.textContent = '森林女神・實戰教學';
     $('drawerHome').after(nav);
     nav.onclick = area;
-    function launch(kind, r, onboarding) {
+    async function launch(kind, r, onboarding) {
         if (kind === 'skill' && !sequence[r]) {
             hubModal('魔獸特色技能・可選', '<h2>' + esc(M[r].name) + '</h2><p>' + esc(E.EASY_TRAITS[r]) + '</p><p>普通對戰每次出價前可打一張牌（或跳過），技能可選擇使用。覺醒後每張普通牌出價＋1，心契第5輪自動發動。</p><button id="fcTeachBack" class="primary">返回教學</button>');
             $('fcTeachBack').onclick = area;
@@ -58,7 +58,7 @@ window.FC_GODDESS = "assets/890b75928da028f2821f.webp";
         if (saved) {
             if (saved.training?.lessonVersion === 3 && saved.training?.kind === kind && saved.training?.r === r && (!onboarding || saved.training.onboarding))
                 return window.FCResumeSaved('training');
-            if (!confirm('已有未完成的教學，是否放棄並開始這場教學？'))
+            if (!await window.FCDialog.confirm('已有未完成的教學，是否放棄並開始這場教學？'))
                 return;
             window.FCDiscardMatch('training');
         }
@@ -230,7 +230,7 @@ window.FC_GODDESS = "assets/890b75928da028f2821f.webp";
 })();
 window.FC_DRAW_ART = { "blue": { "gif": "assets/e3ea5e22f103e3671495.gif", "duration": 1260, "width": 414, "height": 411 }, "gold": { "gif": "assets/4fa5a08b512f4948066c.gif", "duration": 1260, "width": 414, "height": 414 }, "purple": { "gif": "assets/537f23538c2a11855f8f.gif", "duration": 1260, "width": 414, "height": 414 } };
 window.FCPlayDraw = function (results, done) {
-    const quality = results.some(x => ['up', 'standard'].includes(x.kind)) ? 'gold' : results.some(x => ['back', 'frame', 'cardframe', 'table', 'potion'].includes(x.kind)) ? 'purple' : 'blue';
+    const quality = results.some(x => ['up', 'standard'].includes(x.kind)) ? 'gold' : results.some(x => ['frame', 'table', 'potion', 'supply'].includes(x.kind)) ? 'purple' : 'blue';
     const item = window.FC_DRAW_ART[quality], fx = document.createElement('div');
     fx.id = 'fcDrawAnimation';
     fx.className = 'fc-draw ' + quality;

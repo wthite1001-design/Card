@@ -49,7 +49,7 @@
         toast('已複製旅人 ID');
     }
     catch {
-        prompt('複製旅人 ID', travelerId);
+        await window.FCDialog.prompt('複製旅人 ID', travelerId,{readonly:true});
     } }
     function applyTotals(totals) {
         if (!totals || typeof totals !== 'object' || Array.isArray(totals) || !db())
@@ -176,7 +176,7 @@
             throw Error('旅人 ID 格式不正確');
         if (op === 'invite')
             return window.FCInviteSocialFriend?.(id);
-        if (op === 'remove' && !confirm('確定移除此好友？'))
+        if (op === 'remove' && !await window.FCDialog.confirm('確定移除此好友？'))
             return null;
         const data = await rpc('fluffy_social_action', { p_action: op, p_id: id });
         if (op === 'request')

@@ -55,7 +55,7 @@
             return;
         if (view === 'tip') {
             const used = Number(status.today) || 0, pending = !!localStorage.getItem(pendingKey(activeAccount));
-            shell('<div class="fc-bless-grid"><div class="fc-tip-head"><img src="' + window.FC_GODDESS + '" alt="森林女神"><div><h2>森林女神・祈願賜福</h2><p>願你在森林的旅途中，遇見溫柔的奇蹟。</p></div></div><div class="fc-bless-panel"><div class="fc-tip-meta"><strong>' + cashAmount('coins', profile.coins) + '</strong><span>今日 ' + used + '/5 次｜累計 ' + status.total + ' 次</span></div><div class="fc-goddess-preview">' + rare.map(([k, n, img, p]) => '<div class="fc-goddess-prize"><img src="' + img + '" alt=""><strong>' + n + '</strong><small>' + (own(k) ? '已取得・不重複發放' : p) + '</small></div>').join('') + '</div><button class="primary" id="fcTipPay" ' + ((!pending && (used >= 5 || profile.coins < 20)) || busy ? 'disabled' : '') + '>' + (pending ? '確認上次祈願交易' : used >= 5 ? '今日已達上限' : profile.coins < 20 ? '絨幣不足' : '祈願賜福・20絨幣') + '</button><details><summary>查看完整賜福機率</summary><table class="fc-goddess-prob">' + [['女神的感謝（無道具）', '49.95%'], ['心願碎片 ×1', '25%'], ['心願碎片 ×3', '15%'], ['絨幣 ×50', '9%'], ['換心藥水 ×1', '0.6%'], ['星彩抽獎券 ×1', '0.2%'], ['動態頭像框', '0.19%'], ['森冠聖鹿', '0.05%'], ['動態牌桌', '0.01%']].map(([n, p]) => '<tr><td>' + n + '</td><td>' + p + '</td></tr>').join('') + '</table><p class="tiny">每次獨立抽取；已持有限定獎品時，該結果改為感謝，不重新抽取。台灣時間每日重置5次。</p></details><p class="tiny">賜福不影響對戰。累計1000次可透過成就領取聖鹿；若已擁有則改領50心願碎片。</p></div></div>');
+            shell('<div class="fc178-goddess"><div class="fc-bless-grid"><div class="fc-tip-head"><img src="' + 'assets/assets/exploration/supplies/goddess.png' + '" alt="森林女神"><div><h2>森林女神・祈願賜福</h2><p>願你在森林的旅途中，遇見溫柔的奇蹟。</p></div></div><div class="fc-bless-panel"><div class="fc-tip-meta"><strong>' + cashAmount('coins', profile.coins) + '</strong><span>今日 ' + used + '/5 次｜累計 ' + status.total + ' 次</span></div><div class="fc-goddess-preview">' + rare.map(([k, n, img, p]) => '<div class="fc-goddess-prize"><img src="' + img + '" alt=""><strong>' + n + '</strong><small>' + (own(k) ? '已取得・不重複發放' : p) + '</small></div>').join('') + '</div><button class="primary" id="fcTipPay" ' + ((!pending && (used >= 5 || profile.coins < 20)) || busy ? 'disabled' : '') + '>' + (pending ? '確認上次祈願交易' : used >= 5 ? '今日已達上限' : profile.coins < 20 ? '絨幣不足' : '祈願賜福・20絨幣') + '</button><details><summary>查看完整賜福機率</summary><table class="fc-goddess-prob">' + [['女神的感謝（無道具）', '49.95%'], ['心願碎片 ×1', '25%'], ['心願碎片 ×3', '15%'], ['絨幣 ×50', '9%'], ['換心藥水 ×1', '0.6%'], ['星彩抽獎券 ×1', '0.2%'], ['動態頭像框', '0.19%'], ['森冠聖鹿', '0.05%'], ['動態牌桌', '0.01%']].map(([n, p]) => '<tr><td>' + n + '</td><td>' + p + '</td></tr>').join('') + '</table><p class="tiny">每次獨立抽取；已持有限定獎品時，該結果改為感謝，不重新抽取。台灣時間每日重置5次。</p></details><p class="tiny">賜福不影響對戰。累計1000次可透過成就領取聖鹿；若已擁有則改領50心願碎片。</p></div></div></div>');
             $('fcTipPay').onclick = () => tip(false);
         }
         else {
@@ -77,8 +77,6 @@
         if (inBattle && !canBattleTip())
             return;
         if (!inBattle && g && g.phase !== 'done' && !fromResult)
-            return;
-        if (!inBattle && !retry && !confirm('確定消耗20絨幣祈願？賜福為隨機，可能只有女神祝語（無道具）。'))
             return;
         const owner = activeAccount, key = pendingKey(owner);
         busy = true;

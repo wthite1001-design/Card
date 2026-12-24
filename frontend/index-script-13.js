@@ -599,7 +599,7 @@ function fcApplyDelta(before, d) {
                 toast('已複製邀請碼');
             }
             catch {
-                prompt('複製邀請碼', q.code);
+                await window.FCDialog.prompt('複製邀請碼', q.code,{readonly:true});
             } };
         if ($('fcInviteParty'))
             $('fcInviteParty').onclick = () => send('create', params());

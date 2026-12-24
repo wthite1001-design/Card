@@ -6,7 +6,7 @@ function FC176Pull(s, rng = Math.random) {
     let kind = r < .01 ? 'up' : r < .02 ? 'standard' : r < .06 ? 'frame' : r < .10 ? 'table' : r < .15 ? 'potion' : 'treasure';
     if (s.beast >= 80)
         kind = rng() < .5 ? 'up' : 'standard';
-    if (s.locked && s.beast >= 50)
+    if (s.locked && s.beast >= 80)
         kind = 'up';
     if (s.special >= 10 && kind === 'treasure')
         kind = rng() < .5 ? 'frame' : 'table';

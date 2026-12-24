@@ -27,11 +27,11 @@
     };
     let attempting = false;
     window.FCEnterLandscape = async function () {
-        if (attempting || !matchMedia('(pointer:coarse)').matches)
+        if (window.parent!==window || attempting || !matchMedia('(pointer:coarse)').matches)
             return;
         attempting = true;
         try {
-            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (!matchMedia('(display-mode: standalone)').matches&&!document.fullscreenElement && !document.webkitFullscreenElement) {
                 const enter = root.requestFullscreen || root.webkitRequestFullscreen;
                 if (enter)
                     await enter.call(root);
