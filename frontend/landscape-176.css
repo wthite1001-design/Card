@@ -1,0 +1,9 @@
+html body{width:var(--fc-w)!important;height:var(--fc-h)!important;max-width:none!important;max-height:none!important} 
+#modal,#gachaOverlay,#fcInstallPanel{max-width:var(--fc-w)!important;max-height:var(--fc-h)!important;overflow:auto!important}
+#dialog,.gt-shell,.fc-install-card{max-width:calc(var(--fc-w) - 20px)!important;max-height:calc(var(--fc-h) - 16px)!important;min-height:0!important;overflow:auto!important}
+.gt-scroll{min-height:0!important;overflow:auto!important}.gt-shell{display:flex;flex-direction:column}.gt-head,.gt-tabs{flex-shrink:0}
+.wish-avatar-wrap,.wish-sample-avatar{position:relative!important;display:inline-grid!important;place-items:center;isolation:isolate;flex-shrink:0;aspect-ratio:1}
+.wish-avatar-wrap>img:first-child,.wish-sample-avatar>img:first-child{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.wish-avatar-wrap>.wish-avatar-art,.wish-avatar-wrap>.fc-goddess-frame-preview,.wish-sample-avatar>.wish-animate-avatar,.wish-sample-avatar>.fc-goddess-frame-preview{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;pointer-events:none!important;z-index:2}
+.fc176-odds{font-size:12px;line-height:1.4;padding:4px 8px;flex-shrink:0}.wish-card-edge{display:none!important}
+.fc176-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fc176-deck article{padding:8px;border:1px solid #9a8767;border-radius:8px}.fc176-deck p{margin:4px 0}
