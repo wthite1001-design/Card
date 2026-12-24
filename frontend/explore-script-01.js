@@ -1281,11 +1281,45 @@ function renderTurnClock() {
         renderTurnClock.expiring = false;
     }
 }
+
+const travelerProfiles=new Map();
+let travelerRefreshBusy=false, travelerRefreshAt=0;
+const travelerFrameAssets=bridge?.travelerFrameAssets?.()||[];
+function travelerAvatar(q,info){
+ info=info||travelerProfiles.get(q.i);
+ const src=info?.avatar ?? (q.i===0?boot?.avatar:null) ?? q.avatar;
+ const valid=typeof src==='string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src);
+ const frame=info?info.frame:(q.i===0?boot?.frame:null);
+ const assets=frame==='electronicAvatar'?travelerFrameAssets:[];
+ return '<span class="fcTravelerAvatar '+(assets.length?'fcTravelerEquipped':'')+'">'+(assets.length?'<img class="fcTravelerArt" src="'+esc(assets[Math.floor(Date.now()/120)%assets.length])+'" alt="" aria-hidden="true">':'')+'<span class="fcTravelerFace">'+(valid?'<img src="'+esc(src)+'" alt="個人頭像">':'<span aria-hidden="true">'+(!online&&q.i!==0?'🤖':'👤')+'</span>')+'</span></span>';
+}
+if(travelerFrameAssets.length>1)setInterval(()=>{const url=travelerFrameAssets[Math.floor(Date.now()/120)%travelerFrameAssets.length];for(const img of document.querySelectorAll('.fcTravelerArt'))if(img.src!==url)img.src=url;},120);
+async function refreshTravelerProfiles(){
+ if(!online||!bridge?.travelerInfo||travelerRefreshBusy||Date.now()-travelerRefreshAt<30000)return;
+ travelerRefreshBusy=true;travelerRefreshAt=Date.now();
+ try{await Promise.all(g.players.map(async q=>{try{const info=await bridge.travelerInfo(q.i);if(info)travelerProfiles.set(q.i,info);}catch{}}));
+ for(const b of $('order').querySelectorAll('[data-traveler]')){const q=g.players.find(x=>x.i===Number(b.dataset.traveler));if(q){const old=b.querySelector('.fcTravelerAvatar');const html=travelerAvatar(q);if(old&&old.outerHTML!==html)old.outerHTML=html;}}
+ }finally{travelerRefreshBusy=false;}
+}
+let travelerRequest=0;
+async function showTraveler(i){
+ const q=g.players.find(x=>x.i===i);if(!q)return;
+ let panel=document.getElementById('fcTravelerPanel');if(!panel){panel=document.createElement('section');panel.id='fcTravelerPanel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','旅人資訊');document.body.append(panel);}
+ const ticket=++travelerRequest;panel.hidden=false;
+ const draw=(info,msg='')=>{if(ticket!==travelerRequest)return;const cpu=!online&&i!==0;const n=info?.matches,w=info?.wins;
+ panel.innerHTML='<button type="button" class="fcTravelerClose" aria-label="關閉">×</button><header>'+travelerAvatar(q,info)+'<div><b>'+esc(cpu?'電腦旅人 '+i:info?.name||q.name||'旅人')+'</b><small>旅人 ID：'+esc(info?.travelerId||'—')+'</small><small>'+esc(cpu?'練習對手':info?.rank||'段位未取得')+'</small></div></header><div class="fcTravelerStats"><span>總場次<b>'+esc(n??'—')+'</b></span><span>勝場<b>'+esc(w??'—')+'</b></span><span>勝率<b>'+(n!=null&&w!=null?(n?Math.round(w/n*100):0)+'%':'—')+'</b></span></div><b>愛用魔獸</b><div class="fcTravelerPets">'+(info?.favorites?.length?info.favorites.map(x=>'<div>'+esc(PETS[x.pet]?.species||x.pet)+' · '+esc(x.games)+' 場 · 熟練度 '+esc(x.mastery??'—')+'</div>').join(''):'<small>'+esc(cpu?'不計入正式排位':msg||'尚無可用紀錄')+'</small>')+'</div>';
+ panel.querySelector('.fcTravelerClose').onclick=()=>{++travelerRequest;panel.hidden=true;};};
+ draw(travelerProfiles.get(i)||null,'讀取中…');if(!online&&i!==0){draw(null);return;}
+ try{const info=await bridge?.travelerInfo?.(i);if(info)travelerProfiles.set(i,info);draw(info,info?'':'無法取得資料');}catch(e){draw(null,'資料讀取失敗，請稍後重試');}
+}
+$('order').addEventListener('click',e=>{const b=e.target.closest('[data-traveler]');if(b)showTraveler(Number(b.dataset.traveler));});
+
 function render() {
     const p = me(g), turnPlayer = g.finished ? null : humanBattle() ? (battleActor(g).npc ? null : battleActor(g).i) : g.privateView ? g.publicActor ?? g.actor : g.actor;
     $('roundLabel').textContent = '第 ' + g.round + ' 大輪';
     renderTurnClock();
-    $('order').innerHTML = g.players.map(q => '<span class="orderChip ' + (turnPlayer === q.i ? 'active' : '') + (q.quitRank ? ' quit' : '') + '"><img src="' + (q.avatar&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(q.avatar)?q.avatar:petArt({...q,pet:q.avatarPet||q.pet,adultForm:false})) + '" alt=""><span class="orderName">' + (q.i === 0 ? '你' : esc(q.name)) + '</span><small>' + (q.quitRank ? '已退出 · 第' + q.quitRank + '名' : g.finished ? '結束' : q.sleepUntil ? '沉睡中' : turnPlayer === q.i ? '行動中' : '等待') + '</small><span class="fragCount">' + iconImg('ui-fragment', '碎片') + (q.seal ? '聖印' : q.fragments.length) + '</span></span>').join('');
+    $('order').innerHTML = g.players.map(q => '<button type="button" data-traveler="'+q.i+'" class="orderChip fcTravelerChip '+(turnPlayer===q.i?'active':'')+'">'+travelerAvatar(q)+'<small>'+(q.quitRank?'已退出':g.finished?'結束':q.sleepUntil?'沉睡中':turnPlayer===q.i?'行動中':'等待中')+'</small><span class="fragCount">'+iconImg('ui-fragment','碎片')+(q.seal?'聖印':q.fragments.length)+'</span></button>').join('');
+    void refreshTravelerProfiles();
     $('fieldLabel').innerHTML = iconImg('ann-field', '', 'barIcon') + ' ' + esc(g.field ? g.field.name : '永夜無風');
     $('fieldLabel').title = g.field?.desc || '每5個完整大輪有新場地事件';
     $('publicFeed').innerHTML = iconImg(announcementArt(g.broadcasts[0]?.text || ''), '', 'barIcon') + ' <span>' + esc(g.broadcasts[0]?.text || '碎片尚未現世') + '</span>';
