@@ -1,6 +1,7 @@
 (function(){
-  const CURRENT='0.16.3', PERIOD=120000, THROTTLE=15000;
-  let latest=null, checking=false, checkedAt=0, dismissedUntil=0, refreshing=false;
+  const CURRENT=document.querySelector('meta[name="fc-version"]')?.content||'0.17.1', PERIOD=120000, THROTTLE=15000;
+  let latest=null, checking=false, checkedAt=0, dismissedVersion='', refreshing=false;
+  try{dismissedVersion=localStorage.getItem('fc-update-dismissed-version')||''}catch{}
   const node=document.getElementById('fcUpdateBanner');
   const headline=document.getElementById('fcUpdateHeadline');
   const message=document.getElementById('fcUpdateMessage');
@@ -23,11 +24,11 @@
       !!window.FCOnlineActive||!!window.FCUpdateRoomBusy?.()||
       !!window.FCUpdateAuthBusy?.()||
       (typeof modalType!=='undefined'&&!!modalType)||
-      !!document.querySelector('.fc-goddess-reveal');
+      !!document.querySelector('.fc-goddess-reveal')||!!document.querySelector('#exGame:not([hidden]),#exLobby:not([hidden]),#exGrow:not([hidden]),#gachaOverlay:not(.hidden)');
   }
   function render(){
     const show=!!latest&&!document.hidden&&
-      !protectedNow()&&Date.now()>=dismissedUntil;
+      !protectedNow()&&(!dismissedVersion||newer(latest.version,dismissedVersion));
     node.hidden=!show;
     reload.disabled=refreshing;
     if(!show)return;
@@ -56,7 +57,6 @@
       if(!latest||newer(data.version,latest.version)){
         latest={version:data.version,message:typeof data.message==='string'?
           data.message.slice(0,160):''};
-        dismissedUntil=0;
         message.textContent=latest.message||'請重新整理遊戲以取得最新內容。';
       }
       render();
@@ -67,7 +67,7 @@
     }
   }
   later.onclick=()=>{
-    dismissedUntil=Date.now()+10*60*1000;
+    if(latest){dismissedVersion=latest.version;try{localStorage.setItem('fc-update-dismissed-version',dismissedVersion)}catch{}}
     node.hidden=true;
   };
   reload.onclick=async()=>{

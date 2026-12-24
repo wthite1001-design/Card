@@ -1,0 +1,129 @@
+/* Landscape exploration: side controls use flex flow; the map, die and hand
+   have a dedicated central zone. No independently stacked absolute buttons. */
+:root{
+ --left-rail:clamp(118px,calc(var(--fc-w)*.15),205px);
+ --right-rail:clamp(100px,calc(var(--fc-w)*.12),166px);
+ --rail-gap:7px;--top-h:clamp(35px,calc(var(--fc-h)*.085),55px);
+ --public-h:clamp(25px,calc(var(--fc-h)*.048),32px);
+ --orb-size:clamp(30px,calc(var(--fc-h)*.09),44px);
+ --rad:clamp(65px,min(calc(var(--fc-h)*.19),calc(var(--left-rail) - var(--orb-size) - 7px)),120px);
+ --fight-log-h:clamp(34px,calc(var(--fc-h)*.063),47px);
+ --fight-head-h:clamp(28px,calc(var(--fc-h)*.055),38px);
+}
+#app{width:100%;height:var(--fc-h)!important;min-height:0}
+.header{height:var(--top-h);padding:3px 9px;gap:6px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.header .brand{justify-self:start;white-space:nowrap}
+.header .brand b{font-size:clamp(17px,calc(var(--fc-h)*.036),26px)}
+.header .brand small{display:none}
+.header .badge{font-size:clamp(12px,calc(var(--fc-h)*.027),18px);padding:4px 9px;justify-self:center}
+.header .tools{justify-self:end;gap:clamp(3px,calc(var(--fc-h)*.011),7px)}
+.header .tools .icon{width:clamp(29px,calc(var(--fc-h)*.074),45px);height:clamp(29px,calc(var(--fc-h)*.074),45px);font-size:clamp(16px,calc(var(--fc-h)*.034),23px)}
+#publicBar{height:var(--public-h);align-items:center;gap:6px;padding:2px 8px}
+#publicBar button{font-size:clamp(11px,calc(var(--fc-h)*.025),18px);line-height:1.15;padding:2px 5px}
+#publicBar #publicFeed{flex:1;min-width:0}
+#leftRail,#rightRail{position:absolute;z-index:8;top:calc(var(--top-h) + var(--public-h) + 7px);bottom:8px;display:flex;flex-direction:column;gap:var(--rail-gap);pointer-events:none;min-height:0}
+#leftRail{left:6px;width:var(--left-rail)}
+#rightRail{right:6px;width:var(--right-rail)}
+#leftRail #shardSupply,#leftRail #quest.clueDock,#leftRail #traitDock{position:static!important;inset:auto!important;max-width:100%!important;width:100%;min-width:0!important;flex:none}
+#leftRail #shardSupply{font-size:clamp(11px,calc(var(--fc-h)*.023),16px);white-space:normal;padding:5px 6px;text-align:center}
+#leftRail #quest.clueDock{flex:0 1 auto;min-height:0;overflow:auto;pointer-events:auto;scrollbar-width:thin;padding:7px 6px}
+#leftRail .clueRows.many{grid-template-columns:1fr;gap:1px}
+#leftRail .clueTitle{font-size:clamp(11px,calc(var(--fc-h)*.024),16px);margin:0 0 3px;gap:4px}
+#leftRail .clueRow{font-size:clamp(10px,calc(var(--fc-h)*.022),14px);padding:3px 1px}
+#leftRail .clueRow b{font-size:clamp(12px,calc(var(--fc-h)*.027),18px)}
+#leftRail #traitDock{display:flex;flex-wrap:wrap;gap:4px;align-items:center;pointer-events:auto}
+#leftRail #traitDock button{min-width:0;flex:0 1 auto;padding:4px 6px;white-space:normal;line-height:1.2;font-size:clamp(10px,calc(var(--fc-h)*.023),14px)}
+#leftRail #traitDock .assetIcon,#leftRail #traitDock .reasonHeart{width:17px;height:17px}
+#leftRail .radialHUD{position:relative!important;inset:auto!important;width:100%!important;height:calc(max(var(--rad),var(--orb-size)*2 + 5px) + 24px)!important;flex:none;margin-top:auto}
+#leftRail .radialMain{top:0;bottom:auto;left:1px;width:var(--rad);height:var(--rad)}
+#leftRail .radialMain .hpText,#leftRail .radialMain .mpText{font-size:clamp(10px,calc(var(--fc-h)*.022),14px);right:5%;padding:2px 3px;line-height:1}
+#leftRail .radialName{color:#fff0da;text-shadow:0 1px 3px #000;font-size:clamp(10px,calc(var(--fc-h)*.023),14px)}
+#leftRail .orb{width:var(--orb-size);height:var(--orb-size);right:0;line-height:1;gap:0}
+#leftRail .orb .orbArt{width:clamp(15px,calc(var(--fc-h)*.04),24px);height:clamp(15px,calc(var(--fc-h)*.04),24px)}
+#leftRail .orb b{font-size:clamp(10px,calc(var(--fc-h)*.021),13px)}
+#leftRail .moveOrb{top:0}
+#leftRail .bagOrb{top:calc(var(--orb-size) + 5px)}
+#leftRail .hudCoin{position:absolute;bottom:0;right:1px;font-size:clamp(11px,calc(var(--fc-h)*.024),15px);line-height:21px;white-space:nowrap}
+#leftRail .talkQuick{position:absolute;bottom:0;left:3px;width:32px;height:22px;border-radius:8px;transform:none;line-height:19px}
+#rightRail #mapNav,#rightRail #actionRail{display:flex;flex-direction:column;gap:var(--rail-gap);min-width:0;min-height:0;flex:0 0 auto;pointer-events:none}
+#rightRail #actionRail{margin-top:auto}
+#rightRail #minimap{position:static!important;flex:none;width:100%!important;height:clamp(42px,calc(var(--fc-h)*.17),118px)!important;pointer-events:auto}
+#rightRail .mapTools{position:static!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;pointer-events:auto}
+#rightRail .mapTools button{width:100%;height:clamp(28px,calc(var(--fc-h)*.07),40px);min-width:0;min-height:0;box-shadow:none;font-size:clamp(15px,calc(var(--fc-h)*.035),23px);border:1px solid #bfa16c;border-radius:9px}
+#rightRail #tileHint{position:static!important;max-width:100%!important;width:100%;min-height:0;white-space:normal;font-size:clamp(10px,calc(var(--fc-h)*.022),14px);line-height:1.3;text-align:center;padding:5px 4px;border:1px solid #aa8b59;overflow-wrap:anywhere}
+#rightRail #energyPips{position:static!important;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%;pointer-events:auto}
+#rightRail .energy{padding:3px 4px;justify-content:center;gap:3px}
+#rightRail .energy .energyGem{width:clamp(15px,calc(var(--fc-h)*.034),23px);height:clamp(15px,calc(var(--fc-h)*.034),23px)}
+#rightRail #controls{position:static!important;display:flex;width:100%;height:auto;flex-direction:column;gap:4px;align-items:stretch;pointer-events:auto}
+#rightRail #controls:empty{display:none}
+#rightRail #controls button{width:100%;height:auto;min-width:0;min-height:clamp(35px,calc(var(--fc-h)*.08),52px);font-size:clamp(12px,calc(var(--fc-h)*.029),18px);line-height:1.2;padding:6px 4px;white-space:normal;overflow-wrap:anywhere;border:1px solid #c5a16a;border-radius:12px;box-shadow:0 3px 9px #18263e60}
+#rightRail #controls .primary{background-image:linear-gradient(140deg,#5c6f53,#243c3f)!important;color:#fff9e7!important;border-color:#f0d89b!important}
+#rightRail #controls .stepCounter{min-width:0;min-height:0;height:auto;padding:4px;line-height:1.15}
+#rightRail #handCount{position:static!important;align-self:center;padding:4px 7px;font-size:clamp(11px,calc(var(--fc-h)*.024),15px);border-radius:8px;white-space:nowrap}
+#dock{height:calc(var(--peek) + 25px)!important;background:linear-gradient(transparent,#1418275c 48%,#101523dd)!important;pointer-events:none}
+#mapTop{left:calc(var(--left-rail) + 12px)!important;right:calc(var(--right-rail) + 12px)!important;top:calc(var(--top-h) + var(--public-h) + 7px)!important;justify-content:center;align-items:center!important}
+#order{width:100%;max-width:100%;display:flex;flex-wrap:nowrap;justify-content:center;gap:4px}
+.orderChip{min-width:0;max-width:33%;padding:4px 6px;gap:3px;overflow:hidden;font-size:clamp(10px,calc(var(--fc-h)*.024),15px);white-space:nowrap}
+.orderChip img{width:clamp(18px,calc(var(--fc-h)*.045),30px);height:clamp(18px,calc(var(--fc-h)*.045),30px)}
+.orderChip small{font-size:clamp(9px,calc(var(--fc-h)*.021),13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hand{left:calc(var(--left-rail) + 12px)!important;right:calc(var(--right-rail) + 12px)!important;bottom:0!important;height:var(--card-h);padding:0!important;overflow:visible}
+#hand .cardLabel{font-size:clamp(10px,calc(var(--fc-h)*.023),15px)!important;line-height:1.13;padding:4px 1px;overflow-wrap:anywhere}
+#hand .cardCost{font-size:clamp(10px,calc(var(--fc-h)*.021),13px)!important}
+#hand .cardCost strong{font-size:clamp(11px,calc(var(--fc-h)*.025),15px)}
+#hand .cardCost small{font-size:9px}
+#hand .cardCost .costIcon{width:clamp(13px,calc(var(--fc-h)*.028),17px);height:clamp(13px,calc(var(--fc-h)*.028),17px)}
+#cardDetail{bottom:calc(var(--card-h) + 8px)!important;left:50%;width:min(calc(100% - var(--left-rail) - var(--right-rail) - 28px),460px)!important;max-height:calc(var(--fc-h) - var(--card-h) - 20px);overflow:auto}
+#cardDetail .info{min-width:0}
+#cardDetail h3{font-size:clamp(13px,calc(var(--fc-h)*.032),18px);padding-right:22px}
+#cardDetail p{font-size:clamp(11px,calc(var(--fc-h)*.025),15px);line-height:1.35;color:#fff0d8}
+#cardDetail .cardActions button{min-height:34px;font-size:12px}
+#diceStage{--die-size:clamp(72px,calc(var(--fc-h)*.22),142px)}
+#diceStage.moveMode .dicePosition{top:calc(var(--top-h) + var(--public-h) + 38px)!important;bottom:calc(var(--peek) + 10px)!important;left:calc(var(--left-rail) + 12px)!important;right:calc(var(--right-rail) + 12px)!important;height:auto;display:grid;place-items:center}
+#diceStage .dicePanel{flex-direction:column;gap:clamp(4px,calc(var(--fc-h)*.016),10px)}
+#diceStage .diceType,#diceStage #dicePrompt{font-size:clamp(11px,calc(var(--fc-h)*.026),17px);line-height:1.2;padding:4px 8px;min-height:0}
+#battleLayer{inset:calc(var(--top-h) + var(--public-h) + 3px) calc(var(--right-rail) + 12px) calc(var(--peek) + 10px) calc(var(--left-rail) + 12px)!important}
+#battleLayer .battleHead{height:var(--fight-head-h);padding:2px;gap:4px}
+#battleLayer .battleHead span{font-size:clamp(10px,calc(var(--fc-h)*.023),15px);padding:3px 6px;border-radius:10px}
+body.inBattle .battleArena{inset:var(--fight-head-h) 3px var(--fight-log-h)!important;grid-template-columns:minmax(0,1fr) clamp(78px,calc(var(--fc-w)*.115),150px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:4px!important}
+body.inBattle .fighter#fighterA{grid-row:1;grid-column:1}
+body.inBattle .fighter#fighterB{grid-row:1;grid-column:3}
+body.inBattle .fighter .fightStats{width:100%;max-width:240px;flex:none;padding:4px 5px;border-radius:10px}
+body.inBattle .fightStats b{font-size:clamp(10px,calc(var(--fc-h)*.024),16px)}
+body.inBattle .fightStats .meters{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))!important;gap:3px}
+body.inBattle .meter{height:clamp(15px,calc(var(--fc-h)*.032),21px)}
+body.inBattle .meter b{font-size:clamp(10px,calc(var(--fc-h)*.021),14px);line-height:1.2}
+body.inBattle .battleAttributes{gap:3px;font-size:clamp(9px,calc(var(--fc-h)*.02),13px);line-height:1.15}
+body.inBattle .battleAttributes .assetIcon{width:clamp(12px,calc(var(--fc-h)*.026),17px);height:clamp(12px,calc(var(--fc-h)*.026),17px)}
+body.inBattle .fighterArt{width:100%;height:0;flex:1 1 0;min-height:0;max-height:100%;object-fit:contain}
+body.inBattle #rollReadout{position:static!important;transform:none!important;grid-column:2;grid-row:1;width:100%;max-width:100%;align-self:center;justify-self:center}
+body.inBattle #diceStage{--die-size:clamp(49px,calc(var(--fc-h)*.135),89px)}
+body.inBattle .dicePosition{inset:calc(var(--top-h) + var(--public-h) + var(--fight-head-h) + 3px) calc(var(--right-rail) + 12px) calc(var(--peek) + 10px + var(--fight-log-h)) calc(var(--left-rail) + 12px)!important;height:auto!important}
+body.inBattle .dicePanel{max-width:clamp(78px,calc(var(--fc-w)*.115),150px);gap:4px}
+body.inBattle #diceStage .diceType,body.inBattle #diceStage #dicePrompt{white-space:normal;text-align:center;max-width:100%;font-size:clamp(9px,calc(var(--fc-h)*.021),13px);padding:3px 5px}
+body.inBattle .fightLog{height:var(--fight-log-h);min-height:0;max-height:none;padding:3px 6px;line-height:1.2;font-size:clamp(10px,calc(var(--fc-h)*.021),14px);overflow:auto;gap:2px}
+body.inBattle .fightLog b{font-size:clamp(11px,calc(var(--fc-h)*.025),16px)}
+body.inBattle #leftRail #traitDock{margin-top:auto}
+body.inBattle #leftRail .radialHUD{margin-top:0}
+body.inBattle #rightRail #mapNav{display:none}
+#announcement{top:calc(var(--top-h) + var(--public-h) + 5px)!important;max-width:calc(100% - 24px);width:min(90%,640px)}
+#toast{max-width:calc(100% - 26px)}
+.modal{width:min(calc(100% - 28px),510px)!important;max-height:calc(100% - 10px)!important;overflow:auto;font-size:14px}
+html.fc-compact{--rail-gap:4px}
+html.fc-compact #leftRail,html.fc-compact #rightRail{top:calc(var(--top-h) + var(--public-h) + 5px);bottom:5px}
+html.fc-compact .orderChip{padding:3px 4px;gap:2px}
+html.fc-compact .orderChip small{max-width:45px}
+html.fc-compact #leftRail #quest.clueDock{padding:4px 5px}
+html.fc-compact #leftRail .clueTitle{margin-bottom:2px}
+html.fc-compact #leftRail .clueRow{padding:2px 0}
+html.fc-compact #leftRail #traitDock button{padding:3px 4px}
+html.fc-compact #rightRail #tileHint{padding:4px 3px}
+html.fc-compact #hand .cardTier{top:24px;font-size:9px}
+html.fc-compact #hand .cardCost{padding:2px;gap:1px}
+html.fc-compact .fightLog small{font-size:10px}
+html.fc-tiny #leftRail .clueRow{font-size:10px}
+html.fc-tiny .orderChip small{display:none}
+html.fc-tiny #rightRail #minimap{height:42px!important}
+html.fc-tiny #rightRail #tileHint{font-size:10px}
+html.fc-tiny #leftRail #traitDock button{font-size:10px}
+html.fc-tiny #leftRail .radialHUD{height:calc(max(var(--rad),var(--orb-size)*2 + 5px) + 20px)!important}
+html.fc-tiny #leftRail .talkQuick{height:19px;line-height:16px}

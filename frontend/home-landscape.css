@@ -1,0 +1,81 @@
+/* One logical landscape layout on phones, tablets and desktops. */
+#home,#loginScreen,#battle{width:100%!important;height:var(--fc-h)!important;min-height:0!important;max-height:none!important}
+#home:not(:has(#matchSetup:not(.hidden))) .homebox{
+ display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;align-items:stretch!important;justify-content:stretch!important;
+ width:min(100%,1440px)!important;max-width:1440px!important;height:100%!important;min-height:0!important;max-height:100%!important;
+ gap:clamp(5px,calc(var(--fc-h)*.018),14px)!important;padding:clamp(6px,calc(var(--fc-h)*.022),20px) clamp(9px,calc(var(--fc-w)*.025),35px)!important;overflow:hidden!important;margin:0 auto!important
+}
+#home .lobby-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)!important;grid-template-areas:"left events right"!important;width:100%!important;max-width:1320px!important;justify-self:center!important;align-self:start!important;align-items:center!important;gap:clamp(7px,calc(var(--fc-w)*.02),28px)!important;padding:0!important;margin:0!important}
+#home .fc-toolbar-left,#home .fc-toolbar-right{max-width:320px!important;gap:clamp(4px,calc(var(--fc-h)*.012),8px)!important;min-width:0!important;width:100%!important}
+#home .fc-toolbar-left .lobby-shortcuts .lobby-icon{min-height:clamp(34px,calc(var(--fc-h)*.087),59px)!important;padding:4px 3px!important}
+#home .fc-toolbar-left .lobby-shortcuts .lobby-icon span{font-size:clamp(11px,calc(var(--fc-h)*.023),16px)!important}
+#home .fc-toolbar-left .lobby-shortcuts .lobby-icon svg{width:clamp(17px,calc(var(--fc-h)*.036),25px)!important;height:clamp(17px,calc(var(--fc-h)*.036),25px)!important}
+#home .fc-toolbar-left .hub-header{gap:3px!important}
+#home .fc-toolbar-left .hub-profile{min-height:0!important;padding:4px 7px!important}
+#home .fc-toolbar-left .hub-profile img,#home .fc-toolbar-left .hub-profile .wish-avatar-wrap{width:clamp(32px,calc(var(--fc-h)*.073),55px)!important;height:clamp(32px,calc(var(--fc-h)*.073),55px)!important}
+#home .fc-toolbar-left .hub-profile strong{font-size:clamp(12px,calc(var(--fc-h)*.027),18px)!important;line-height:1.2!important}
+#home .fc-toolbar-left .hub-profile small{font-size:clamp(10px,calc(var(--fc-h)*.019),13px)!important;line-height:1.2!important}
+#home .fc-toolbar-left #fcCloudStatus{padding:2px 4px!important;font-size:clamp(10px,calc(var(--fc-h)*.019),13px)!important}
+#home .fc-toolbar-right #lobbyFunds{flex-wrap:wrap!important;gap:clamp(3px,calc(var(--fc-w)*.008),10px)!important;font-size:clamp(12px,calc(var(--fc-h)*.028),19px)!important;padding:5px 6px!important}
+#home .fc-toolbar-right #lobbyFunds .currency-icon{width:clamp(19px,calc(var(--fc-h)*.045),31px)!important;height:clamp(19px,calc(var(--fc-h)*.045),31px)!important}
+#home .fc-toolbar-right .fc-social-quick button{min-height:clamp(32px,calc(var(--fc-h)*.075),49px)!important;font-size:clamp(11px,calc(var(--fc-h)*.025),16px)!important;padding:4px!important;white-space:nowrap!important}
+#home .lobby-toolbar #fcEventCarousel{width:min(100%,clamp(162px,calc(var(--fc-h)*.54),390px))!important;max-width:none!important;padding:4px!important;grid-template-columns:18px minmax(0,1fr) 18px!important;gap:3px!important}
+#home .lobby-toolbar #fcEventSlide{aspect-ratio:1672/941!important;height:auto!important}
+#home .lobby-toolbar #fcEventSlide img{object-fit:contain!important;object-position:center!important}
+#home .lobby-toolbar #fcEventSlide[data-blessing="true"] .fc-event-copy{clip-path:none!important;width:auto!important;height:auto!important;inset:auto 0 0!important;position:absolute!important;margin:0!important;padding:3px 4px!important;white-space:normal!important;background:#19182be8!important;color:#fff1d5!important;display:block!important;line-height:1.17}
+#home .lobby-toolbar #fcEventSlide[data-blessing="true"] .fc-event-copy strong{font-size:clamp(10px,calc(var(--fc-h)*.025),17px)!important;color:#fff1d5!important}
+#home .lobby-toolbar #fcEventSlide[data-blessing="true"] .fc-event-copy small{font-size:10px!important;color:#fff1d5!important}
+#home #hubMain:not(.hidden){display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;min-height:0!important;max-height:100%!important;height:100%!important;justify-content:stretch!important;gap:3px!important;overflow:hidden!important}
+#home #fcLandscapeHome,#fcLandscapeBattle,#fcFullscreenNudge{display:none!important}
+#home .lobby-middle{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;height:100%!important;min-height:0!important;max-height:100%!important;width:100%!important;max-width:1200px!important;align-items:center!important;align-content:center!important;margin:auto!important;gap:clamp(12px,calc(var(--fc-w)*.045),65px)!important}
+#home .lobby-middle .hub-hero{display:grid!important;grid-template-rows:auto minmax(24px,1fr) auto auto!important;justify-items:center!important;align-items:center!important;min-height:0!important;height:100%!important;max-height:100%!important;width:100%!important;padding:0!important;gap:3px!important}
+#home .lobby-brand h1{font-size:clamp(25px,calc(var(--fc-h)*.086),68px)!important;line-height:1.06!important;margin:0!important}
+#home .lobby-brand small{font-size:clamp(10px,calc(var(--fc-h)*.021),14px)!important;padding:2px 6px!important}
+#home .lobby-middle .hub-pets{width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;align-self:stretch!important;margin:0!important}
+#home .lobby-middle .hub-pets img{width:100%!important;height:100%!important;object-fit:contain!important;max-height:100%!important;max-width:100%!important}
+#home .equipped-line{display:flex!important;gap:6px!important;max-width:100%!important;width:min(100%,335px)!important;min-height:0!important;padding:4px 7px!important;align-items:center!important;justify-content:space-between!important}
+#home .equipped-line>div{min-width:0!important}
+#home .equipped-line strong,#home #equippedName{font-size:clamp(11px,calc(var(--fc-h)*.027),18px)!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+#home .equipped-line small{font-size:clamp(10px,calc(var(--fc-h)*.017),13px)!important}
+#home #equipChange{min-width:0!important;min-height:30px!important;padding:4px 7px!important;font-size:clamp(11px,calc(var(--fc-h)*.022),15px)!important;white-space:nowrap!important}
+#home #hubTalent{width:max-content!important;max-width:100%!important;font-size:clamp(10px,calc(var(--fc-h)*.02),13px)!important;padding:2px 6px!important;white-space:normal!important}
+#home .lobby-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;width:100%!important;max-width:540px!important;min-width:0!important;max-height:100%!important;gap:clamp(5px,calc(var(--fc-h)*.016),12px)!important;margin:0 auto!important}
+#home .lobby-actions .lobby-battle,#home .lobby-actions #fcLeaderboardBtn{flex:none!important;min-height:clamp(40px,calc(var(--fc-h)*.111),84px)!important;padding:4px 10px!important;border-radius:12px!important;line-height:1.15!important}
+#home .lobby-actions .lobby-battle strong,#home .lobby-actions #fcLeaderboardBtn strong{font-size:clamp(15px,calc(var(--fc-h)*.041),27px)!important;line-height:1.15!important}
+#home .lobby-actions .lobby-battle small,#home .lobby-actions #fcLeaderboardBtn small{font-size:clamp(10px,calc(var(--fc-h)*.024),15px)!important;line-height:1.17!important}
+#home #hubNotice{font-size:clamp(10px,calc(var(--fc-h)*.02),13px)!important;line-height:1.2!important;padding:2px 6px!important;align-self:center!important;justify-self:center!important;max-width:100%!important;margin:0!important}
+#home #hubNotice:empty{display:none!important}
+#fcUpdateBanner{bottom:8px!important;width:min(calc(100% - 20px),500px)!important;max-width:500px!important;flex-wrap:nowrap!important;padding:7px 10px!important;gap:8px!important}
+#fcUpdateBanner .fc-update-text{flex:1!important;min-width:0!important}
+#fcUpdateBanner .fc-update-actions{width:auto!important;flex:none!important}
+#fcUpdateBanner p{font-size:11px!important;margin-top:2px!important}
+#fcUpdateBanner button{min-height:32px!important;padding:5px 9px!important}
+#exLobby,#exGame,#exGrow{width:100%!important;height:100%!important}
+#exLobby{background-size:cover!important;background-position:center!important}
+#exLobby .ex-rank-body{grid-template-columns:minmax(0,.86fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:10px!important;align-items:center!important;min-height:0!important;padding:8px 12px!important}
+#exLobby .ex-room-panel{max-height:100%!important;overflow:auto!important}
+#exLobby .ex-seat img{height:clamp(30px,calc(var(--fc-h)*.12),100px)!important}
+#exLobby .ex-pet img{height:clamp(26px,calc(var(--fc-h)*.08),55px)!important}
+#exLobby .ex-season-title h1{font-size:clamp(24px,calc(var(--fc-h)*.075),52px)!important}
+#modal .dialog,#dialog{max-height:calc(var(--fc-h) - 16px)!important}
+#exLobby .ex-room-title h2{font-size:clamp(15px,calc(var(--fc-h)*.036),24px)!important}
+#exLobby .ex-rank-header b{font-size:clamp(15px,calc(var(--fc-h)*.034),21px)!important}
+#exGame iframe{display:block;width:100%!important;height:100%!important}
+html.fc-sideways #loginScreen{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:minmax(0,1fr)!important;overflow:auto!important}
+html.fc-sideways #loginScreen.hidden{display:none!important}
+html.fc-sideways #loginScreen .login-art,html.fc-sideways #loginScreen .login-panel{max-height:100%!important;max-width:100%!important;overflow:auto!important;min-width:0!important}
+html.fc-sideways #loginScreen .login-art h1{font-size:clamp(25px,calc(var(--fc-h)*.12),54px)!important}
+html.fc-sideways #loginPets{max-height:calc(var(--fc-h)*.48)!important;overflow:hidden!important}
+html.fc-sideways #fcBlessingPage .fc-bless-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+html.fc-sideways #dialog #fcBlessingPage .fc-tip-head img{height:calc(var(--fc-h)*.42)!important}
+html.fc-sideways #dialog #fcBlessingPage .fc-goddess-prize img{height:clamp(48px,calc(var(--fc-h)*.17),125px)!important}
+html.fc-tiny #home .homebox{padding:5px 8px!important;gap:4px!important}
+html.fc-tiny #home .lobby-toolbar{gap:5px!important}
+html.fc-tiny #home .fc-toolbar-left,html.fc-tiny #home .fc-toolbar-right{gap:3px!important}
+html.fc-tiny #home .fc-toolbar-left .lobby-shortcuts .lobby-icon{min-height:29px!important;padding:2px!important}
+html.fc-tiny #home .fc-toolbar-left .hub-profile{padding:2px 4px!important}
+html.fc-tiny #home .fc-toolbar-left #fcCloudStatus{font-size:9px!important}
+html.fc-tiny #home .lobby-toolbar #fcEventCarousel{width:min(100%,170px)!important}
+html.fc-tiny #home .lobby-brand h1{font-size:25px!important}
+html.fc-tiny #home .equipped-line{padding:2px 4px!important}
+html.fc-tiny #home .lobby-actions .lobby-battle,html.fc-tiny #home .lobby-actions #fcLeaderboardBtn{min-height:38px!important}

@@ -19,18 +19,6 @@ root.addEventListener('mouseenter',()=>holding=true);root.addEventListener('mous
 root.addEventListener('focusin',()=>focused=true);root.addEventListener('focusout',ev=>{focused=root.contains(ev.relatedTarget)});
 setInterval(()=>{if(!document.hidden&&!holding&&!focused&&root.getClientRects().length&&by('modal').classList.contains('hidden')&&by('gachaOverlay').classList.contains('hidden')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)display(index+1)},5500);
 display(0);
-async function landscape(){
- const el=document.documentElement;
- try{
-  if(!document.fullscreenElement&&!document.webkitFullscreenElement){
-   const enter=el.requestFullscreen||el.webkitRequestFullscreen;
-   if(enter)await enter.call(el);
-  }
-  if(screen.orientation?.lock)await screen.orientation.lock('landscape');
-  if(!matchMedia('(orientation:landscape)').matches)rotationHelp();
- }catch(e){rotationHelp()}
-}
-function rotationHelp(){if(!by('home').classList.contains('hidden')){const b=by('fcLandscapeHome');b.textContent='請開啟自動旋轉並轉向';setTimeout(()=>b.textContent='橫向遊玩 ↻',3500)}else toast('請將手機轉成橫向；瀏覽器可能不支援自動旋轉。',3000)}
-by('fcLandscapeHome').onclick=landscape;by('fcLandscapeBattle').onclick=landscape;
-for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,()=>{if((document.fullscreenElement||document.webkitFullscreenElement)&&matchMedia('(orientation:portrait)').matches&&screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{})});
+by('fcLandscapeHome').onclick=()=>window.FCEnterLandscape?.();
+by('fcLandscapeBattle').onclick=()=>window.FCEnterLandscape?.();
 })();

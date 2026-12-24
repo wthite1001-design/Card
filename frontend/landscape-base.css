@@ -1,0 +1,5 @@
+:root{--fc-w:100dvw;--fc-h:100dvh;--fc-physical-w:100dvw}
+html,body{margin:0;overflow:hidden;overscroll-behavior:none}
+html{background:#141c2b}
+html.fc-sideways body{position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:var(--fc-w)!important;height:var(--fc-h)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;transform-origin:top left!important;transform:translateX(var(--fc-physical-w)) rotate(90deg)!important;overflow:hidden!important}
+html:not(.fc-sideways) body{height:var(--fc-h)}
