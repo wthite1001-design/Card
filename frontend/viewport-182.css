@@ -1,0 +1,127 @@
+/* V0.18.2: independent landscape arrangements for wide and shallow windows.
+   Load last, after legacy mobile/portrait rules; all dimensions are logical. */
+html,body{margin:0!important;min-width:0!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none}
+html:not(.fc-sideways) body{position:fixed!important;top:var(--fc-viewport-top,0px)!important;left:var(--fc-viewport-left,0px)!important;right:auto!important;bottom:auto!important;width:var(--fc-w)!important;height:var(--fc-h)!important;max-width:none!important;max-height:none!important;transform:none!important}
+html.fc-sideways body{width:var(--fc-w)!important;height:var(--fc-h)!important}
+body[data-fc-auth]{background:#9ba983 url('../assets/forest-calm.png') center/cover no-repeat!important}
+html:has(body[data-fc-auth]){background:#9ba983 url('../assets/forest-calm.png') center/cover no-repeat!important}
+#home.home:not(.hidden),body[data-fc-auth] #loginScreen:not(.hidden){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none!important;box-sizing:border-box!important;background-position:center!important;background-size:cover!important}
+#home.home:not(.hidden){overflow:hidden!important}
+#home #lobbyDrawer:not(.hidden){height:100%!important;max-height:100%!important}
+#home.home:not(.hidden) .homebox{box-sizing:border-box!important}
+#exGame:not([hidden]),#exLobby:not([hidden]),#exGrow:not([hidden]){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important}
+#exGame iframe{display:block!important;border:0!important;width:100%!important;height:100%!important}
+#app{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+#fcLoadScreen:not([hidden]){width:100%!important;height:100%!important;max-height:none!important}
+
+/* Low landscape lobby: the beast has an entire image column, never a leftover
+   24px high row below the title and deck controls. */
+html.fc-short #home:not(:has(#matchSetup:not(.hidden))) .homebox{
+ display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;gap:4px!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:5px clamp(6px,calc(var(--fc-w)*.018),22px)!important;overflow:hidden!important;
+}
+html.fc-short #home .lobby-toolbar{position:relative!important;top:auto!important;width:100%!important;max-width:none!important;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr)!important;gap:clamp(5px,calc(var(--fc-w)*.015),18px)!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;align-items:center!important}
+html.fc-short #home .fc-toolbar-left,html.fc-short #home .fc-toolbar-right{gap:3px!important;max-width:245px!important}
+html.fc-short #home .fc-toolbar-left .lobby-shortcuts .lobby-icon{min-height:29px!important;padding:2px 3px!important;display:flex!important;flex-direction:row!important;justify-content:center!important;gap:3px!important;align-items:center!important}
+html.fc-short #home .fc-toolbar-left .lobby-shortcuts .lobby-icon svg{width:15px!important;height:15px!important;flex:none}
+html.fc-short #home .fc-toolbar-left .lobby-shortcuts .lobby-icon span{font-size:11px!important;line-height:1.15!important;white-space:nowrap}
+html.fc-short #home .fc-toolbar-left .hub-profile{padding:3px 5px!important;gap:4px!important;min-height:34px!important}
+html.fc-short #home .fc-toolbar-left .hub-profile .wish-avatar-wrap,html.fc-short #home .fc-toolbar-left .hub-profile>img{width:34px!important;height:34px!important}
+html.fc-short #home .fc-toolbar-left .hub-profile strong{font-size:12px!important}
+html.fc-short #home .fc-toolbar-left .hub-profile small{font-size:10px!important;line-height:1.1!important}
+html.fc-short #home .fc-toolbar-left #fcCloudStatus{font-size:10px!important;line-height:1.12!important;padding:1px 4px!important}
+html.fc-short #home .fc-toolbar-right #lobbyFunds{padding:2px 5px!important;gap:4px!important;min-height:25px!important;font-size:12px!important}
+html.fc-short #home .fc-toolbar-right #lobbyFunds .currency-icon{width:19px!important;height:19px!important}
+html.fc-short #home .fc-toolbar-right .fc-social-quick{gap:3px!important}
+html.fc-short #home .fc-toolbar-right .fc-social-quick button{min-height:28px!important;padding:3px 4px!important;line-height:1.15!important;font-size:12px!important}
+html.fc-short #home .lobby-toolbar #fcEventCarousel{width:min(100%,clamp(138px,calc(var(--fc-h)*.63),250px))!important;max-width:none!important;padding:3px!important;gap:3px!important;grid-template-columns:16px minmax(0,1fr) 16px!important;align-self:center!important}
+html.fc-short #home .lobby-toolbar #fcEventSlide{aspect-ratio:1672/941!important;height:auto!important;min-height:0!important}
+html.fc-short #home .lobby-toolbar .fc-event-arrow{width:16px!important;min-width:16px!important;min-height:27px!important;height:27px!important;padding:0!important}
+html.fc-short #home .lobby-toolbar #fcEventDots button{height:5px!important;min-height:5px!important}
+html.fc-short #home #hubMain:not(.hidden){grid-template-rows:minmax(0,1fr) auto!important;min-height:0!important;height:100%!important;max-height:100%!important;gap:4px!important;overflow:hidden!important}
+html.fc-short #home .lobby-middle{height:100%!important;min-height:0!important;max-height:100%!important;width:100%!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;gap:clamp(7px,calc(var(--fc-w)*.023),28px)!important;margin:0 auto!important}
+html.fc-short #home .lobby-middle .hub-hero{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-areas:"beast title" "beast deck" "beast talent"!important;gap:4px 5px!important;align-items:center!important;justify-items:stretch!important;align-content:stretch!important;min-height:0!important;height:100%!important;max-height:100%!important;overflow:hidden!important}
+html.fc-short #home .hub-hero .lobby-brand{grid-area:title;align-self:end!important;min-width:0!important;max-width:100%!important;text-align:center}
+html.fc-short #home .hub-hero .lobby-brand h1{font-size:clamp(20px,calc(var(--fc-h)*.075),31px)!important;line-height:1.06!important;letter-spacing:.03em!important;white-space:nowrap!important}
+html.fc-short #home .hub-hero .lobby-brand small{font-size:clamp(9px,calc(var(--fc-h)*.03),11px)!important;line-height:1.15!important;white-space:nowrap!important;padding:2px 4px!important}
+html.fc-short #home .lobby-middle .hub-pets{grid-area:beast!important;position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;align-self:stretch!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-height:none!important;max-width:none!important;overflow:hidden!important;padding:1px!important;margin:0!important}
+html.fc-short #home .lobby-middle .hub-pets>img{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;min-width:0!important;object-fit:contain!important;object-position:center!important;margin:0!important}
+html.fc-short #home .hub-pets .pet-speech{font-size:10px!important;max-width:100%!important}
+html.fc-short #home .hub-hero .equipped-line{grid-area:deck;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:2px!important;width:100%!important;max-width:100%!important;padding:3px 5px!important;min-width:0!important;text-align:center}
+html.fc-short #home .hub-hero .equipped-line strong{font-size:12px!important;line-height:1.14!important;overflow-wrap:anywhere!important}
+html.fc-short #home .hub-hero .equipped-line small{font-size:10px!important;line-height:1.1!important}
+html.fc-short #home .hub-hero #equipChange{width:100%!important;min-height:26px!important;padding:3px 4px!important;font-size:11px!important;line-height:1.1!important}
+html.fc-short #home .hub-hero #hubTalent{grid-area:talent;justify-self:center!important;max-width:100%!important;font-size:10px!important;line-height:1.13!important;padding:3px 4px!important;text-align:center;white-space:normal!important;overflow-wrap:anywhere}
+html.fc-short #home .lobby-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;align-content:stretch!important;align-self:center!important;height:100%!important;min-height:0!important;max-height:180px!important;gap:4px!important}
+html.fc-short #home .lobby-actions .lobby-battle,html.fc-short #home .lobby-actions #fcLeaderboardBtn{min-height:0!important;height:100%!important;max-height:100%!important;padding:3px 6px!important;gap:2px!important;overflow:hidden!important}
+html.fc-short #home .lobby-actions .lobby-battle strong,html.fc-short #home .lobby-actions #fcLeaderboardBtn strong{font-size:clamp(14px,calc(var(--fc-h)*.047),20px)!important;line-height:1.12!important}
+html.fc-short #home .lobby-actions .lobby-battle small,html.fc-short #home .lobby-actions #fcLeaderboardBtn small{font-size:clamp(10px,calc(var(--fc-h)*.03),12px)!important;line-height:1.1!important}
+html.fc-short #home #fcWorldBar{min-height:28px!important;padding:2px 4px!important;gap:3px!important;margin:0!important;max-width:100%;width:100%!important}
+html.fc-short #home #fcWorldBar button{min-height:25px!important;padding:2px 5px!important;font-size:11px!important}
+html.fc-ultrashort #home .hub-hero .lobby-brand small{font-size:9px!important}
+html.fc-ultrashort #home .hub-hero .lobby-brand h1{font-size:20px!important}
+html.fc-ultrashort #home .hub-hero .equipped-line{padding:2px 3px!important}
+html.fc-ultrashort #home .hub-hero #equipChange{min-height:23px!important}
+html.fc-ultrashort #home .hub-hero #hubTalent{padding:2px!important;font-size:9px!important}
+
+/* Battle: explicitly reserve a header, combat scene and result strip.
+   Central die lives exclusively inside the reserved center column. */
+:root{--fight-center:clamp(80px,calc(var(--fc-w)*.12),154px);--battle-gap:4px;--battle-bottom:calc(var(--peek) + 5px)}
+body.inBattle #battleLayer:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--fight-head-h) minmax(0,1fr) var(--fight-log-h)!important;inset:calc(var(--top-h) + var(--public-h) + 3px) calc(var(--right-rail) + 12px) var(--battle-bottom) calc(var(--left-rail) + 12px)!important;overflow:hidden!important;gap:0!important;border:0!important}
+#battleLayer[hidden]{display:none!important}
+body.inBattle #battleLayer .battleHead{position:relative!important;inset:auto!important;grid-row:1!important;height:100%!important;min-height:0!important;padding:1px 2px!important;display:flex!important;justify-content:center!important;align-items:center!important;gap:4px!important}
+body.inBattle #battleLayer .battleArena{position:relative!important;inset:auto!important;grid-row:2!important;display:grid!important;grid-template-columns:minmax(0,1fr) var(--fight-center) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:var(--battle-gap)!important;height:100%!important;min-height:0!important;max-height:100%!important;align-items:stretch!important;padding:2px 2px 0!important;overflow:hidden!important}
+body.inBattle #battleLayer .fighter{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:2px!important;height:100%!important;min-height:0!important;max-height:100%!important;min-width:0!important;overflow:hidden!important}
+body.inBattle #battleLayer .fighter .fightStats{position:relative!important;flex:0 0 auto!important;width:100%!important;max-width:250px!important;min-height:0!important;padding:3px 5px!important;z-index:2;line-height:1.15!important}
+body.inBattle #battleLayer .fighter .fighterArt{display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;max-width:none!important;object-fit:contain!important;object-position:center bottom!important;z-index:1;filter:drop-shadow(0 4px 5px #1512247d)!important}
+body.inBattle #battleLayer .fighter .base{position:absolute!important;bottom:0!important;max-height:20px!important;height:13%!important;width:80%!important;pointer-events:none}
+body.inBattle #battleLayer #rollReadout{position:static!important;inset:auto!important;transform:none!important;grid-row:1!important;grid-column:2!important;align-self:center!important;justify-self:center!important;width:100%!important;max-width:100%!important}
+body.inBattle #battleLayer #fightLog{position:relative!important;inset:auto!important;grid-row:3!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:2px 5px!important;overflow:auto!important;text-align:center!important;gap:1px!important;line-height:1.15!important}
+body.inBattle #diceStage .dicePosition{position:absolute!important;inset:auto!important;left:calc((var(--fc-w) + var(--left-rail) - var(--right-rail) - var(--fight-center))/2)!important;right:auto!important;width:var(--fight-center)!important;top:calc(var(--top-h) + var(--public-h) + 3px + var(--fight-head-h))!important;bottom:calc(var(--battle-bottom) + var(--fight-log-h))!important;height:auto!important;max-height:none!important;display:grid!important;place-items:center!important;overflow:visible!important}
+body.inBattle #diceStage .dicePanel{max-width:100%!important;width:100%!important;min-width:0!important;padding:1px 2px!important;gap:3px!important;position:relative!important}
+body.inBattle #diceStage #dicePrompt,body.inBattle #diceStage .diceType{max-width:100%!important;white-space:normal!important;text-align:center!important;line-height:1.1!important;font-size:clamp(10px,calc(var(--fc-h)*.022),14px)!important;padding:2px 4px!important}
+
+/* Short window: use side rails more economically, reserve a useful image
+   height instead of shrinking the entire game. Physical browser chrome is not
+   part of the game viewport. */
+html.fc-short{--left-rail:clamp(90px,calc(var(--fc-w)*.13),145px);--right-rail:clamp(70px,calc(var(--fc-w)*.10),112px);--top-h:32px;--public-h:23px;--orb-size:29px;--rad:clamp(59px,calc(var(--left-rail) - var(--orb-size) - 5px),90px);--fight-head-h:23px;--fight-log-h:clamp(25px,calc(var(--fc-h)*.076),30px);--fight-center:clamp(69px,calc(var(--fc-w)*.105),106px);--battle-bottom:calc(var(--peek) + 4px);--rail-gap:3px}
+html.fc-short .header{padding:2px 5px!important;gap:4px!important}
+html.fc-short .header .brand b{font-size:15px!important}
+html.fc-short .header .tools .icon{width:27px!important;height:27px!important;min-height:0!important;font-size:15px!important}
+html.fc-short .header .exit-match{font-size:11px!important;min-height:26px!important;padding:3px 6px!important}
+html.fc-short .header .badge{font-size:11px!important;padding:3px 5px!important}
+html.fc-short .header .turn-clock-group{gap:3px!important}
+html.fc-short #publicBar{padding:1px 5px!important}
+html.fc-short #publicBar button{font-size:11px!important;line-height:1.1!important}
+html.fc-short #leftRail,html.fc-short #rightRail{top:calc(var(--top-h) + var(--public-h) + 4px)!important;bottom:4px!important}
+html.fc-short #leftRail .radialHUD{height:calc(max(var(--rad),var(--orb-size)*2 + 5px) + 21px)!important}
+html.fc-short #leftRail #traitDock button{font-size:10px!important;line-height:1.1!important;padding:2px 3px!important}
+html.fc-short #rightRail .energy{padding:2px 3px!important;gap:2px!important}
+html.fc-short #rightRail .energy .energyGem{width:14px!important;height:14px!important}
+html.fc-short #rightRail #handCount{padding:3px 5px!important}
+html.fc-short #hand .cardLabel{font-size:10px!important;line-height:1.12!important}
+html.fc-short body.inBattle #battleLayer .battleHead span{font-size:10px!important;padding:2px 5px!important;white-space:nowrap!important}
+html.fc-short body.inBattle #battleLayer .fighter .fightStats{padding:2px 4px!important;gap:1px!important;max-width:220px!important}
+html.fc-short body.inBattle #battleLayer .fighter .fightStats>b{font-size:11px!important;line-height:1.08!important;margin:0!important}
+html.fc-short body.inBattle #battleLayer .fightStats .meters{gap:2px!important;margin:1px 0!important}
+html.fc-short body.inBattle #battleLayer .meter{height:15px!important}
+html.fc-short body.inBattle #battleLayer .meter b{font-size:10px!important;line-height:1!important}
+html.fc-short body.inBattle #battleLayer .meter .meterIcon{width:11px!important;height:11px!important}
+html.fc-short body.inBattle #battleLayer .battleAttributes{font-size:10px!important;line-height:1.1!important;gap:3px!important;margin:1px 0 0!important}
+html.fc-short body.inBattle #battleLayer .battleAttributes .assetIcon{width:11px!important;height:11px!important}
+html.fc-short body.inBattle #battleLayer .fightAct{font-size:9px!important;padding:1px 3px!important}
+html.fc-short body.inBattle #battleLayer #fightLog{flex-direction:row!important;flex-wrap:wrap!important;column-gap:5px!important;row-gap:0!important;padding:1px 4px!important}
+html.fc-short body.inBattle #battleLayer #fightLog b{font-size:11px!important;line-height:1.1!important}
+html.fc-short body.inBattle #battleLayer #fightLog small{font-size:10px!important;line-height:1.1!important}
+html.fc-short body.inBattle #diceStage{--die-size:clamp(44px,calc(var(--fc-h)*.17),66px)!important}
+html.fc-short body.inBattle #diceStage .dicePanel{gap:2px!important;padding:0!important}
+html.fc-short body.inBattle #diceStage .diceType,html.fc-short body.inBattle #diceStage #dicePrompt{font-size:10px!important;padding:2px 3px!important}
+html.fc-ultrashort body.inBattle #diceStage{--die-size:clamp(37px,calc(var(--fc-h)*.155),48px)!important}
+html.fc-ultrashort{--fight-head-h:20px;--fight-log-h:23px;--top-h:29px;--public-h:21px}
+html.fc-ultrashort body.inBattle #battleLayer .fighter .fightStats>b{font-size:10px!important}
+html.fc-ultrashort body.inBattle #battleLayer .battleAttributes{font-size:9px!important}
+html.fc-ultrashort #home .lobby-toolbar #fcEventCarousel{width:min(100%,155px)!important}
+@media(prefers-reduced-motion:reduce){.fighterArt{transition:none!important}}
+/* The forest is always the lobby surface, even if legacy page rules set a
+   wooden background on the body. It must cover the full browser viewport. */
+#home.home:not(.hidden){background-image:var(--lobby-forest,url('../assets/forest-calm.png'))!important;background-color:#9ba983!important;background-repeat:no-repeat!important}
+html.fc-ultrashort #home .lobby-toolbar #fcEventCarousel{max-height:100%!important}

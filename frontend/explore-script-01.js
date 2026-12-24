@@ -619,7 +619,9 @@ function picture(c, k, x, y, w, h) { if (!images[k])
     loadArt(k); const im = images[k]; if (!im?.complete || !im.naturalWidth)
     return; const r = Math.min(w / im.naturalWidth, h / im.naturalHeight); const iw = im.naturalWidth * r, ih = im.naturalHeight * r; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
 const pos = t => ({ x: Math.sqrt(3) * S * (t.q + t.r / 2), y: 1.5 * S * t.r * ISO });
-function mapCenter() { const left = clamp(W * .15, 118, 205) + 12, right = clamp(W * .12, 100, 166) + 12; return { x: (left + W - right) / 2, y: Math.max(H * .36, H * .44) }; }
+function layoutRails(w=W,h=H){return h<=390?{left:clamp(w*.13,90,145),right:clamp(w*.10,70,112)}:{left:clamp(w*.15,118,205),right:clamp(w*.12,100,166)};}
+function fitMapZoom(){const rails=layoutRails();return clamp(Math.min((W-rails.left-rails.right)/350,(H*.65)/260),.68,1.65);}
+function mapCenter() { const rails=layoutRails(),left=rails.left+12,right=rails.right+12; return { x: (left + W - right) / 2, y: Math.max(H * .36, H * .44) }; }
 function screen(t) { const p = pos(t), c = mapCenter(); return { x: (p.x - camera.x) * zoom + c.x, y: (p.y - camera.y) * zoom + c.y }; }
 function focusMe() { const p = pos(tileAt(g, me(g).pos)); camera = { x: p.x, y: p.y }; redraw(); }
 function sizeCanvas() {
@@ -630,11 +632,13 @@ function sizeCanvas() {
     W = world.clientWidth || (rotated ? rect.height : rect.width) || innerWidth;
     H = world.clientHeight || (rotated ? rect.width : rect.height) || innerHeight;
     D = Math.min((W*H>650000 || window.matchMedia?.('(pointer: coarse)').matches)?1.5:2, window.devicePixelRatio || 1);
-    world.width = Math.round(W * D);
-    world.height = Math.round(H * D);
+    const bw=Math.round(W*D),bh=Math.round(H*D);
+    if(world.width!==bw)world.width=bw;
+    if(world.height!==bh)world.height=bh;
     const r = mini.getBoundingClientRect();
-    mini.width = Math.max(1, Math.round((mini.clientWidth || (rotated ? r.height : r.width)) * D));
-    mini.height = Math.max(1, Math.round((mini.clientHeight || (rotated ? r.width : r.height)) * D));
+    const mw=Math.max(1,Math.round((mini.clientWidth||(rotated?r.height:r.width))*D)),mh=Math.max(1,Math.round((mini.clientHeight||(rotated?r.width:r.height))*D));
+    if(mini.width!==mw)mini.width=mw;
+    if(mini.height!==mh)mini.height=mh;
     redraw();
 }
 function mapPoint(e) { return window.FCLandscape?.point(e.clientX, e.clientY, world) || { x: e.clientX, y: e.clientY }; }
@@ -999,8 +1003,8 @@ const canPrepare = () => !remoteBusy && !countdownActive && !diceBusy && !g.fini
 function closeCard() { selected = null; hovered = null; $('cardDetail').hidden = true; for (const b of $('hand').querySelectorAll('.cardBtn'))
     b.classList.remove('raised', 'selected', 'match'); }
 function handLayout(n, w, h) {
-    const height = clamp(Math.round(h * .255), 90, 168), width = Math.round(height * .63), peek = Math.round(height * .8);
-    const left = clamp(w * .15, 118, 205) + 12, right = clamp(w * .12, 100, 166) + 12;
+    const height = h<=390?clamp(Math.round(h*.25),h<=275?64:76,100):clamp(Math.round(h*.255),90,168), width = Math.round(height * .63), peek = Math.round(height * .8);
+    const rails=layoutRails(w,h),left=rails.left+12,right=rails.right+12;
     const available = Math.max(width, w - left - right), stride = n > 1 ? Math.max(0, Math.min(width + 6, (available - width) / (n - 1))) : 0;
     const total = n ? width + stride * (n - 1) : 0, anchor = Math.max(0, (available - total) / 2);
     return { height, width, peek, stride, anchor };
@@ -1578,7 +1582,7 @@ $('settings').onclick = showSettings;
 function reset() { if (bridge) {
     bridge.exit();
     return;
-} session++; audioTrackState = null; countdownActive = true; clearTimeout(countdownTimer); resetDice(); clearTimeout(autoTimer); autoTimer = null; g = createGame(settingsN, settingsPet, Math.random, settingsReason); handSig = ''; pawnMotion = null; riseStarts = new Map(); raisedTiles = new Set(); lastNotice = 0; lastPub = 0; lastFx = -1; clearTimeout(annTimer); annTimer = null; annQueue = []; clearTimeout(petSpeechTimer); $('petSpeech').hidden = true; petTouch = null; petLast = 0; petLineLast = ''; $('announcement').hidden = true; closeModal(); closeCard(); zoom = clamp(Math.min((W - clamp(W * .15, 118, 205) - clamp(W * .12, 100, 166)) / 350, (H * .65) / 260), .68, 1.65); focusMe(); render(); startCountdown(); }
+} session++; audioTrackState = null; countdownActive = true; clearTimeout(countdownTimer); resetDice(); clearTimeout(autoTimer); autoTimer = null; g = createGame(settingsN, settingsPet, Math.random, settingsReason); handSig = ''; pawnMotion = null; riseStarts = new Map(); raisedTiles = new Set(); lastNotice = 0; lastPub = 0; lastFx = -1; clearTimeout(annTimer); annTimer = null; annQueue = []; clearTimeout(petSpeechTimer); $('petSpeech').hidden = true; petTouch = null; petLast = 0; petLineLast = ''; $('announcement').hidden = true; closeModal(); closeCard(); zoom = fitMapZoom(); focusMe(); render(); startCountdown(); }
 function needsAI() { if (g.finished)
     return false; if (g.battle) {
     const p = battleActor(g);
@@ -1601,8 +1605,11 @@ else if (g.battle) {
 }
 else
     aiStep(g); render(); schedule(); }, humanBattle() ? 650 : g.actor === 0 ? 250 : 100); }
-window.addEventListener('resize', () => { sizeCanvas(); handRender(); });
-window.visualViewport?.addEventListener('resize', () => { sizeCanvas(); handRender(); });
+let viewportResizePending=false;
+function scheduleViewportResize(){if(viewportResizePending)return;viewportResizePending=true;requestAnimationFrame(()=>{viewportResizePending=false;if(sceneLoading)return;sizeCanvas();handRender();});}
+for(const event of ['resize','fc-viewportchange','orientationchange','fullscreenchange'])window.addEventListener(event,scheduleViewportResize);
+window.visualViewport?.addEventListener('resize',scheduleViewportResize);
+if(typeof ResizeObserver==='function'){const viewportResizeObserver=new ResizeObserver(scheduleViewportResize);viewportResizeObserver.observe(world);}
 function startCountdown() {
     clearTimeout(countdownTimer);
     countdownActive = true;
@@ -1853,7 +1860,7 @@ async function prepareScene181(){
         }));
         if(missing.length)throw Error('以下資源無法載入：'+missing.slice(0,3).join('、')+(missing.length>3?' 等 '+missing.length+' 項':''));
         setWallpaper();applyDiceSkin();sizeCanvas();
-        zoom=clamp(Math.min((W-clamp(W*.15,118,205)-clamp(W*.12,100,166))/350,(H*.65)/260),.68,1.65);
+        zoom=fitMapZoom();
         focusMe();
         // The current board, cards and status must render before either loader disappears.
         sceneLoading=false;render();
