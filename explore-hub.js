@@ -48,8 +48,9 @@ function makeConfig(m,n,r){
  return {mode:m,n,pet:r,adult:adult(r),reason:profile.talent||"free",reasonLevel:skillLevel(),name:profile.name,tableSkin,tableArt};
 }
 function launch(m,n,r,serverRoom=null){
+ window.FCEnterLandscape?.();
  stopWatch();el.hidden=true;closeModal();boot={...makeConfig(m,n,r),room:serverRoom};
- frameWrap.hidden=false;frameWrap.innerHTML='<iframe id="exFrame" title="絨語牌・永夜祕境對局" src="explore.html?v=0.17.0-blessing1" allow="fullscreen"></iframe>';
+ frameWrap.hidden=false;frameWrap.innerHTML='<iframe id="exFrame" title="絨語牌・永夜祕境對局" src="explore.html?v=0.17.1" allow="fullscreen"></iframe>';
  frameWrap.dataset.mode=m;try{window.FluffyAudio?.effect?.("click");}catch{}
 }
 window.FCExploreBridge={
@@ -134,7 +135,7 @@ shopHub=function(...args){hubModal("森林商店",'<button class="hub-mode" id="
 talentHub=reasonUpgrade;
 $("hubShop").onclick=()=>shopHub();
 $("hubGame").onclick=()=>practice(false);
-$("hubOnline").onclick=openRank;
+$("hubOnline").onclick=()=>{window.FCEnterLandscape?.();openRank()};
 $("hubGame").querySelector("strong").textContent="電腦探索";
 $("hubGame").querySelector("small").textContent="雙人／三人 · 祕境練習";
 $("hubOnline").querySelector("strong").textContent="連線排位";
@@ -153,7 +154,7 @@ if($("hubTalent"))$("hubTalent").onclick=reasonUpgrade;
 const reasonNav=document.getElementById("hubTalentTree");if(reasonNav)reasonNav.onclick=reasonUpgrade;
 const oldActivate=activateAccount;activateAccount=async function(...args){const v=await oldActivate(...args);setTimeout(()=>{if(db()&&activeAccount)readInfo().catch(()=>{});},1200);return v;};
 const oldLogin=showLogin;showLogin=function(){stopWatch();active=false;room=null;lastInfo=null;growthQueue=[];el.hidden=true;frameWrap.hidden=true;frameWrap.innerHTML="";return oldLogin();};
-document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x=>x.textContent="永夜祕境 · V0.17.0");
+document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x=>x.textContent="永夜祕境 · V0.17.1");
 document.title="絨語牌｜永夜祕境";
 document.querySelectorAll("button").forEach(b=>{if(/殘局挑戰/.test(b.textContent)&&b.id!=="fcTrialButton")b.hidden=true;});
 // Profile reconciliation also occurs on returns from offline and app focus.
