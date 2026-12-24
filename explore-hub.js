@@ -8,7 +8,7 @@
     const growthWords = { fox: "旅人，我的九尾終於能化作人形了。往後，也請讓我陪在你身旁。", cat: "這段旅程裡的月光與溫柔，我都記得。現在，換我守護你。", slime: "原來長大是這樣的感覺！我還是最喜歡你的摸摸。", rabbit: "形態同步完成。新的旅程啟動！請繼續與我同行。", deer: "森林見證了我們的誓約。我的新形態，願為你守護每一段旅途。" };
     const itemIcon=i=>'<span class="fc178-sprite entry" style="--sx:'+((i%4)*100/3)+'%;--sy:'+(Math.floor(i/4)*50)+'%"></span>';
     const e = s => esc(String(s ?? "")), db = () => window.FCOnlineDB?.();
-    let room = null, active = false, busy = false, watch = null, boot = null, lastInfo = null, lastInfoOwner = null, infoSeq = 0, checked = new Set(), petChoice = null, seats = 3, mode = "queue", errorText = "", serial = 0, owner = null, growthQueue = [];
+    let room = null, active = false, busy = false, pollBusy=false, cancelBusy=false, cancelPending=false, mutation=null, attempt=null, deckOpen=false, watch = null, boot = null, lastInfo = null, lastInfoOwner = null, infoSeq = 0, checked = new Set(), petChoice = null, seats = 3, mode = "queue", errorText = "", serial = 0, owner = null, growthQueue = [];
     const el = document.createElement("section");
     el.id = "exLobby";
     el.hidden = true;
@@ -125,8 +125,9 @@
         closeModal();
         boot = { ...makeConfig(m, n, r), room: serverRoom };
         frameWrap.hidden = false;
+        window.FCLoad?.startMatch(m === "online");
         window.FluffyAudio?.setExploreScene?.('explore');
-        frameWrap.innerHTML = '<iframe id="exFrame" title="絨語祕境・永夜祕境對局" src="explore.html?v=' + encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content || '0.17.9') + '" allow="fullscreen"></iframe>';
+        frameWrap.innerHTML = '<iframe id="exFrame" title="絨語祕境・永夜祕境對局" src="explore.html?v=' + encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content || '0.18.0') + '" allow="fullscreen"></iframe>';
         frameWrap.dataset.mode = m;
         try {
             window.FluffyAudio?.effect?.("click");
@@ -135,6 +136,16 @@
     }
     window.FCExploreBridge = {
         boot: () => boot,
+        assetsReady: async () => { await window.FCLoad?.matchReady(); },
+        assetProgress: (n,total)=>window.FCLoad?.progress(n,total),
+        assetsFailed: msg=>window.FCLoad?.error("祕境資源尚未載入："+msg,()=>window.FCExploreBridge.reload()),
+        reload: async ()=>{
+            if(!boot)return;
+            window.FCLoad?.startMatch(false);
+            try{if(boot.mode==="online"&&room){const res=await api("view",{roomId:room.id});if(!res.ok||!res.room)throw Error(res.error||"無法重連對局");room=res.room;boot.room=room;}
+                const frame=frameWrap.querySelector("iframe");if(frame)frame.src="explore.html?v="+encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content||"0.18.0")+"&retry="+Date.now();
+            }catch(err){window.FCLoad?.error(niceError(err),()=>window.FCExploreBridge.reload());}
+        },
         action: async (revision, action, payload) => { if (!room)
             throw Error("沒有房間"); const id = room.id, res = await api("action", { roomId: id, revision, action, payload }); if (room?.id === id && res.room && res.room.revision >= room.revision)
             room = res.room; return res; },
@@ -172,7 +183,7 @@
             saveProfile();
         } },
         exit: (receipt = null) => { if (boot?.mode === "online" && room?.status !== "finished" && !room?.selfQuit)
-            return; const completed = boot?.mode === "tutorial" && !!boot.didPractice; window.FCChat?.close(); frameWrap.innerHTML = ""; frameWrap.hidden = true; window.FluffyAudio?.setExploreScene?.(null); boot = null; if (completed) {
+            return; const completed = boot?.mode === "tutorial" && !!boot.didPractice; window.FCChat?.close(); frameWrap.innerHTML = ""; frameWrap.hidden = true; window.FluffyAudio?.setExploreScene?.(null); boot = null; window.FCLoad?.hide(); if (completed) {
             profile.forestIntro = "done";
             profile.exploreTutorial = true;
             saveProfile();
@@ -217,161 +228,147 @@
     tutorial = () => practice(true);
     roleTutorial = () => practice(true);
     function stopWatch() { clearInterval(watch); watch = null; }
-    function startWatch() { stopWatch(); watch = setInterval(() => { if (active && !busy && !el.hidden)
-        refreshRoom(); }, 2200); }
+    function startWatch() {
+        stopWatch();
+        watch = setInterval(() => { if (active && !busy && !pollBusy && !cancelPending && !cancelBusy && !el.hidden) refreshRoom(); }, 2200);
+    }
+    const cancelKey = () => "fc-explore-cancel180:" + activeAccount;
+    function rememberedCancel() { try { return JSON.parse(localStorage.getItem(cancelKey()) || "null"); } catch { return null; } }
+    function rememberCancel() { try { localStorage.setItem(cancelKey(), JSON.stringify({attempt:attempt || rememberedCancel()?.attempt || null})); } catch {} }
+    function clearCancel() { try { localStorage.removeItem(cancelKey()); } catch {} cancelPending=false; attempt=null; }
+    function niceError(err) {
+        const t=String(err?.message || err || "連線未完成");
+        return /Failed to send|Failed to fetch|Load failed|NetworkError|timeout|AbortError/i.test(t) ? "連線伺服器暫時無法回應，請檢查網路或重試。" : t;
+    }
     async function refreshRoom() {
-        if (!active || busy || !db())
-            return;
-        const epoch = serial;
-        busy = true;
+        if (!active || busy || pollBusy || cancelBusy || cancelPending || !db()) return;
+        const epoch=serial, id=room?.id;
+        pollBusy=true;
         try {
-            const res = await api(room ? "view" : "find", room ? { roomId: room.id } : {});
-            if (epoch !== serial)
-                return;
-            if (!res.ok)
+            const res=await api(id ? "view":"find", id ? {roomId:id}:{});
+            if(epoch!==serial || !active || cancelPending || cancelBusy) return;
+            if(!res.ok) {
+                if (/房間不存在|不是房間成員|房間已失效|配對已取消/.test(res.error||"")) { room=null; showErr("房間已結束，請重新配對"); renderLobby(); return; }
                 throw Error(res.error);
-            if (res.room) {
-                const changed = !room || res.room.revision !== room.revision;
-                if (changed)
-                    acceptRoom(res.room, true);
-                if (changed && el.hidden === false)
-                    renderLobby();
             }
-            else if (room) {
-                room = null;
-                renderLobby();
-            }
-        }
-        catch (e) {
-            showErr(e.message);
-        }
-        finally {
-            busy = false;
-        }
+            if(res.room) {
+                const changed=!room || res.room.id!==room.id || res.room.revision!==room.revision || !!errorText;
+                if(changed){errorText="";acceptRoom(res.room,true);if(!el.hidden)renderLobby();}
+            } else if(room && !res.unchanged){room=null;renderLobby();}
+        } catch(err){if(epoch===serial && active && !cancelPending)showErr(niceError(err));}
+        finally{pollBusy=false;}
     }
-    function acceptRoom(r, preserve = false) {
-        if (!r) {
-            room = null;
-            return;
-        }
-        if (r.selfQuit) {
-            room = null;
-            showErr("本場已退出並結算");
-            readInfo().catch(() => { });
-            return;
-        }
-        const same = room?.id === r.id;
-        room = r;
-        seats = r.seats;
-        const own = r.members.find(m => m.self);
-        if (own && (!preserve || !same || own.ready || r.status !== "waiting")) {
-            petChoice = own.pet;
-            checked = new Set(own.items || []);
-        }
-        if (r.status === "playing") {
-            const rr = room;
-            active = false;
-            launch("online", rr.seats, petChoice, rr);
-            window.FCRefreshRank?.();
-        }
-        else if (r.status === "finished") {
-            showErr("上場已結算");
-            readInfo().catch(() => { });
-            room = null;
-        }
+    function acceptRoom(r,preserve=false){
+        if(!r){room=null;return;}
+        if(r.selfQuit){room=null;showErr("本場已退出並結算");readInfo().catch(()=>{});return;}
+        const same=room?.id===r.id;
+        room=r; seats=r.seats;
+        const own=r.members.find(m=>m.self);
+        if(own && (!preserve||!same||own.ready||r.status!=="waiting")){petChoice=own.pet;checked=new Set(own.items||[]);}
+        if(r.status==="playing"){
+            if(cancelPending || cancelBusy)return;
+            active=false;serial++;stopWatch();
+            launch("online",r.seats,own?.pet||petChoice,r);window.FCRefreshRank?.();
+        } else if(r.status==="finished"||r.status==="closed"){showErr("房間已結束");room=null;readInfo().catch(()=>{});}
     }
-    async function lobbyAction(op, extra = {}) {
-        if (busy)
-            return;
-        busy = true;
-        errorText = "";
-        const epoch = serial;
-        try {
-            if (["queue", "create", "join", "ready", "start"].includes(op)) {
-                const flushed = await window.FCCloudFlush?.();
-                if (flushed === false)
-                    throw Error("雲端存檔尚未同步，請稍後重試");
-            }
-            const res = await api(op, { ...(room ? { roomId: room.id } : {}), pet: petChoice || profile.equipped, items: [...checked], seats, ...extra });
-            if (epoch !== serial)
-                return;
-            if (!res.ok)
-                throw Error(res.error);
-            acceptRoom(res.room);
-            if (!el.hidden)
-                renderLobby();
-        }
-        catch (e) {
-            showErr(e.message);
-        }
-        finally {
-            busy = false;
-        }
-    }
-    async function openRank() {
-        if (!validProfile())
-            return;
-        if (!db()) {
-            hubModal("連線排位", '<p>請先使用 Google 帳號登入，訪客只能電腦探索。</p>');
-            return;
-        }
-        closeModal();
-        active = true;
-        serial++;
-        owner = activeAccount;
-        room = null;
-        errorText = "";
-        petChoice = profile.equipped;
-        checked = new Set();
-        el.hidden = false;
+    async function lobbyAction(op,extra={}){
+        if(op==="leave")return cancelLobby(false);
+        if(busy||cancelBusy||cancelPending)return;
+        busy=true;errorText="";const epoch=++serial;
+        attempt=crypto.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=crypto.getRandomValues(new Uint8Array(1))[0]&15;return(c==='x'?n:(n&3)|8).toString(16);});
+        const myAttempt=attempt;
         renderLobby();
-        try {
-            await readInfo();
-            if (!active || owner !== activeAccount)
-                return;
-            renderLobby();
-            await refreshRoom();
-        }
-        catch (e) {
-            showErr(e.message);
-        }
-        startWatch();
+        const run=(async()=>{
+            try{
+                if(["queue","create","join","ready","start"].includes(op)){
+                    const flushed=await window.FCCloudFlush?.();
+                    if(flushed===false)throw Error("雲端存檔尚未同步，請稍後重試");
+                }
+                if(epoch!==serial||cancelPending)return;
+                const res=await api(op,{...(room?{roomId:room.id}:{}),pet:petChoice||profile.equipped,items:[...checked],seats,attempt:myAttempt,...extra});
+                if(epoch!==serial||cancelPending)return;
+                if(!res.ok)throw Error(res.error);
+                acceptRoom(res.room);
+            }catch(err){if(epoch===serial && active && !cancelPending){showErr(niceError(err));if(/Failed to send|Failed to fetch|Load failed|NetworkError|timeout|AbortError/i.test(String(err?.message||err))){cancelPending=true;rememberCancel();errorText="操作結果尚未確認，請先取消或重試取消："+niceError(err);}}}
+            finally{if(epoch===serial){busy=false;if(!el.hidden)renderLobby();}}
+        })();
+        mutation=run;
+        try{await run;}finally{if(mutation===run)mutation=null;}
     }
-    async function closeLobby() { if (busy)
-        return; if (room?.status === "waiting") {
-        await lobbyAction("leave");
-        if (room)
-            return;
-    } active = false; serial++; stopWatch(); el.hidden = true; room = null; }
-    function renderLobby() {
-        if (el.hidden)
-            return;
-        const own = room?.members.find(m => m.self), ready = own?.ready, rank = window.FCRankInfo?.(), fee = rankReward(rank?.points ?? profile.rank).rate;
-        const slots = room?.members || [{ name: profile.name, pet: petChoice, self: true, ready: false, adult: adult(petChoice), role: role[petChoice] }];
-        const cards = Array.from({ length: seats }, (_, i) => { const m = slots[i]; return m ? '<div class="ex-seat ' + (m.self ? 'me' : '') + '"><img data-pet="' + m.pet + '" src="' + e(m.adult ? adultPaths[m.pet] || art(m.pet) : art(m.pet)) + '"><b>' + e(m.name) + (m.self ? '（你）' : '') + '</b><small>' + role[m.pet] + ' · ' + (m.ready ? '已準備' : '未準備') + '</small></div>' : '<div class="ex-seat vacant"><span>＋</span><b>等待旅人</b></div>'; }).join("");
-        const owned = (profile.ownedDecks || []).filter(k => species[k]);
-        const petButtons = owned.map(k => '<button class="ex-pet ' + (petChoice === k ? "chosen" : "") + '" data-pet="' + k + '" ' + (ready ? 'disabled' : '') + '><img src="' + e(art(k)) + '"><small>' + species[k] + '</small><small>' + role[k] + '</small></button>').join("");
-        const itemButtons = Object.entries(supply).map(([k, [label, price, desc, icon]]) => { const quantity = Number(lastInfo?.items?.[k] || 0); return '<label class="ex-item"><input type="checkbox" data-item="' + k + '" ' + (checked.has(k) ? "checked" : "") + ' ' + (!quantity || ready ? 'disabled' : '') + '><span>' + label + ' <small>×' + quantity + '</small></span></label>'; }).join("");
-        el.innerHTML = '<header class="ex-rank-header"><div><b>絨語祕境</b><small>S1 · 暖雪之約</small></div><button id="exBack">返回大廳</button></header><div class="ex-rank-body"><div class="ex-season-title"><span>S1 賽季</span><h1>暖雪之約</h1><p>永夜祕境・旅人集結</p><button type="button" class="fc-season-commission" onclick="window.FCChat?.announcement(true)">🏆 賽季前三名 · 專屬魔獸委託</button></div><div class="ex-room-panel"><div class="ex-room-title"><div><h2>排位探索</h2><small>' + rankReward(rank?.points ?? profile.rank).name + ' · 入場 ' + fee + ' 絨幣</small></div>' + (room ? '<span class="ex-code">' + e(room.code) + '</span>' : '<select id="exSeats"><option value="2" ' + (seats === 2 ? 'selected' : '') + '>雙人</option><option value="3" ' + (seats === 3 ? 'selected' : '') + '>三人</option></select>') + '</div><div class="ex-seats">' + cards + '</div><div class="ex-section-title">魔獸與入場道具</div><div class="ex-pet-grid">' + petButtons + '</div><div class="ex-items">' + itemButtons + '</div><div id="exError" role="status">' + e(errorText) + '</div><div class="ex-room-actions">' + (room ? '<button id="exLeave">離開房間</button><button id="exReady">' + (ready ? '取消準備' : '準備完成') + '</button>' + (room.mode === "invite" && room.host ? '<button id="exStart" class="primary" ' + (slots.length !== seats || slots.some(m => !m.ready) ? 'disabled' : '') + '>開始探索</button>' : room.mode === "queue" ? '<small>配對中 · ' + slots.length + '/' + seats + '</small>' : '') : '<button id="exCreate">建立邀請房</button><button id="exJoin">加入房間</button><button class="primary" id="exQueue">開始配對</button>') + '</div></div></div>';
+    async function cancelLobby(goHome=false){
+        if(cancelBusy)return;
+        const who=activeAccount, client=db();
+        cancelPending=true;cancelBusy=true;rememberCancel();++serial;stopWatch();errorText="正在確認取消，尚未扣除入場費…";renderLobby();
+        try{
+            if(!client)throw Error("登入已失效，請重新登入後確認取消");
+            // The authenticated database operation records the in-flight attempt even when
+            // a delayed Edge request has not reached the database yet.
+            let reply;
+            const {data,error}=await client.rpc("fc_explore_cancel_waiting180",{p_attempt:attempt||rememberedCancel()?.attempt||null});
+            if(error)throw Error(error.message||"無法確認取消");
+            reply=data;
+            if(who!==activeAccount)return;
+            if(reply?.state==="playing"){
+                clearCancel();cancelBusy=false;errorText="配對已成功，已開始的對局不能取消。正在接回對局…";
+                const res=await api("view",{roomId:reply.roomId});if(!res.ok||!res.room)throw Error(res.error||"無法接回已開始的對局");
+                acceptRoom(res.room);return;
+            }
+            if(reply?.state!=="cancelled")throw Error("伺服器尚未確認取消");
+            clearCancel();busy=false;mutation=null;room=null;errorText="已取消配對，未扣入場費。";deckOpen=false;
+            if(goHome){active=false;el.hidden=true;stopWatch();toast("已離開房間");}
+            else {active=true;startWatch();}
+        }catch(err){
+            if(who===activeAccount){cancelPending=true;rememberCancel();errorText="尚未確認取消："+niceError(err)+" 可重試取消，或暫回大廳；下次進房會先核對。";}
+        }finally{
+            cancelBusy=false;
+            if(!el.hidden)renderLobby();
+        }
+    }
+    async function openRank(){
+        if(!validProfile())return;
+        if(!db()){hubModal("連線排位",'<p>請先使用 Google 帳號登入，訪客只能電腦探索。</p>');return;}
+        closeModal();active=true;serial++;busy=false;owner=activeAccount;room=null;errorText="";petChoice=profile.equipped;checked=new Set();deckOpen=false;el.hidden=false;
+        const pending=rememberedCancel();cancelPending=!!pending;attempt=pending?.attempt||null;
+        renderLobby();
+        // A failed info request must not stop matchmaking or the cancellation operation.
+        readInfo().then(()=>{if(active && owner===activeAccount&&!el.hidden)renderLobby();}).catch(err=>{if(active && owner===activeAccount)showErr(niceError(err));});
+        if(pending){await cancelLobby(false);return;}
+        await refreshRoom();if(active&&!el.hidden)startWatch();
+    }
+    async function closeLobby(){
+        if(cancelBusy)return;
+        if(room||busy||mutation||cancelPending||attempt){await cancelLobby(true);return;}
+        active=false;serial++;stopWatch();el.hidden=true;room=null;
+    }
+    window.addEventListener("online",()=>{if(active&&cancelPending&&!cancelBusy)cancelLobby(false);});
+    function renderLobby(){
+        if(el.hidden)return;
+        const previousScroll=el.querySelector(".ex-room-scroll")?.scrollTop||0;
+        const own=room?.members.find(m=>m.self),ready=!!own?.ready,rank=window.FCRankInfo?.(),fee=rankReward(rank?.points??profile.rank).rate, locked=ready||busy||cancelBusy||cancelPending;
+        const slots=room?.members?.map(m=>m.self&&!ready?{...m,pet:petChoice,adult:adult(petChoice)}:m)||[{name:profile.name,pet:petChoice,self:true,ready:false,adult:adult(petChoice),role:role[petChoice]}];
+        const cards=Array.from({length:seats},(_,i)=>{const m=slots[i];return m?'<div class="ex-seat '+(m.self?'me':'')+'"><img data-pet="'+m.pet+'" src="'+e(m.adult?adultPaths[m.pet]||art(m.pet):art(m.pet))+'" alt=""><b>'+e(m.name)+(m.self?'（你）':'')+'</b><small>'+role[m.pet]+' · '+(m.ready?'已準備':'未準備')+'</small></div>':'<div class="ex-seat vacant"><span>＋</span><b>等待旅人</b></div>';}).join("");
+        const owned=(profile.ownedDecks||[]).filter(k=>species[k]);
+        const petButtons=Object.keys(species).map(k=>'<button class="ex-pet '+(petChoice===k?"chosen":"")+'" data-pet="'+k+'" '+(locked||!owned.includes(k)?'disabled':'')+'><img src="'+e(art(k))+'" alt=""><small>'+species[k]+'</small><small>'+(owned.includes(k)?role[k]:'未解鎖')+'</small></button>').join("");
+        const itemButtons=Object.entries(supply).map(([k,[label,price,desc,icon]])=>{const quantity=Number(lastInfo?.items?.[k]||0);return '<label class="ex-item"><input type="checkbox" data-item="'+k+'" '+(checked.has(k)?"checked":"")+' '+(!quantity||locked?'disabled':'')+'>'+ (icon>=0?itemIcon(icon):'')+'<span>'+label+' <small>×'+quantity+'</small></span></label>';}).join("");
+        const waiting=room?.mode==="queue", pending=cancelPending||cancelBusy;
+        const actions= pending?'<button id="exCancel" '+(cancelBusy?'disabled':'')+'>'+(cancelBusy?'確認取消中…':'重試取消')+'</button>'+(cancelBusy?'':'<button id="exDetach">暫回大廳</button>') :
+            waiting?'<small class="ex-match-status"><img src="assets/forest-loading.gif" alt="">配對中 · '+slots.length+'/'+seats+(seats===3&&slots.length===2?' · 等待第三人，25秒後可雙人開始':'')+'</small><button id="exCancel" class="primary">取消配對</button>':
+            room?'<button id="exLeave">離開房間</button><button id="exReady" '+(busy?'disabled':'')+'>'+(ready?'取消準備':'準備完成')+'</button>'+(room.mode==="invite"&&room.host?'<button id="exStart" class="primary" '+(busy||slots.length!==seats||slots.some(m=>!m.ready)?'disabled':'')+'>開始探索</button>':''):
+            busy?'<small class="ex-match-status"><img src="assets/forest-loading.gif" alt="">聯絡伺服器中…</small><button id="exCancel">取消操作</button>':
+            '<button id="exCreate">建立邀請房</button><button id="exJoin">加入房間</button><button class="primary" id="exQueue">開始配對</button>';
+        el.innerHTML='<header class="ex-rank-header"><div><b>絨語祕境</b><small>S1 · 暖雪之約</small></div><button id="exBack" '+(cancelBusy?'disabled':'')+'>返回大廳</button></header><div class="ex-rank-body"><div class="ex-season-title"><span>S1 賽季</span><h1>暖雪之約</h1><p>永夜祕境・旅人集結</p><button type="button" class="fc-season-commission" onclick="window.FCChat?.announcement(true)">🏆 賽季前三名 · 專屬魔獸委託</button></div><div class="ex-room-panel"><div class="ex-room-title"><div><h2>排位探索</h2><small>'+rankReward(rank?.points??profile.rank).name+' · 入場 '+fee+' 絨幣</small></div>'+(room?'<span class="ex-code">'+(waiting?'隨機配對':e(room.code))+'</span>':'<button id="exSeats" '+(locked?'disabled':'')+'>'+(seats===2?'雙人':'三人優先')+' ⇄</button>')+'</div><div class="ex-deck-row"><img src="'+e(art(petChoice))+'" alt=""><div><strong>'+e(species[petChoice]||"請選擇魔獸")+'</strong><small>40 張專屬牌組</small></div><button id="exDeck" '+(locked?'disabled':'')+'>更換牌組</button></div><div class="ex-room-scroll">'+(deckOpen&&!locked?'<div class="ex-pet-grid">'+petButtons+'</div>':'')+'<div class="ex-seats">'+cards+'</div><div class="ex-section-title">入場道具（最多4種）</div><div class="ex-items">'+itemButtons+'</div></div><footer class="ex-room-footer"><div id="exError" role="status">'+e(errorText)+'</div><div class="ex-room-actions">'+actions+'</div></footer></div></div>';
+        const scroller=el.querySelector(".ex-room-scroll");if(scroller)scroller.scrollTop=previousScroll;
         el.querySelectorAll(".ex-seat img").forEach(fallback);
-        el.querySelectorAll(".ex-pet").forEach(b => b.onclick = () => { petChoice = b.dataset.pet; renderLobby(); });
-        el.querySelectorAll("[data-item]").forEach(b => b.onchange = () => { if (b.checked && checked.size>=4){b.checked=false;toast("最多選4種入場道具");return;}if (b.checked)
-            checked.add(b.dataset.item);
-        else
-            checked.delete(b.dataset.item); });
-        el.querySelector("#exBack").onclick = closeLobby;
-        const sel = el.querySelector("#exSeats");
-        if (sel)
-            sel.onchange = () => { seats = +sel.value; renderLobby(); };
-        const bind = (id, f) => { const b = el.querySelector("#" + id); if (b)
-            b.onclick = f; };
-        bind("exCreate", () => lobbyAction("create"));
-        bind("exQueue", () => lobbyAction("queue"));
-        bind("exJoin", async () => { const code = (await window.FCDialog.prompt("輸入 8 位房間碼","",{maxLength:8}))?.trim().toUpperCase(); if (code && /^[A-Z0-9]{8}$/.test(code))
-            lobbyAction("join", { code }); });
-        bind("exLeave", () => lobbyAction("leave"));
-        bind("exReady", () => lobbyAction("ready", { ready: !ready }));
-        bind("exStart", () => lobbyAction("start"));
+        el.querySelectorAll(".ex-pet").forEach(b=>b.onclick=()=>{if(locked||!owned.includes(b.dataset.pet))return;petChoice=b.dataset.pet;deckOpen=false;renderLobby();});
+        el.querySelectorAll("[data-item]").forEach(b=>b.onchange=()=>{if(b.checked&&checked.size>=4){b.checked=false;toast("最多選4種入場道具");return;}if(b.checked)checked.add(b.dataset.item);else checked.delete(b.dataset.item);});
+        const bind=(id,f)=>{const b=el.querySelector("#"+id);if(b)b.onclick=f;};
+        bind("exBack",closeLobby);bind("exDeck",()=>{deckOpen=!deckOpen;renderLobby();});
+        bind("exSeats",()=>{seats=seats===2?3:2;renderLobby();});
+        bind("exCreate",()=>lobbyAction("create"));bind("exQueue",()=>lobbyAction("queue"));
+        bind("exJoin",async()=>{const code=(await window.FCDialog.prompt("輸入 8 位房間碼","",{maxLength:8}))?.trim().toUpperCase();if(code&&/^[A-Z0-9]{8}$/.test(code))lobbyAction("join",{code});});
+        bind("exLeave",()=>cancelLobby(false));bind("exCancel",()=>cancelLobby(false));
+        bind("exDetach",()=>{active=false;serial++;stopWatch();el.hidden=true;room=null;toast("尚未確認取消；再次進房會先檢查");});
+        bind("exReady",()=>lobbyAction("ready",{ready:!ready}));bind("exStart",()=>lobbyAction("start"));
     }
     async function shopSupplies() {
         if (!db()) {
@@ -617,8 +614,8 @@
     activateAccount = async function (...args) { const v = await oldActivate(...args); setTimeout(() => { if (db() && activeAccount)
         readInfo().catch(() => { }); }, 1200); return v; };
     const oldLogin = showLogin;
-    showLogin = function () { stopWatch(); active = false; room = null; lastInfo = null; lastInfoOwner = null; treeEpoch++; growthQueue = []; el.hidden = true; window.FCChat?.close(); frameWrap.hidden = true; frameWrap.innerHTML = ""; boot = null; window.FluffyAudio?.setExploreScene?.(null); return oldLogin(); };
-    document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x => x.textContent = "永夜祕境 · V" + (document.querySelector('meta[name="fc-version"]')?.content || "0.17.9"));
+    showLogin = function () { stopWatch(); active = false; serial++; cancelPending=false;cancelBusy=false;room = null; lastInfo = null; lastInfoOwner = null; treeEpoch++; growthQueue = []; el.hidden = true; window.FCChat?.close(); frameWrap.hidden = true; frameWrap.innerHTML = ""; boot = null; window.FluffyAudio?.setExploreScene?.(null); return oldLogin(); };
+    document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x => x.textContent = "永夜祕境 · V" + (document.querySelector('meta[name="fc-version"]')?.content || "0.18.0"));
     document.title = "絨語祕境｜永夜祕境";
     document.querySelectorAll("button").forEach(b => { if (/殘局挑戰/.test(b.textContent) && b.id !== "fcTrialButton")
         b.hidden = true; });
