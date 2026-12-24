@@ -43,6 +43,27 @@
             throw Error("伺服器未回傳資料");
         return data;
     }
+    let dailyPending=null, dailyDone="";
+    async function dailyBlessing(){
+        const client=db(), who=activeAccount;
+        if(!client||!who)return;
+        const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+        const key=String(who)+":"+day;
+        if(dailyDone===key)return;
+        if(dailyPending){await dailyPending; if(who!==activeAccount)return; if(dailyDone===key)return;}
+        const task=(async()=>{
+            if(await window.FCCloudFlush?.()===false)throw Error("雲端存檔尚未同步");
+            if(who!==activeAccount||client!==db())return;
+            const {data,error}=await client.rpc("fc_daily183_claim");
+            if(error)throw Error(error.message);
+            if(who!==activeAccount||client!==db())return;
+            await window.FCRefreshRank?.();
+            dailyDone=key;
+            if(data?.awarded===100)toast("森林女神的每日祝福：獲得 100 絨幣",5000);
+        })();
+        dailyPending=task;
+        try{await task;}finally{if(dailyPending===task)dailyPending=null;}
+    }
     function showErr(text) { errorText = String(text || ""); const n = el.querySelector("#exError"); if (n)
         n.textContent = errorText;
     else
@@ -281,6 +302,8 @@
         const run=(async()=>{
             try{
                 if(["queue","create","join","ready","start"].includes(op)){
+                    await dailyBlessing();
+                    await window.FCRefreshRank?.();
                     const flushed=await window.FCCloudFlush?.();
                     if(flushed===false)throw Error("雲端存檔尚未同步，請稍後重試");
                 }
@@ -612,7 +635,7 @@
         reasonNav.onclick = reasonUpgrade;
     const oldActivate = activateAccount;
     activateAccount = async function (...args) { const v = await oldActivate(...args); setTimeout(() => { if (db() && activeAccount)
-        readInfo().catch(() => { }); }, 1200); return v; };
+        dailyBlessing().then(()=>readInfo()).catch(err=>console.warn("每日祝福",err)); }, 1200); return v; };
     const oldLogin = showLogin;
     showLogin = function () { stopWatch(); active = false; serial++; cancelPending=false;cancelBusy=false;room = null; lastInfo = null; lastInfoOwner = null; treeEpoch++; growthQueue = []; el.hidden = true; window.FCChat?.close(); frameWrap.hidden = true; frameWrap.innerHTML = ""; boot = null; window.FluffyAudio?.setExploreScene?.(null); return oldLogin(); };
     document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x => x.textContent = "永夜祕境 · V" + (document.querySelector('meta[name="fc-version"]')?.content || "0.18.2"));
@@ -620,7 +643,7 @@
     document.querySelectorAll("button").forEach(b => { if (/殘局挑戰/.test(b.textContent) && b.id !== "fcTrialButton")
         b.hidden = true; });
     window.addEventListener("focus", () => { if (db() && activeAccount && !boot)
-        readInfo().catch(() => { }); });
+        dailyBlessing().then(()=>readInfo()).catch(err=>console.warn("每日祝福",err)); });
     if (activeAccount && db())
-        readInfo().catch(() => { });
+        dailyBlessing().then(()=>readInfo()).catch(err=>console.warn("每日祝福",err));
 })();
