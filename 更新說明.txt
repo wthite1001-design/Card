@@ -1,0 +1,32 @@
+絨語牌 v0.17.0｜森林木樁・女神祈願賜福補丁
+
+本包只覆蓋程式，不用重新下載或上傳任何圖片。保留你剛修好的 assets/assets/exploration/ 與 icon 路徑。
+解壓縮後，在 GitHub 的 Card/main 根目錄覆蓋：
+  index.html
+  explore.html
+  explore-hub.js
+  explore-hub.css
+並進入 Card/frontend/ 覆蓋：
+  index-script-05.js
+  index-script-17.js
+  index-script-23.js
+  explore-script-01.js
+  explore-style-01.css
+不要將這些檔案放在 assets 裡，不要上傳此說明檔（可自行保留）。
+
+不用修改 Supabase 的 index.ts / engine.ts / SQL。
+原先已部署的女神小費 RPC fluffy_goddess_tip 與狀態、成就 RPC 繼續使用，
+每次20絨幣、每日5次、原有回饋機率和1000次累計聖鹿獎勵完全不變。
+既有祈願/小費交易識別號、累計次數、擁有的獎品、帳號資料不重置。
+
+首頁輪播第五項為森林女神・祈願賜福；選單也能進入。
+不再顯示局內、結算的小費按鈕。
+新對局預設森林木樁，背包 > 牌桌可裝備已獲得的特殊牌桌或切回森林木樁。
+預設木樁使用舊版的 assets/f064024d5af80ddc4324.webp；
+如果原本 GitHub 的此圖不存在，需補回舊圖（程式會嘗試雙層 assets 路徑，最後使用雪地背景）。
+電子月兔及女神牌桌沿用原有背包外觀，抽獎機率和權限保留。
+若舊版女神與木樁素材已在 GitHub，無須重新上傳。
+
+覆蓋後等 GitHub Pages 更新，再重新整理。
+本次已通過 JavaScript 語法、模擬賜福流程與領取限制、牌桌權限、8場探索對局測試。
+未連線到你的正式 Supabase／GitHub，請實際登入試一次活動頁。

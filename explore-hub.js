@@ -41,10 +41,15 @@ function grow(r){
 }
 function addLocalMastery(r,value){const was=Number(profile.mastery?.[r]||0);profile.mastery=profile.mastery||{};profile.forms=profile.forms||{};profile.mastery[r]=was+value;if(was<3000&&profile.mastery[r]>=3000){profile.forms[r]="adult";growthQueue.push(r);}saveProfile();}
 function validProfile(){if(!activeAccount)return false;if(!profile.talent||profile.starterPending||profile.forestIntro==="name"){window.FCResumeIntro();return false;}return true;}
-function makeConfig(m,n,r){return {mode:m,n,pet:r,adult:adult(r),reason:profile.talent||"free",reasonLevel:skillLevel(),name:profile.name};}
+function makeConfig(m,n,r){
+ const equipped=profile.equippedDecor?.['牌桌'];
+ const tableSkin=profile.ownedDecor?.includes(equipped)&&['electronicTable','goddessTable'].includes(equipped)?equipped:'wood';
+ const tableArt=tableSkin==='electronicTable'?window.WISH_ART?.table:tableSkin==='goddessTable'?'assets/goddess-table.gif':null;
+ return {mode:m,n,pet:r,adult:adult(r),reason:profile.talent||"free",reasonLevel:skillLevel(),name:profile.name,tableSkin,tableArt};
+}
 function launch(m,n,r,serverRoom=null){
  stopWatch();el.hidden=true;closeModal();boot={...makeConfig(m,n,r),room:serverRoom};
- frameWrap.hidden=false;frameWrap.innerHTML='<iframe id="exFrame" title="絨語牌・永夜祕境對局" src="explore.html?v=0.17.0-split1" allow="fullscreen"></iframe>';
+ frameWrap.hidden=false;frameWrap.innerHTML='<iframe id="exFrame" title="絨語牌・永夜祕境對局" src="explore.html?v=0.17.0-blessing1" allow="fullscreen"></iframe>';
  frameWrap.dataset.mode=m;try{window.FluffyAudio?.effect?.("click");}catch{}
 }
 window.FCExploreBridge={

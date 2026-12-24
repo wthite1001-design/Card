@@ -45,3 +45,47 @@
 .ex-reason-hero{text-align:center}.ex-reason-hero img{height:80px;max-width:100%;object-fit:contain}
 @media(orientation:portrait){#exLobby{background-position:24% top;background-size:auto 100%}.ex-rank-body{grid-template-columns:1fr;grid-template-rows:minmax(65px,1fr) auto;align-items:end;padding:8px;gap:5px}.ex-season-title{margin:0 0 5px 4px}.ex-season-title h1{font-size:26px}.ex-room-panel{max-height:72vh}.ex-seat img{height:52px}.ex-pet img{height:39px}.ex-rank-body::before{display:none}}
 @media(orientation:landscape) and (max-height:450px){.ex-rank-header{min-height:35px;padding:2px 9px}.ex-room-panel{gap:3px;padding:5px 7px}.ex-room-title h2{font-size:15px}.ex-seat{min-height:48px}.ex-seat img{height:30px}.ex-pet img{height:27px}.ex-items{gap:2px}.ex-item{padding:1px 3px}#exLobby button{min-height:28px;padding:3px 7px}.ex-season-title h1{font-size:30px}}
+
+/* Full page blessing, sharing the original modal and account/reward flow. */
+#modal:not(.hidden):has(#fcBlessingPage){padding:0!important;inset:0!important;background:#171322!important}
+#modal:not(.hidden):has(#fcBlessingPage) #dialog{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-sizing:border-box;padding:clamp(10px,2vw,26px)!important;overflow:auto!important;background:radial-gradient(ellipse at 22% 18%,#4f415f 0%,#252238 44%,#15131f 100%)!important;display:block!important}
+#fcBlessingPage{min-height:100%;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+#fcBlessingPage>.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;flex:0 0 auto}
+#fcBlessingPage>.row #fcGoddessBack{margin-left:auto}
+#fcBlessingPage>.row button{min-height:42px;padding:9px 18px}
+#fcBlessingPage .fc-bless-grid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,2vw,24px);align-items:stretch}
+#dialog #fcBlessingPage .fc-tip-head{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center;overflow:hidden;min-width:0;padding:16px;gap:12px;background:radial-gradient(ellipse at center,#e7d9ef20,transparent 70%),#16142290!important;border:1px solid #b79a70;border-radius:20px}
+#dialog #fcBlessingPage .fc-tip-head img{width:100%!important;height:clamp(150px,50dvh,500px)!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;filter:drop-shadow(0 10px 24px #0b0817a0)}
+#dialog #fcBlessingPage .fc-tip-head h2{font-size:clamp(24px,3vw,40px);color:#ffe8b6!important;margin:0 0 8px}
+#dialog #fcBlessingPage .fc-tip-head p{font-size:16px;line-height:1.5;margin:0}
+#fcBlessingPage .fc-bless-panel{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:clamp(12px,2vw,24px);border:1px solid #b79a70;border-radius:20px;background:#171422b8}
+#dialog #fcBlessingPage .fc-tip-meta{background:#353047!important;border:1px solid #b79a70!important;color:#fcead0!important;border-radius:12px;display:flex!important;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:12px}
+#dialog #fcBlessingPage .fc-tip-meta span{color:#fcead0!important}
+#dialog #fcBlessingPage .fc-goddess-preview{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#dialog #fcBlessingPage .fc-goddess-prize{background:#30273d!important;border:1px solid #aa895e!important;min-width:0;padding:10px 5px;border-radius:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;color:#fff4dc!important}
+#dialog #fcBlessingPage .fc-goddess-prize img{height:clamp(64px,15dvh,135px)!important;width:100%!important;object-fit:contain!important}
+#dialog #fcBlessingPage .fc-goddess-prize strong{font-size:14px;overflow-wrap:anywhere;color:#fff4dc!important}
+#dialog #fcBlessingPage .fc-goddess-prize small{font-size:13px;color:#f4dab4!important}
+#fcBlessingPage #fcTipPay{min-height:50px;font-size:18px;width:100%;border-radius:14px}
+#fcBlessingPage #fcTipPay:disabled{opacity:.55}
+#fcBlessingPage details{border:1px solid #776587;padding:11px;border-radius:10px;color:#fff0dc}
+#fcBlessingPage details summary{cursor:pointer;font-size:15px}
+#fcBlessingPage .fc-goddess-prob{width:100%;color:#fff0dc}
+#fcBlessingPage .fc-goddess-prob td{color:#fff0dc!important;background:transparent!important;padding:6px}
+#fcBlessingPage .tiny{font-size:13px;line-height:1.6;margin:0}
+#fcEventSlide[data-blessing="true"] img{background:radial-gradient(ellipse,#b8a2bf,#3a2748)!important;object-fit:contain!important}
+@media(max-width:700px) and (orientation:portrait){
+ #fcBlessingPage .fc-bless-grid{grid-template-columns:1fr;gap:10px}
+ #dialog #fcBlessingPage .fc-tip-head img{height:clamp(120px,27dvh,245px)!important}
+ #dialog #fcBlessingPage .fc-tip-head{padding:10px;gap:4px}
+ #fcBlessingPage .fc-bless-panel{padding:12px}
+ #fcBlessingPage>.row button{min-height:40px;padding:8px 12px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #fcBlessingPage{gap:7px}
+ #dialog #fcBlessingPage .fc-tip-head img{height:clamp(96px,42dvh,220px)!important}
+ #dialog #fcBlessingPage .fc-tip-head h2{font-size:23px}
+ #fcBlessingPage .fc-bless-panel{padding:9px;gap:7px}
+ #dialog #fcBlessingPage .fc-goddess-prize img{height:64px!important}
+ #fcBlessingPage #fcTipPay{min-height:42px}
+}
