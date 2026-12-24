@@ -13,6 +13,7 @@
             const u=t.src||t.href;try{if(new URL(u,location.href).origin===location.origin)criticalFailures.add(u.split("/").pop());}catch{}
         }
     },true);
+    let matchOnline=false;
     let initial=true, authDone=false, authActive=0, authSignal=null, startupTask=null, matchToken=0, matchUntil=0, matchTimer=null, phase="startup";
     const authPromise = new Promise(r=>authSignal=r);
     function show(label="載入中", detail="正在準備森林資源…", art="assets/forest-loading.gif"){
@@ -20,10 +21,14 @@
         el.hidden=false;document.documentElement.classList.add("fc-loading");
         text().textContent=label;status().textContent=detail;
         if(pic().getAttribute("src")!==art)pic().src=art;
-        retry().hidden=true;retry().onclick=null;
+        retry().hidden=true;retry().onclick=null;const back=document.getElementById("fcLoadBack");if(back)back.hidden=true;
     }
-    function hide(){const el=screen();if(el)el.hidden=true;document.documentElement.classList.remove("fc-loading");clearTimeout(matchTimer);}
-    function error(msg,fn=()=>location.reload()){show("載入尚未完成",msg);const b=retry();b.hidden=false;b.onclick=()=>{b.hidden=true;fn();};}
+    function hide(){if(phase==="match"||phase==="match-error"){phase="idle";matchToken++;}const el=screen();if(el)el.hidden=true;document.documentElement.classList.remove("fc-loading");clearTimeout(matchTimer);}
+    function error(msg,fn=()=>location.reload(),backFn=null){
+        show("載入尚未完成",msg);const b=retry();b.hidden=false;b.onclick=()=>{b.hidden=true;fn();};
+        let back=document.getElementById("fcLoadBack");
+        if(backFn){if(!back){back=document.createElement("button");back.id="fcLoadBack";back.type="button";back.style.cssText="background:#384a58;color:#f6e6c0;border:1px solid #bdac80;padding:10px 18px;border-radius:10px;min-height:38px;font-size:16px";back.textContent="返回大廳";screen().append(back);}back.hidden=false;back.onclick=backFn;}
+    }
     async function loadOne(raw){
         if(!raw)return;
         const url=new URL(raw,location.href).href;
@@ -92,13 +97,20 @@
         catch(e){error(e.message);}
     }
     function startMatch(online){
-        const token=++matchToken;phase="match";clearTimeout(matchTimer);
+        const token=++matchToken;matchOnline=!!online;phase="match";clearTimeout(matchTimer);
         matchUntil=Date.now()+(online?2000:0);
         show(online?"配對成功":"載入中",online?"旅人已集結，正在準備祕境…":"正在準備祕境…",online?"assets/match-success.gif":"assets/forest-loading.gif");
         if(online)setTimeout(()=>{if(token===matchToken&&phase==="match")show("載入中","正在載入地圖、卡牌、魔獸與事件圖資…");},2000);
-        matchTimer=setTimeout(()=>{if(token===matchToken&&phase==="match")error("對局資源仍未完整載入，可重新載入此對局。",()=>window.FCExploreBridge?.reload?.());},90000);
+        armMatchWatchdog();
     }
     async function matchReady(){const token=matchToken;await sleep(Math.max(0,matchUntil-Date.now()));if(token!==matchToken)return;phase="idle";hide();}
-    function progress(n,total){if(phase==="match"&&Date.now()>=matchUntil)status().textContent="祕境資源 "+n+"/"+total;}
-    window.FCLoad={show,hide,error,preload,asset:loadOne,pageReady,authReady,beginAuth,endAuth,startMatch,matchReady,progress};
+    function matchFailed(msg){
+        clearTimeout(matchTimer);phase="match-error";error(msg,()=>window.FCExploreBridge?.reload?.(),matchOnline?null:()=>window.FCExploreBridge?.exit?.());
+    }
+    function armMatchWatchdog(){
+        clearTimeout(matchTimer);const token=matchToken;
+        matchTimer=setTimeout(()=>{if(token===matchToken&&phase==="match")matchFailed("對局載入沒有進展，請重新載入。");},30000);
+    }
+    function progress(n,total){if(phase==="match"){armMatchWatchdog();if(Date.now()>=matchUntil)status().textContent="正在載入本場資源 "+n+"/"+total;}}
+    window.FCLoad={show,hide,error,preload,asset:loadOne,pageReady,authReady,beginAuth,endAuth,startMatch,matchReady,matchFailed,progress};
 })();

@@ -555,6 +555,7 @@ function surrender(g,seat){
 }
 
 const ART = {"fox":"assets/assets/exploration/beasts/fox.webp","fox-0":"assets/assets/exploration/cards/fox-0.webp","fox-1":"assets/assets/exploration/cards/fox-1.webp","fox-2":"assets/assets/exploration/cards/fox-2.webp","fox-3":"assets/assets/exploration/cards/fox-3.webp","fox-4":"assets/assets/exploration/cards/fox-4.webp","fox-5":"assets/assets/exploration/cards/fox-5.webp","fox-6":"assets/assets/exploration/cards/fox-6.webp","fox-7":"assets/assets/exploration/cards/fox-7.webp","fox-8":"assets/assets/exploration/cards/fox-8.webp","fox-9":"assets/assets/exploration/cards/fox-9.webp","cat":"assets/assets/exploration/beasts/cat.webp","cat-0":"assets/assets/exploration/cards/cat-0.webp","cat-1":"assets/assets/exploration/cards/cat-1.webp","cat-2":"assets/assets/exploration/cards/cat-2.webp","cat-3":"assets/assets/exploration/cards/cat-3.webp","cat-4":"assets/assets/exploration/cards/cat-4.webp","cat-5":"assets/assets/exploration/cards/cat-5.webp","cat-6":"assets/assets/exploration/cards/cat-6.webp","cat-7":"assets/assets/exploration/cards/cat-7.webp","cat-8":"assets/assets/exploration/cards/cat-8.webp","cat-9":"assets/assets/exploration/cards/cat-9.webp","slime":"assets/assets/exploration/beasts/slime.webp","slime-0":"assets/assets/exploration/cards/slime-0.webp","slime-1":"assets/assets/exploration/cards/slime-1.webp","slime-2":"assets/assets/exploration/cards/slime-2.webp","slime-3":"assets/assets/exploration/cards/slime-3.webp","slime-4":"assets/assets/exploration/cards/slime-4.webp","slime-5":"assets/assets/exploration/cards/slime-5.webp","slime-6":"assets/assets/exploration/cards/slime-6.webp","slime-7":"assets/assets/exploration/cards/slime-7.webp","slime-8":"assets/assets/exploration/cards/slime-8.webp","slime-9":"assets/assets/exploration/cards/slime-9.webp","rabbit":"assets/assets/exploration/beasts/rabbit.webp","rabbit-0":"assets/assets/exploration/cards/rabbit-0.webp","rabbit-1":"assets/assets/exploration/cards/rabbit-1.webp","rabbit-2":"assets/assets/exploration/cards/rabbit-2.webp","rabbit-3":"assets/assets/exploration/cards/rabbit-3.webp","rabbit-4":"assets/assets/exploration/cards/rabbit-4.webp","rabbit-5":"assets/assets/exploration/cards/rabbit-5.webp","rabbit-6":"assets/assets/exploration/cards/rabbit-6.webp","rabbit-7":"assets/assets/exploration/cards/rabbit-7.webp","rabbit-8":"assets/assets/exploration/cards/rabbit-8.webp","rabbit-9":"assets/assets/exploration/cards/rabbit-9.webp","deer":"assets/assets/exploration/beasts/deer.webp","deer-0":"assets/assets/exploration/cards/deer-0.webp","deer-1":"assets/assets/exploration/cards/deer-1.webp","deer-2":"assets/assets/exploration/cards/deer-2.webp","deer-3":"assets/assets/exploration/cards/deer-3.webp","deer-4":"assets/assets/exploration/cards/deer-4.webp","deer-5":"assets/assets/exploration/cards/deer-5.webp","deer-6":"assets/assets/exploration/cards/deer-6.webp","deer-7":"assets/assets/exploration/cards/deer-7.webp","deer-8":"assets/assets/exploration/cards/deer-8.webp","deer-9":"assets/assets/exploration/cards/deer-9.webp","treasure-0":"assets/assets/exploration/treasures/treasure-0.webp","treasure-1":"assets/assets/exploration/treasures/treasure-1.webp","treasure-2":"assets/assets/exploration/treasures/treasure-2.webp","treasure-3":"assets/assets/exploration/treasures/treasure-3.webp","treasure-4":"assets/assets/exploration/treasures/treasure-4.webp","treasure-5":"assets/assets/exploration/treasures/treasure-5.webp","treasure-6":"assets/assets/exploration/treasures/treasure-6.webp","treasure-7":"assets/assets/exploration/treasures/treasure-7.webp","treasure-8":"assets/assets/exploration/treasures/treasure-8.webp","treasure-9":"assets/assets/exploration/treasures/treasure-9.webp","treasure-10":"assets/assets/exploration/treasures/treasure-10.webp","treasure-11":"assets/assets/exploration/treasures/treasure-11.webp","treasure-12":"assets/assets/exploration/treasures/treasure-12.webp","treasure-13":"assets/assets/exploration/treasures/treasure-13.webp","treasure-14":"assets/assets/exploration/treasures/treasure-14.webp","treasure-15":"assets/assets/exploration/treasures/treasure-15.webp","treasure-16":"assets/assets/exploration/treasures/treasure-16.webp","treasure-17":"assets/assets/exploration/treasures/treasure-17.webp","treasure-18":"assets/assets/exploration/treasures/treasure-18.webp","treasure-19":"assets/assets/exploration/treasures/treasure-19.webp","treasure-20":"assets/assets/exploration/treasures/treasure-20.webp","treasure-21":"assets/assets/exploration/treasures/treasure-21.webp","treasure-22":"assets/assets/exploration/treasures/treasure-22.webp","treasure-23":"assets/assets/exploration/treasures/treasure-23.webp","treasure-24":"assets/assets/exploration/treasures/treasure-24.webp","treasure-25":"assets/assets/exploration/treasures/treasure-25.webp","treasure-26":"assets/assets/exploration/treasures/treasure-26.webp","treasure-27":"assets/assets/exploration/treasures/treasure-27.webp","treasure-28":"assets/assets/exploration/treasures/treasure-28.webp","treasure-29":"assets/assets/exploration/treasures/treasure-29.webp","building-0-1":"assets/assets/exploration/scenes/building-0-1.webp","building-6-1":"assets/assets/exploration/scenes/building-6-1.webp","terrain":"assets/assets/exploration/scenes/terrain.png","bg-snow":"assets/assets/exploration/scenes/bg-snow.png","bg-goddess":"assets/assets/exploration/scenes/bg-goddess.gif"};
+Object.assign(ART, { "en-atk": "assets/assets/exploration/icon/en-atk.webp", "en-def": "assets/assets/exploration/icon/en-def.webp", "en-act": "assets/assets/exploration/icon/en-act.webp", "stat-hp": "assets/assets/exploration/icon/stat-hp.webp", "stat-mp": "assets/assets/exploration/icon/stat-mp.webp", "stat-atk": "assets/assets/exploration/icon/stat-atk.webp", "stat-def": "assets/assets/exploration/icon/stat-def.webp", "stat-xp": "assets/assets/exploration/icon/stat-xp.webp", "stat-awake": "assets/assets/exploration/icon/stat-awake.webp", "ui-move": "assets/assets/exploration/icon/ui-move.webp", "ui-clue": "assets/assets/exploration/icon/ui-clue.webp", "ui-fragment": "assets/assets/exploration/icon/ui-fragment.webp", "ui-bag": "assets/assets/exploration/icon/ui-bag.webp", "monster-0": "assets/assets/exploration/monsters/monster-0.webp", "monster-1": "assets/assets/exploration/monsters/monster-1.webp", "monster-2": "assets/assets/exploration/monsters/monster-2.webp", "monster-3": "assets/assets/exploration/monsters/monster-3.webp", "monster-4": "assets/assets/exploration/monsters/monster-4.webp", "monster-5": "assets/assets/exploration/monsters/monster-5.webp", "monster-6": "assets/assets/exploration/monsters/monster-6.webp", "monster-7": "assets/assets/exploration/monsters/monster-7.webp", "boss-0": "assets/assets/exploration/monsters/boss-0.webp", "boss-1": "assets/assets/exploration/monsters/boss-1.webp", "boss-2": "assets/assets/exploration/monsters/boss-2.webp", "boss-3": "assets/assets/exploration/monsters/boss-3.webp", "boss-4": "assets/assets/exploration/monsters/boss-4.webp", "boss-5": "assets/assets/exploration/monsters/boss-5.webp", "boss-6": "assets/assets/exploration/monsters/boss-6.webp", "boss-7": "assets/assets/exploration/monsters/boss-7.webp", "site-shop": "assets/assets/exploration/icon/site-shop.webp", "site-camp": "assets/assets/exploration/icon/site-camp.webp", "site-relic": "assets/assets/exploration/icon/site-relic.webp", "site-portal": "assets/assets/exploration/icon/site-portal.webp", "site-special": "assets/assets/exploration/icon/site-special.webp", "site-altar": "assets/assets/exploration/icon/site-altar.webp", "ann-fragment": "assets/assets/exploration/icon/ann-fragment.webp", "ann-field": "assets/assets/exploration/icon/ann-field.webp", "ann-altar": "assets/assets/exploration/icon/ann-altar.webp", "ann-gate": "assets/assets/exploration/icon/ann-gate.webp", "table-rabbit": "assets/assets/exploration/scenes/table-rabbit.webp" });
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const bridge = window.parent && window.parent !== window ? window.parent.FCExploreBridge : null;
 const boot = bridge?.boot?.() || null;
@@ -572,7 +573,7 @@ if (chatBtn) {
 let remoteDeadline = Date.parse(boot?.room?.deadline || ""), serverOffset = Number.isFinite(boot?.room?.serverNow) ? boot.room.serverNow - Date.now() : 0;
 let localClockKey = null, localDeadline = 0;
 let remoteRev = boot?.room?.revision ?? -1, remoteBusy = false, remoteTimer = null, resultSent = false;
-let countdownActive = true, countdownTimer = null;
+let countdownActive = true, countdownTimer = null, sceneLoading = true;
 let g = online ? restoreGame(boot.room.game) : createGame(boot?.n || 3, boot?.pet || 'fox', Math.random, boot?.reason || 'free', boot ? [{ pet: boot.pet, reason: boot.reason, adult: boot.adult, reasonLevel: boot.reasonLevel, reasonNodes: boot.reasonNodes, name: boot.name }] : null), session = 0, autoTimer = null, selected = null, hovered = null, modalName = null, lastNotice = 0, lastPub = 0, diceBusy = false, diceTimer = null, toastTimer = null, lastFx = -1, settingsN = boot?.n || g.n, settingsPet = boot?.pet || me(g).pet, settingsReason = boot?.reason || me(g).reason, theme = boot?.tableSkin === 'electronicTable' ? 'rabbit' : boot?.tableSkin === 'goddessTable' ? 'goddess' : 'wood', annQueue = [], annTimer = null;
 const world = $('world'), mini = $('minimap'), ctx = world.getContext('2d'), mctx = mini.getContext('2d'), images = {}, S = 33, ISO = .63;
 let pawnTouchRect = null, petTouch = null, petSpeechTimer = null, petLast = 0, petPulseUntil = 0, petLineLast = '';
@@ -587,12 +588,6 @@ const adultLoaded = {};
 const art = k => ART[k] || '', petArt = p => p.adultForm && adultLoaded[p.pet] ? ADULTS[p.pet] : art(p.pet), cardArt = (p, c) => art(p.pet + '-' + c.kind), relicArt = i => art('treasure-' + i);
 const reasonArt = k => 'assets/reason-' + k + '.webp';
 const reasonImg = k => '<img class="reasonHeart" src="' + reasonArt(k) + '" alt="心契" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="heartFallback" hidden>♥</span>';
-function loadAdults() { for (const [k, url] of Object.entries(ADULTS)) {
-    const im = new Image();
-    im.onload = () => { adultLoaded[k] = true; images['adult-' + k] = im; redraw(); if (g && !countdownActive)
-        render(); };
-    im.src = url;
-} }
 const woodWallpaper = 'assets/f064024d5af80ddc4324.webp';
 const rabbitWallpaper = ART['table-rabbit'];
 function setWallpaper() {
@@ -620,11 +615,6 @@ function queueAnnouncements() { if (g.pubSeq !== lastPub) {
 } }
 function loadArt(name) { if (images[name] || !ART[name])
     return; const im = new Image(); im.onload = () => redraw(); images[name] = im; im.src = ART[name]; }
-for (const k of Object.keys(PETS))
-    loadArt(k);
-loadArt('building-0-1');
-loadArt('building-6-1');
-loadArt('terrain');
 function picture(c, k, x, y, w, h) { if (!images[k])
     loadArt(k); const im = images[k]; if (!im?.complete || !im.naturalWidth)
     return; const r = Math.min(w / im.naturalWidth, h / im.naturalHeight); const iw = im.naturalWidth * r, ih = im.naturalHeight * r; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
@@ -639,7 +629,7 @@ function sizeCanvas() {
     document.documentElement.style.setProperty('--app-h', Math.round(rotated ? vw : vh) + 'px');
     W = world.clientWidth || (rotated ? rect.height : rect.width) || innerWidth;
     H = world.clientHeight || (rotated ? rect.width : rect.height) || innerHeight;
-    D = Math.min(2, window.devicePixelRatio || 1);
+    D = Math.min((W*H>650000 || window.matchMedia?.('(pointer: coarse)').matches)?1.5:2, window.devicePixelRatio || 1);
     world.width = Math.round(W * D);
     world.height = Math.round(H * D);
     const r = mini.getBoundingClientRect();
@@ -873,7 +863,7 @@ function drawMini() { if (mini.clientWidth && mini.clientHeight) {
         ellipse(mctx, w / 2 + a.x * s, h / 2 + a.y * s, 6, 6, '#fff3a5');
     ellipse(mctx, w / 2 + a.x * s, h / 2 + a.y * s, 3.3, 3.3, q.i === 0 ? '#ffd26f' : PETS[q.pet].color);
 } }
-function redraw() { if (needsDraw)
+function redraw() { if (sceneLoading || needsDraw)
     return; needsDraw = true; requestAnimationFrame(drawWorld); }
 function zoomAt(f, x, y) { const c = mapCenter(); x = x ?? c.x; y = y ?? c.y; const old = zoom, z = clamp(zoom * f, .38, 2.1); const wx = camera.x + (x - c.x) / old, wy = camera.y + (y - c.y) / old; camera.x = wx - (x - c.x) / z; camera.y = wy - (y - c.y) / z; zoom = z; redraw(); }
 function clickMap(x, y) { if (remoteBusy || countdownActive || modalName || g.battle || diceBusy)
@@ -1802,29 +1792,76 @@ if (online) {
     }
     catch { } }, 1800);
 }
+// Load only the assets required by this scene, not every deck, relic and adult form.
 setInterval(renderTurnClock, 250);
-setWallpaper();
-applyDiceSkin();
-sizeCanvas();
-loadAdults();
-zoom = clamp(Math.min((W - clamp(W * .15, 118, 205) - clamp(W * .12, 100, 166)) / 350, (H * .65) / 260), .68, 1.65);
-focusMe();
-render();
-async function prepareScene180(){
-    const activeTable=theme==='rabbit'?(boot?.tableArt||rabbitWallpaper):theme==='goddess'?(boot?.tableArt||ART['bg-goddess']):woodWallpaper;
-    const urls=[...Object.entries(ART).filter(([k])=>k!=='bg-goddess'||theme==='goddess').map(([,v])=>v),...Object.values(ADULTS),...Object.keys(REASONS).map(reasonArt),activeTable,'assets/assets/exploration/supplies/battle.png'];
-    try{
-        if(window.FCLoad)await window.FCLoad.preload(urls,(n,total)=>{bridge?.assetProgress?.(n,total);const st=$('fcLoadStatus');if(st)st.textContent='祕境資源 '+n+'/'+total;});
-        if(window.FCLoad?.asset){
-            const indexed=Object.entries(ART).filter(([k])=>k!=='bg-goddess'||theme==='goddess');
-            for(const [name,url] of indexed)images[name]=await window.FCLoad.asset(url);
-            for(const [name,url] of Object.entries(ADULTS)){images['adult-'+name]=await window.FCLoad.asset(url);adultLoaded[name]=true;}
-            redraw();render();
-        }
-        if(bridge?.assetsReady)await bridge.assetsReady();
-        window.FCLoad?.hide();
-        if(online){try{const res=await bridge.view(remoteRev);if(res?.room)applyRemote(res.room);else if(res?.unchanged)syncClock(res);}catch{}}
-        startCountdown();
-    }catch(e){window.FCLoad?.error(e.message,prepareScene180);bridge?.assetsFailed?.(e.message);}
+function initialSceneAssets181(){
+    const tasks=new Map(), add=(key,url=ART[key])=>{if(url)tasks.set(key,url);};
+    add('terrain');
+    add('wallpaper',theme==='rabbit'?(boot?.tableArt||rabbitWallpaper||woodWallpaper):theme==='goddess'?(boot?.tableArt||ART['bg-goddess']||woodWallpaper):woodWallpaper);
+    for(const key of Object.keys(ART))if(/^(en-|stat-|ui-|ann-|site-)/.test(key))add(key);
+    for(const player of g.players){
+        add(player.pet);if(player.avatarPet)add(player.avatarPet);
+        if(player.adultForm&&ADULTS[player.pet])add('adult-'+player.pet,ADULTS[player.pet]);
+    }
+    const p=me(g);
+    for(const c of p.hand||[])add(p.pet+'-'+c.kind);
+    add('reason-'+p.reason,reasonArt(p.reason));
+    if(g.battle){for(const f of g.battle.fighters||[]){if(f.art)add(f.art);}}
+    for(const t of g.tiles||[]){
+        if(t.event&&visible(g,p,t.id)&&!t.claimed)add(eventArt(t.event,t));
+    }
+    if(boot?.mode==='tutorial')add('tutorial-goddess','assets/890b75928da028f2821f.webp');
+    return [...tasks];
 }
-prepareScene180();
+function readSceneImage181(url,timeout=10000){
+    return new Promise((resolve,reject)=>{
+        const img=new Image();let done=false;
+        let timer=setTimeout(()=>end(false),timeout);
+        function end(ok){if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;ok?resolve(img):reject(Error(url.split('/').pop()));}
+        img.onload=()=>end(!!img.naturalWidth);img.onerror=()=>end(false);img.src=url;
+        if(img.complete&&img.naturalWidth)end(true);
+    });
+}
+async function sceneImage181(key,url){
+    const prior=images[key];
+    if(prior?.complete&&prior.naturalWidth)return prior;
+    try{return await readSceneImage181(url);}catch(e){
+        const alt=url.startsWith('assets/assets/')?url.replace('assets/assets/','assets/'):url.startsWith('assets/exploration/')?'assets/'+url:url;
+        const img=await readSceneImage181(alt,8000);
+        if(alt!==url&&ART[key])ART[key]=alt;
+        return img;
+    }
+}
+let preparing181=false;
+async function prepareScene181(){
+    if(preparing181)return;preparing181=true;sceneLoading=true;
+    try{
+        const assets=initialSceneAssets181();let next=0,done=0;const missing=[];
+        const progress=()=>{window.FCScene?.progress(done,assets.length);bridge?.assetProgress?.(done,assets.length);};
+        progress();
+        // No eager decode or full-catalogue bitmap cache: critical art only, four transfers at a time.
+        await Promise.all(Array.from({length:Math.min(4,assets.length)},async()=>{
+            while(next<assets.length){
+                const [key,url]=assets[next++];
+                try{
+                    const img=await sceneImage181(key,url);
+                    images[key]=img;
+                    if(key.startsWith('adult-'))adultLoaded[key.slice(6)]=true;
+                }catch(e){missing.push(key+' ('+url.split('/').pop()+')');}
+                finally{done++;progress();}
+            }
+        }));
+        if(missing.length)throw Error('以下資源無法載入：'+missing.slice(0,3).join('、')+(missing.length>3?' 等 '+missing.length+' 項':''));
+        setWallpaper();applyDiceSkin();sizeCanvas();
+        zoom=clamp(Math.min((W-clamp(W*.15,118,205)-clamp(W*.12,100,166))/350,(H*.65)/260),.68,1.65);
+        focusMe();
+        // The current board, cards and status must render before either loader disappears.
+        sceneLoading=false;render();
+        if(online){try{const res=await Promise.race([bridge.view(remoteRev),new Promise(r=>setTimeout(()=>r(null),3500))]);if(res?.room)applyRemote(res.room);else if(res?.unchanged)syncClock(res);}catch{}}
+        if(bridge?.assetsReady)await bridge.assetsReady();
+        startCountdown();
+        window.FCScene?.ready();
+    }catch(e){sceneLoading=true;console.error('祕境初始化',e);window.FCScene?.fail(e.message);if(!window.FCScene)bridge?.assetsFailed?.(e.message);}
+    finally{preparing181=false;}
+}
+prepareScene181();
