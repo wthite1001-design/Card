@@ -1,0 +1,47 @@
+/* Gothic midnight treatment, legacy one-screen layout retained. */
+#home{background-color:#182035!important;background-image:linear-gradient(105deg,#111526bf,#201c35a1),url(assets/season-s1-wide.png)!important;background-size:cover!important;background-position:center!important;color:#f5e8cb!important}
+#home .homebox,#home .hub-home-content,#home .lobby-middle{color:#f5e8cb!important}
+#home .lobby-brand h1{color:#fff1cd!important;text-shadow:0 3px 9px #080b18;letter-spacing:.08em}
+#home .lobby-brand small,#home .equipped-line,#home #hubTalent,#home #hubNotice,#home .lobby-icon,#home .hub-profile,#home .lobby-funds,#home #fcEventCarousel,#home .lobby-battle,#home #fcAdminQuick{background:linear-gradient(145deg,#30273eeb,#101a31f5)!important;color:#fff0d0!important;border-color:#b8935c!important;box-shadow:0 3px 14px #080c1b88!important}
+#home .lobby-battle.primary{background:linear-gradient(135deg,#263e57,#171d37)!important}
+#home #hubOnline{background:linear-gradient(145deg,#684365,#2c203f)!important}
+#home #fcLeaderboardBtn{background:linear-gradient(145deg,#675035,#272030)!important}
+#home .lobby-battle small,#home .hub-profile small,#home .lobby-battle strong,#home #equippedName{color:#fff0d0!important}
+#home #hubTalent{display:flex;align-items:center;gap:4px;justify-content:center;cursor:pointer}.ex-home-heart{width:18px;height:18px;object-fit:contain}
+#modal .dialog,#dialog,#home .drawer-panel{background:linear-gradient(150deg,#28283e,#111a2c)!important;color:#fff0d1!important;border-color:#b38a5c!important}
+#dialog h2,#dialog h3,#dialog p,#dialog small,#dialog strong,#dialog .tiny{color:#f6e9cf!important}
+#dialog .hub-mode,#dialog .shopline,#dialog .equip-option,#dialog button:not(.primary){background:#2c324d;color:#fff2d4;border-color:#aa895e}
+#dialog .primary,#exLobby .primary{background:linear-gradient(135deg,#ab7b41,#795936)!important;color:#fff9e8!important;border:1px solid #e9c58a!important}
+#exLobby,#exGame,#exGrow{position:fixed;inset:0;z-index:19900;width:100%;height:100%;background:#10182a;color:#fff1d6;overflow:hidden}
+#exLobby[hidden],#exGame[hidden],#exGrow[hidden]{display:none!important}
+#exLobby{display:flex;flex-direction:column;background:url(assets/season-s1-wide.png) center center/cover no-repeat}
+#exLobby::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,#17152b08 35%,#15142671 51%,#101527ac 100%);pointer-events:none}
+.ex-rank-header{z-index:2;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:5px 14px;background:#10172bd9;border-bottom:1px solid #d1b480}
+.ex-rank-header div{display:flex;align-items:baseline;gap:10px}.ex-rank-header b{font-size:19px;color:#ffe7b6}.ex-rank-header small{font-size:11px}
+#exLobby button{background:#252c47e8;color:#fff0d1;border:1px solid #b99a67;border-radius:10px;padding:7px 10px;font-size:12px;min-height:36px}
+#exLobby button:disabled{opacity:.45}
+.ex-rank-body{z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:46% 54%;align-items:center;padding:10px 12px;gap:8px}
+.ex-season-title{align-self:end;justify-self:start;margin:0 0 12px 15px;text-shadow:0 2px 8px #1c1636;color:#fff2d2}
+.ex-season-title span{font-size:13px;letter-spacing:.2em}.ex-season-title h1{font-size:clamp(27px,4.3vw,52px);color:#fff0bf;margin:2px 0 0}.ex-season-title p{font-size:13px;margin:0}
+.ex-room-panel{display:flex;flex-direction:column;gap:6px;min-width:0;max-height:100%;overflow:auto;padding:9px 12px;background:#161b31e8;border:1px solid #b99563;border-radius:17px;box-shadow:0 8px 25px #1011229a}
+.ex-room-title{display:flex;align-items:center;justify-content:space-between;gap:6px}.ex-room-title h2{margin:0;color:#fff1d4;font-size:20px}.ex-room-title small{font-size:11px;color:#e4c995}
+.ex-room-title select,.ex-practice-select select{padding:5px 12px;background:#26354c;color:#fff1d4;border:1px solid #bb9a64;border-radius:8px}
+.ex-code{font:700 13px monospace;color:#ffddb1;padding:6px;border:1px solid #c29b60;border-radius:8px}
+.ex-seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.ex-seats:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.ex-seat{min-height:75px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px 2px;border:1px solid #9c89a8;background:#40334b91;border-radius:10px;gap:1px}
+.ex-seat.me{background:#524235b3;border-color:#e6c487}.ex-seat img{height:clamp(36px,12.5vh,100px);max-width:100%;object-fit:contain}.ex-seat b{font-size:12px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.ex-seat small{font-size:9px;color:#eed9b9}.ex-seat.vacant{border-style:dashed;color:#c5c6d5}.ex-seat.vacant span{font-size:26px}
+.ex-section-title{font-size:11px;font-weight:800;color:#ecd2a2}
+.ex-pet-grid{display:flex;gap:4px;overflow:auto}.ex-pet-grid .ex-pet{flex:1;min-width:64px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}.ex-pet img{height:clamp(30px,8.5vh,55px);width:100%;object-fit:contain}.ex-pet small{font-size:9px;white-space:nowrap}.ex-pet.chosen{background:#534735!important;outline:1px solid #f7d88f}
+.ex-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.ex-item{display:flex;align-items:center;gap:4px;border:1px solid #7b778c;border-radius:7px;padding:3px 5px;font-size:11px;min-width:0}.ex-item input{accent-color:#d4ad68}.ex-item small{color:#d4b685}
+.ex-room-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}.ex-room-actions small{font-size:11px}
+#exError{color:#ffb49d;font-size:11px;min-height:1px}
+#exGame iframe{width:100%;height:100%;border:0;display:block}
+#exGrow{z-index:20000;display:grid;place-items:center;background:radial-gradient(ellipse,#6d5d8d,#111329 65%,#080e20)}
+#exGrow .ex-young,#exGrow .ex-adult{position:absolute;width:min(73%,560px);height:68%;top:5%;object-fit:contain;filter:drop-shadow(0 0 25px #ffe7be)}.ex-young{animation:youngGrow 2.8s both}.ex-adult{animation:adultGrow 2.8s both}
+.ex-grow-light{position:absolute;inset:0;background:radial-gradient(circle,#ffe3a2,transparent 55%);animation:growFlash 2.8s both;pointer-events:none}
+.ex-growth-caption{position:absolute;bottom:4%;left:8%;right:8%;text-align:center;background:#18182ee3;border:1px solid #c4a06b;border-radius:16px;padding:11px 15px;animation:captionIn 2.8s both}.ex-growth-caption h2{color:#ffe2a5;margin:5px}.ex-growth-caption p{font-size:14px;margin:5px}.ex-growth-caption button{margin-top:6px;background:#a57d48;color:#fff5d6;border:1px solid #e2bb80;padding:8px 16px;border-radius:11px}
+@keyframes youngGrow{0%,28%{opacity:1;transform:scale(.82)}50%,100%{opacity:0;transform:scale(1.14)}}@keyframes adultGrow{0%,35%{opacity:0;transform:scale(.6)}65%,100%{opacity:1;transform:scale(1)}}@keyframes growFlash{0%,24%,100%{opacity:0}48%{opacity:.9}68%{opacity:0}}@keyframes captionIn{0%,64%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+.ex-practice-select{display:grid;gap:10px;margin:12px 0}.ex-practice-select label{display:flex;justify-content:space-between;align-items:center}
+.ex-reason-hero{text-align:center}.ex-reason-hero img{height:80px;max-width:100%;object-fit:contain}
+@media(orientation:portrait){#exLobby{background-position:24% top;background-size:auto 100%}.ex-rank-body{grid-template-columns:1fr;grid-template-rows:minmax(65px,1fr) auto;align-items:end;padding:8px;gap:5px}.ex-season-title{margin:0 0 5px 4px}.ex-season-title h1{font-size:26px}.ex-room-panel{max-height:72vh}.ex-seat img{height:52px}.ex-pet img{height:39px}.ex-rank-body::before{display:none}}
+@media(orientation:landscape) and (max-height:450px){.ex-rank-header{min-height:35px;padding:2px 9px}.ex-room-panel{gap:3px;padding:5px 7px}.ex-room-title h2{font-size:15px}.ex-seat{min-height:48px}.ex-seat img{height:30px}.ex-pet img{height:27px}.ex-items{gap:2px}.ex-item{padding:1px 3px}#exLobby button{min-height:28px;padding:3px 7px}.ex-season-title h1{font-size:30px}}
