@@ -538,6 +538,7 @@ function makeLogicTrials(E, specs) {
         if (!session?.user || entering || launchingGuest || signingOut || activeAccount === guestId || ready && uid === session.user.id)
             return;
         entering = true;
+        window.FCLoad?.beginAuth();
         google.disabled = guest.disabled = true;
         loginError('Google 驗證成功，正在讀取雲端存檔…');
         uid = session.user.id;
@@ -615,12 +616,14 @@ function makeLogicTrials(E, specs) {
         }
         finally {
             entering = false;
+            window.FCLoad?.endAuth();
         }
     }
     guest.onclick = async () => {
         if (entering || launchingGuest)
             return;
         launchingGuest = true;
+        window.FCLoad?.beginAuth();
         guest.disabled = google.disabled = true;
         try {
             if (!parse(accountKey(guestId)))
@@ -639,6 +642,7 @@ function makeLogicTrials(E, specs) {
         }
         finally {
             launchingGuest = false;
+            window.FCLoad?.endAuth();
             guest.disabled = false;
             google.disabled = false;
         }
@@ -730,14 +734,15 @@ function makeLogicTrials(E, specs) {
                 setAdmin(false);
                 say('登入已失效・本機進度保留，請重新登入');
             } });
-            db.auth.getSession().then(({ data, error }) => { if (error)
+            db.auth.getSession().then(async ({ data, error }) => { if (error)
                 throw error; if (data.session)
-                enter(data.session);
+                await enter(data.session);
             else if ((hash.has('access_token') || query.has('code')) && !oauthError)
-                loginError('Google 回傳後尚未建立登入工作階段，請再試一次。'); }).catch(e => loginError('Google 登入確認失敗：' + e.message));
+                loginError('Google 回傳後尚未建立登入工作階段，請再試一次。'); }).catch(e => loginError('Google 登入確認失敗：' + e.message)).finally(()=>window.FCLoad?.authReady());
         }
         catch (e) {
             loginError('Google 登入服務載入失敗，仍可訪客遊玩。');
+            window.FCLoad?.authReady();
         }
     }
     if (window.supabase)
@@ -748,7 +753,7 @@ function makeLogicTrials(E, specs) {
         script.async = true;
         script.onload = init;
         script.onerror = () => { if (!activeAccount)
-            loginError('無法載入 Google 登入服務，仍可訪客遊玩。'); };
+            loginError('無法載入 Google 登入服務，仍可訪客遊玩。'); window.FCLoad?.authReady(); };
         document.head.append(script);
     }
 })();

@@ -1,0 +1,59 @@
+/* Logical landscape dimensions, not the physical device orientation. */
+#home #lobbyDrawer:not(.hidden){position:fixed!important;inset:0 auto auto 0!important;width:min(330px,calc(var(--fc-w)*.66))!important;height:var(--fc-h)!important;max-height:var(--fc-h)!important;min-height:0!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;overflow:hidden!important;padding:10px!important;gap:6px!important}
+#home #lobbyDrawer .drawer-top{flex:0 0 auto!important;min-height:0!important;padding:2px 2px 6px!important}
+#home #lobbyDrawer .drawer-scroll{min-height:0!important;max-height:none!important;flex:1 1 0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important;padding:0 3px 14px!important}
+#home #lobbyDrawer .drawer-scroll>*{flex-shrink:0!important}
+html.fc-sideways #home #lobbyDrawer .drawer-scroll{touch-action:none!important}
+#home #lobbyDrawer .drawer-scroll::-webkit-scrollbar,.ex-room-scroll::-webkit-scrollbar{width:5px}
+#home #lobbyDrawer .drawer-scroll::-webkit-scrollbar-thumb,.ex-room-scroll::-webkit-scrollbar-thumb{background:#aa926a;border-radius:10px}
+#home #lobbyDrawer.hidden{display:none!important}
+#home #lobbyScrim:not(.hidden){width:var(--fc-w)!important;height:var(--fc-h)!important}
+#exLobby{height:var(--fc-h)!important;width:var(--fc-w)!important;inset:0 auto auto 0!important;box-sizing:border-box!important;display:flex;flex-direction:column;background-position:center center!important;background-size:cover!important}
+#exLobby[hidden]{display:none!important}
+#exLobby .ex-rank-header{flex:0 0 auto!important;min-height:34px!important;height:auto!important;padding:3px 10px!important;box-sizing:border-box}
+#exLobby .ex-rank-header button{min-height:30px!important}
+#exLobby .ex-rank-body{display:grid!important;grid-template-columns:minmax(0,46fr) minmax(0,54fr)!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;flex:1 1 0!important;min-height:0!important;overflow:hidden!important;gap:8px!important;padding:8px!important;box-sizing:border-box}
+#exLobby .ex-season-title{align-self:end!important;margin:0 0 12px 12px!important;min-width:0!important;max-width:100%;padding:6px!important}
+#exLobby .ex-season-title h1{font-size:clamp(24px,calc(var(--fc-h)*.10),54px)!important;line-height:1.1!important}
+#exLobby .ex-room-panel{min-height:0!important;max-height:none!important;height:100%!important;width:100%!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;align-self:stretch!important;gap:5px!important;padding:7px!important}
+#exLobby .ex-room-title,#exLobby .ex-deck-row,#exLobby .ex-room-footer{flex:0 0 auto!important;min-width:0}
+#exLobby .ex-room-title h2{font-size:clamp(15px,calc(var(--fc-h)*.045),22px)!important}
+#exLobby .ex-deck-row{display:flex;align-items:center;gap:6px;border:1px solid #d1af76;border-radius:9px;padding:3px 5px;background:#383044}
+#exLobby .ex-deck-row>img{width:clamp(34px,calc(var(--fc-h)*.11),70px);height:clamp(30px,calc(var(--fc-h)*.10),62px);object-fit:contain;flex:none}
+#exLobby .ex-deck-row>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#exLobby .ex-deck-row strong{font-size:clamp(12px,calc(var(--fc-h)*.03),18px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#exLobby .ex-deck-row small{font-size:clamp(10px,calc(var(--fc-h)*.025),13px);color:#d9c8ad}
+#exLobby .ex-deck-row button{flex:none;white-space:nowrap;min-height:30px!important}
+#exLobby .ex-room-scroll{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;padding:0 2px 4px}
+#exLobby .ex-room-scroll>*{flex-shrink:0!important}
+#exLobby .ex-seat{min-height:0!important;padding:4px!important;gap:2px}
+#exLobby .ex-seat img{height:clamp(32px,calc(var(--fc-h)*.13),85px)!important}
+#exLobby .ex-pet-grid{display:flex!important;flex-wrap:wrap!important;overflow:visible!important}
+#exLobby .ex-pet-grid .ex-pet{min-width:57px!important;flex:1 1 57px!important}
+#exLobby .ex-pet-grid .ex-pet img{height:clamp(26px,calc(var(--fc-h)*.09),48px)!important}
+#exLobby .ex-item{font-size:clamp(11px,calc(var(--fc-h)*.027),15px)!important;padding:3px!important;min-height:28px;box-sizing:border-box;line-height:1.25}
+#exLobby .ex-item .fc178-sprite{width:24px!important}
+#exLobby .ex-item input{width:16px;height:16px;flex:0 0 auto;margin:0}
+#exLobby .ex-item span:last-child{overflow-wrap:anywhere}
+#exLobby .ex-room-footer{display:flex;flex-direction:column;gap:3px;border-top:1px solid #9d835460;padding-top:4px}
+#exLobby .ex-room-actions{gap:4px!important;justify-content:flex-end;flex-wrap:wrap!important}
+#exLobby .ex-room-actions button{min-height:31px!important;padding:4px 7px!important;font-size:clamp(11px,calc(var(--fc-h)*.028),15px)!important}
+#exLobby #exError{min-height:0!important;max-height:42px;overflow-y:auto;overflow-wrap:anywhere;color:#ffbeb2!important;font-size:12px;line-height:1.25}
+#exLobby #exError:empty{display:none}
+#exLobby .ex-match-status{display:flex;align-items:center;gap:4px;flex:1;font-size:11px;min-width:0;color:#f7e7cb}
+#exLobby .ex-match-status img{width:28px;height:28px;object-fit:cover;border-radius:6px;flex:none}
+html.fc-tiny #exLobby .ex-room-panel{padding:4px!important;gap:3px!important}
+html.fc-tiny #exLobby .ex-room-title h2{font-size:14px!important}
+html.fc-tiny #exLobby .ex-room-title small{font-size:10px!important}
+html.fc-tiny #exLobby .ex-room-actions button{min-height:26px!important;font-size:11px!important}
+#loginScreen .login-panel{max-height:100%!important;overflow:auto!important;box-sizing:border-box!important}
+#accountForm,#continueAccount,#accountList{display:none!important;visibility:hidden!important}
+html.fc-sideways #loginScreen{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important;gap:12px!important;padding:10px 16px!important;overflow:hidden!important;height:var(--fc-h)!important}
+body[data-fc-auth="true"] #loginScreen{display:none!important}
+html.fc-sideways #loginScreen .login-art{min-height:0!important;max-height:100%!important;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+html.fc-sideways #loginScreen #loginPets{max-height:calc(var(--fc-h)*.32)!important}
+html.fc-sideways #loginScreen .login-panel{max-height:100%!important;padding:10px!important}
+html.fc-sideways #loginScreen .login-art h1{font-size:clamp(27px,calc(var(--fc-h)*.10),46px)!important;margin:5px 0!important}
+html.fc-sideways #loginScreen .login-panel button{min-height:34px!important;padding:5px 8px!important}
+
+html.fc-sideways #exLobby .ex-room-scroll,html.fc-sideways #dialog,html.fc-sideways .gt-scroll{touch-action:none!important}
