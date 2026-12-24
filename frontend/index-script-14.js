@@ -49,7 +49,7 @@
    if(!client){box.innerHTML='<p class="fc-board-empty">無法連接排行榜，請稍後重新整理。</p>';return}
    boardBusy=true;lastBoard=Date.now();if(btn)btn.disabled=true;
    try{
-     const {data,error}=await client.rpc('fluffy_server_leaderboard');
+     const {data,error}=await client.rpc('fc_explore_leaderboard');
      if(error||!data||!Array.isArray(data.entries))throw error||Error('invalid leaderboard');
      if(box!==$('fcLeaderboardBody')||owner!==activeAccount||client!==database())return;
      const rows=data.entries.slice(0,30),self=data.self;
@@ -60,11 +60,11 @@
      // The heartbeat may have returned during board loading. Do not overwrite
      // that newer count with an older leaderboard response.
      if(pulseAt<=lastBoard&&!pulseBusy&&data.online!=null)count(Number(data.online));
-   }catch(e){if(box===$('fcLeaderboardBody')&&owner===activeAccount)box.innerHTML='<p class="fc-board-empty">排行榜暫時無法讀取，請確認 Step 4C 已執行，再按重新整理。</p>'}
+   }catch(e){if(box===$('fcLeaderboardBody')&&owner===activeAccount)box.innerHTML='<p class="fc-board-empty">排行榜暫時無法讀取，請確認祕境排行重置 SQL 已執行，再按重新整理。</p>'}
    finally{boardBusy=false;if(btn===$('fcBoardRefresh'))btn.disabled=false}
  }
  function openBoard(){
-   hubModal('全服排位排行榜','<div class="fc-board-header"><span><i></i> 即時在線 <b id="fcBoardOnline">讀取中…</b></span><button id="fcBoardRefresh">重新整理</button></div><div id="fcLeaderboardBody"><p class="fc-board-empty">正在讀取全服排行榜…</p></div>');
+   hubModal('全服探索排行榜','<div class="fc-board-header"><span><i></i> 即時在線 <b id="fcBoardOnline">讀取中…</b></span><button id="fcBoardRefresh">重新整理</button></div><div id="fcLeaderboardBody"><p class="fc-board-empty">正在讀取全服排行榜…</p></div>');
    $('fcBoardRefresh').onclick=loadBoard;loadBoard();
  }
  $('fcLeaderboardBtn').onclick=openBoard;

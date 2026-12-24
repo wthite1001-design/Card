@@ -150,7 +150,7 @@ inspect=function(id){
 };
 window.FCQuickRules=function(){
  if(!g||g.phase==='choice')return;
- openModal('rules','<h2>怎麼玩絨語牌？</h2><div class="fc-quick-rules"><div><b>1　搶珍寶</b><p>每輪競標，最高的有效出價拿走中央珍寶。10輪後總積分最高獲勝；同分會加賽。</p></div><div><b>2　出牌增加出價</b><p>點手牌看技能，使用會消耗「出牌資源」。每次投入競標幣之間，最多打1張牌。</p></div><div><b>3　出價或放棄</b><p>金色按鈕顯示建議投入量，一按即出價；自訂可自行選擇。如果追不過對手，可以放棄這一輪。</p></div><div><b>結算</b><p>得標者支付已押的競標幣；未得標需支付已押金額的四分之一（進位）。競標幣與出牌資源每輪會補充。</p></div></div><button id="fcFullRules">查看詳細規則</button>'+closeBtn);
+ openModal('rules','<h2>怎麼玩絨語祕境？</h2><div class="fc-quick-rules"><div><b>1　搶珍寶</b><p>每輪競標，最高的有效出價拿走中央珍寶。10輪後總積分最高獲勝；同分會加賽。</p></div><div><b>2　出牌增加出價</b><p>點手牌看技能，使用會消耗「出牌資源」。每次投入競標幣之間，最多打1張牌。</p></div><div><b>3　出價或放棄</b><p>金色按鈕顯示建議投入量，一按即出價；自訂可自行選擇。如果追不過對手，可以放棄這一輪。</p></div><div><b>結算</b><p>得標者支付已押的競標幣；未得標需支付已押金額的四分之一（進位）。競標幣與出牌資源每輪會補充。</p></div></div><button id="fcFullRules">查看詳細規則</button>'+closeBtn);
  $('fcFullRules').onclick=rules;bindClose();
 };
 $('fcHow').onclick=window.FCQuickRules;

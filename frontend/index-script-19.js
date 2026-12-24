@@ -60,8 +60,8 @@
   }
   function instructions(){
     const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-    return ios?'在 Safari 點「分享」→「加入主畫面」，之後從主畫面開啟絨語牌。'
-      :'在 Chrome 右上角 ⋮ 選「安裝應用程式」或「加入主畫面」，之後從主畫面開啟絨語牌。若目前在其他 App 內建瀏覽器，請先用 Chrome 開啟此網站。';
+    return ios?'在 Safari 點「分享」→「加入主畫面」，之後從主畫面開啟絨語祕境。'
+      :'在 Chrome 右上角 ⋮ 選「安裝應用程式」或「加入主畫面」，之後從主畫面開啟絨語祕境。若目前在其他 App 內建瀏覽器，請先用 Chrome 開啟此網站。';
   }
   function promptNow(){
     if(installing)return;
@@ -77,7 +77,7 @@
       Promise.resolve(answer).then(async result=>{
         if(!result?.outcome&&pending.userChoice)result=await pending.userChoice;
         if(result?.outcome==='accepted'){
-          closePanel();tell('已接受安裝，請從手機主畫面開啟絨語牌。');
+          closePanel();tell('已接受安裝，請從手機主畫面開啟絨語祕境。');
         }else{installing=false;openPanel('已取消安裝。你可以稍後從選單再試。 '+instructions())}
       }).catch(()=>{installing=false;openPanel(instructions())});
     }catch{installing=false;openPanel(instructions())}
@@ -123,7 +123,7 @@
   el('fcInstallClose').addEventListener('click',closePanel);
   for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,sync);
   window.addEventListener('beforeinstallprompt',sync);
-  window.addEventListener('appinstalled',()=>{closePanel();tell('安裝完成，請從手機主畫面開啟絨語牌。')});
+  window.addEventListener('appinstalled',()=>{closePanel();tell('安裝完成，請從手機主畫面開啟絨語祕境。')});
   window.addEventListener('pageshow',sync);
   // Settings modal is generated on demand; update its buttons after creation.
   new MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('[data-fc-fullscreen],[data-fc-install]')||n.querySelector?.('[data-fc-fullscreen],[data-fc-install]')))))sync()}).observe(document.body,{childList:true,subtree:true});

@@ -127,3 +127,57 @@ html.fc-tiny #rightRail #tileHint{font-size:10px}
 html.fc-tiny #leftRail #traitDock button{font-size:10px}
 html.fc-tiny #leftRail .radialHUD{height:calc(max(var(--rad),var(--orb-size)*2 + 5px) + 20px)!important}
 html.fc-tiny #leftRail .talkQuick{height:19px;line-height:16px}
+
+/* V0.17.5 — a clean turn indicator and a quiet ceremonial opening. */
+#order{gap:clamp(4px,1vw,10px);overflow:visible!important;flex-wrap:nowrap}
+#order .orderChip{border:1px solid #aa966b!important;background:linear-gradient(140deg,#26344e,#172237)!important;color:#e6ddca!important;box-shadow:0 2px 6px #0c142950!important;opacity:.84}
+#order .orderChip.active{opacity:1!important;background:linear-gradient(125deg,#77532b,#392638)!important;border-color:#ffe0a1!important;box-shadow:0 0 0 2px #fff0bc66,0 0 15px #ffe09aab!important;color:#fff6de!important}
+#order .orderChip small{color:#e3cfaf!important;max-width:none}
+#order .orderChip.active small{display:inline-block!important;font-weight:800;color:#332018!important;background:#ffdda0;border-radius:8px;padding:2px 4px;flex-shrink:0}
+#order .orderChip .fragCount{flex-shrink:0}
+#self.turnActive{outline:2px solid #ffd594;box-shadow:0 0 0 3px #ffd5943d,0 0 16px #ffc7657a}
+.fighter.current .fightStats{outline:2px solid #ffe3a4!important;box-shadow:0 0 16px #ffde8f88!important}
+.fightStats .fightAct{display:inline-block;font-size:10px;line-height:1.2;padding:2px 5px;border-radius:8px;background:#f5d79d;color:#382414;vertical-align:middle}
+#startCountdown .countMedallion{position:relative;display:grid;justify-items:center;align-content:center;gap:7px;width:clamp(164px,calc(var(--fc-h)*.5),275px);aspect-ratio:1.06;isolation:isolate;background:radial-gradient(ellipse at 50% 35%,#48516b,#1d263c 64%,#101b2d 100%);border:1px solid #dabb80;border-radius:36%;box-shadow:0 18px 56px #11152182,inset 0 0 0 6px #121b2e,inset 0 0 0 7px #c5a5718c}
+#startCountdown .countMedallion::after{content:"";position:absolute;inset:12px;border:1px solid #d4b57970;border-radius:32%;pointer-events:none}
+#startCountdown .countOrnament{color:#e3c68b;font-size:clamp(17px,calc(var(--fc-h)*.043),25px);line-height:1}
+#countdownCaption{color:#e8d6b4;letter-spacing:.22em;padding-left:.22em;font-size:clamp(12px,calc(var(--fc-h)*.032),18px);font-weight:600}
+#startCountdown #countdownNumber{font:600 clamp(55px,calc(var(--fc-h)*.20),112px)/.99 Georgia,"Noto Serif TC",serif;color:#fff1ce;letter-spacing:0;text-shadow:0 2px 5px #0d172b90;-webkit-text-stroke:0;min-height:1em}
+#startCountdown.begin #countdownNumber{font:700 clamp(36px,calc(var(--fc-h)*.114),65px)/1.12 "Noto Serif TC","PMingLiU",serif;letter-spacing:.10em;padding-left:.10em}
+#startCountdown .countLine{width:42%;height:1px;background:linear-gradient(90deg,transparent,#e3c68b,transparent);margin-top:3px}
+#startCountdown #countdownNumber.countPulse{animation:gentleCount .72s ease-out both}
+@keyframes gentleCount{from{opacity:0;transform:translateY(5px) scale(.93)}30%{opacity:1;transform:translateY(0) scale(1)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#startCountdown #countdownNumber.countPulse{animation:none}}
+#tutorialHint{font-size:clamp(11px,calc(var(--fc-h)*.025),15px);line-height:1.35;padding:6px;border-radius:10px;background:#28253b;color:#fff0d4;border:1px solid #bb9c68;overflow-wrap:anywhere}
+#tutorialHint[hidden]{display:none!important}
+.tutTalk{display:grid;grid-template-columns:minmax(80px,.72fr) minmax(0,1fr);gap:14px;align-items:center;text-align:left}
+.tutTalk>img{width:100%;height:clamp(115px,38vh,230px);object-fit:contain;filter:drop-shadow(0 4px 12px #131625)}
+.tutTalk small{color:#dbba83}.tutTalk h2{margin:4px 0 9px}.tutTalk p{line-height:1.65;margin:0 0 10px}
+.gameAudioSettings{display:grid;gap:10px}.gameAudioSettings label{display:grid;gap:5px;grid-template-columns:1fr auto;align-items:center}.gameAudioSettings input[type=range]{grid-column:1/-1;width:100%;accent-color:#e3c28a}
+.sealNotice{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#f8d99b;padding:8px;border:1px solid #c4a66b;border-radius:10px;background:#4b3543}.sealNotice small{flex-basis:100%;line-height:1.5}.sealNotice img{width:25px;height:25px}
+#order{width:100%;max-width:620px}
+#order .orderChip{flex:0 1 auto;max-width:none;min-width:0}
+#order .orderChip .orderName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#order .orderChip>img,#order .orderChip small,#order .fragCount{flex-shrink:0}
+html.fc-tiny #order .orderChip:not(.active) small{display:none!important}
+html.fc-tiny #order .orderChip.active{padding:3px 5px}
+.header .logo img{width:clamp(21px,calc(var(--fc-h)*.05),36px);height:clamp(21px,calc(var(--fc-h)*.05),36px);border-radius:8px;vertical-align:middle}
+#matchChat[hidden]{display:none!important}
+#matchChat{font-size:clamp(13px,calc(var(--fc-h)*.032),19px)!important}
+html.fc-tiny .header .tools{gap:3px}
+
+.header .turn-clock-group{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.header .turn-clock{min-width:3.8em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;color:#f8e2ae;background:#1b263c;border:1px solid #937e59}
+.header .turn-clock.mine{border-color:#e6c77c;box-shadow:0 0 9px #e9cf7628}
+.header .turn-clock.urgent{background:#722d3d;color:#fff4e7;border-color:#ffaaa1}
+.header .turn-clock[hidden]{display:none!important}
+@media(max-height:430px){.header .turn-clock-group{gap:3px}.header .turn-clock-group .badge{padding:3px 5px}.header .brand b{font-size:clamp(14px,calc(var(--fc-h)*.036),21px)}}
+
+.header{grid-template-columns:minmax(0,1fr) auto minmax(0,1.45fr)}
+.header .exit-match{flex:none;min-height:29px;padding:4px 9px;border:1px solid #bda26d;border-radius:12px;background:#483348;color:#fff2d7;white-space:nowrap;font-weight:700;font-size:clamp(11px,calc(var(--fc-h)*.026),17px);line-height:1.1;font-family:inherit}
+.header .exit-match[hidden]{display:none!important}
+.orderChip.quit{opacity:.55;filter:saturate(.6)}
+.exit-actions{display:flex;gap:10px}
+.exit-actions .choice{flex:1;text-align:center}
+.exit-danger{background:#693a45!important;color:#fff0db!important;border-color:#ad7d79!important}
+@media(max-width:700px){.header{grid-template-columns:auto 1fr auto;padding-inline:5px;gap:3px}.header .brand b{font-size:14px}.header .brand .logo{display:none}.header .tools{gap:3px}.header .tools .icon{width:28px;height:28px}.header .exit-match{padding:3px 5px}.turn-clock-group{justify-self:center}}

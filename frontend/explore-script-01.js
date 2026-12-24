@@ -68,7 +68,7 @@ Object.assign(ART,{"en-atk":"assets/assets/exploration/icon/en-atk.webp","en-def
 const FRAGMENTS=3, ENERGY=3, CAP=8, KINDS=[0,1,2,3,4,5,6,8,9], DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
 const PETS={fox:{name:'幻璃',species:'九尾幻狐',hp:48,mp:120,color:'#f49d95',trait:'幻力連鎖',awake:'Lv.5：攻擊+3，幻力上限12，怒焰引爆額外+2'},cat:{name:'貓貓',species:'月影幻貓',hp:44,mp:130,color:'#c9a5f5',trait:'捨牌連鎖',awake:'Lv.5：移動+1、回合回魔+5，攻防牌額外+2，捨牌回魔12'},slime:{name:'露姆',species:'夢境史萊姆',hp:56,mp:100,color:'#c5a4ed',trait:'複製增幅',awake:'Lv.5：防禦+2、HP上限+6，複製牌效果2倍'},rabbit:{name:'月兔',species:'電子兔姬',hp:44,mp:110,color:'#93b9f5',trait:'電能超頻',awake:'Lv.5：攻擊+2、防禦+1，電能上限10，每大輪切換2次'},deer:{name:'翡翠',species:'森冠聖鹿',hp:60,mp:90,color:'#a8dcad',trait:'森林誓約',awake:'Lv.5：HP上限+12、防禦+1，強化森林誓約'}};
 const TERRAIN=[{name:'雪原',cost:1,icon:'❄',top:'#e4edf0',side:'#a9bdc4'},{name:'雪林',cost:1,icon:'🌲',top:'#a7c7af',side:'#577c69'},{name:'冰湖',cost:2,icon:'💧',top:'#b4dce6',side:'#6a9bac'},{name:'山嶺',cost:3,icon:'⛰',top:'#bdc3ca',side:'#778795'},{name:'花谷',cost:1,icon:'🌸',top:'#d8d3df',side:'#a69cba'},{name:'古道',cost:1,icon:'🍂',top:'#d9c9ae',side:'#ac9071'}];
-const EVENTS={plain:['雪地',''],mob:['野生魔物','⚔'],elite:['精英魔物','⚔'],boss:['祕境首領','👑'],relic:['珍寶遺跡','💎'],card:['魔法之樹','✦'],camp:['休憩營地','🏕'],shop:['旅人商店','🏡'],trial:['祕境試煉','📜'],portal:['星光傳送門','🌀'],festival:['暖雪祝福','🎁'],fragment:['祭壇碎片遺跡','✦'],altar:['隱藏祭壇','⛩'],special:['神祕事件','✧']};
+const EVENTS={plain:['雪地',''],mob:['野生魔物','⚔'],elite:['精英魔物','⚔'],boss:['祕境首領','👑'],relic:['珍寶遺跡','💎'],card:['魔法之樹','✦'],camp:['休憩營地','🏕'],shop:['旅人商店','🏡'],trial:['祕境試煉','📜'],portal:['星光傳送門','🌀'],festival:['暖雪祝福','🎁'],fragment:['祭壇碎片遺跡','✦'],altar:['隱藏祭壇','⛩'],offering:['祭壇供奉','✦'],gate:['終點大門','✧'],special:['神祕事件','✧']};
 const SKILLS={
  fox:{0:{cost:9,dmg:16,stack:2},1:{cost:11,heal:19,mp:5},2:{cost:12,dmg:13,draw:2},3:{cost:7,mp:20,shield:8},4:{cost:13,dmg:18,weak:1},5:{cost:22,dmg:23,burst:1},6:{cost:14,shield:22,stack:2},8:{cost:15,dmg:26},9:{cost:13,shield:25,heal:8}},
  cat:{0:{cost:10,heal:23},1:{cost:9,dmg:14,discard:1,mp:15},2:{cost:11,dmg:19,discard:1,draw:2},3:{cost:12,dmg:23},4:{cost:14,dmg:15,weak:2},5:{cost:6,draw:3,mp:10},6:{cost:11,heal:12,recover:1},8:{cost:16,dmg:20,discard:1},9:{cost:13,shield:28,discard:1}},
@@ -122,9 +122,72 @@ const REASONS={
 };
 const VOWS={harvest:'豐饒',mercy:'慈悲',glory:'榮耀'};
 function ownAction(g,p){return !g.finished&&!p.sleepUntil&&(g.battle?battleActor(g)===p:g.actor===p.i&&['roll','move'].includes(g.phase))}
-function useReason(g,p){if(!ownAction(g,p)||p.reasonUsed)return false;p.reasonUsed=true;let k=p.reason;if(k==='free')k=['rest','restart','release','quiet'][Math.floor(g.rng()*4)];
- const boost=p.reasonLevel||0;if(k==='rest')gainMp(p,40+8*boost);else if(k==='quiet'){p.reasonGuard=2+(boost>=2?1:0);p.reasonAttack+=3+boost;}else if(k==='warm'){draw(g,p,2+(boost>=2?1:0));gainMp(p,20+5*boost);}else if(k==='restart'){draw(g,p,3+(boost>=2?1:0));gainMp(p,5*boost);}else if(k==='release')p.reasonAttack+=8+2*boost;
- const msg='心契・'+REASONS[p.reason].skill+(p.reason==='free'?'（'+REASONS[k].skill+'）':'')+'：'+REASONS[k].desc+(boost?' · 心契強化 '+boost+'級':'');
+// Heart tree V0.17.2: 4 shared points, 20 selectable nodes for the current heart.
+const REASON_COMMON_NODES=["bid1","bid2","bid3","bid4","fund1","fund2","coin1","future1","draw1","draw2","discount1","thin1","guard1","boost1","tax1","weak1"];
+const REASON_NODE_NAMES={"bid1":"鋒芒","bid2":"逆勢","bid3":"搶先","bid4":"追逐","fund1":"積蓄","fund2":"回息","coin1":"拾金","future1":"遠見","draw1":"靈感","draw2":"補給","discount1":"巧手","thin1":"空手","guard1":"守護","boost1":"蓄勢","tax1":"淨化","weak1":"振作","rest1":"安息","rest2":"晨光","rest3":"養息","rest4":"甦醒","quiet1":"靜界","quiet2":"微光","quiet3":"沉靜","quiet4":"無聲","warm1":"相依","warm2":"餘溫","warm3":"牽手","warm4":"約定","restart1":"新程","restart2":"尋路","restart3":"拾憶","restart4":"啟星","release1":"焰起","release2":"餘燼","release3":"烈心","release4":"燃光","free1":"夢息","free2":"夢行","free3":"夢焰","free4":"夢靜"};
+function normalizeReasonNodes(reason,nodes){
+ if(!Array.isArray(nodes)||!REASONS[reason])return [];
+ const allowed=new Set([...REASON_COMMON_NODES,...[1,2,3,4].map(i=>reason+i)]);
+ return [...new Set(nodes.filter(id=>allowed.has(id)))].slice(0,4);
+}
+function applyReasonNodes(g,p,k,nodes,before){
+ const {hand,lowHp,lowMp,halfMp,oldGuard}=before;
+ const atk=n=>p.reasonAttack=(p.reasonAttack||0)+n,guard=n=>p.reasonGuard=Math.min(4,(p.reasonGuard||0)+n);
+ const hp=n=>gainHp(p,n),mp=n=>gainMp(p,n),drawN=n=>draw(g,p,n);
+ for(const id of nodes){switch(id){
+  case "bid1": atk(2);break;
+  case "bid2": atk(lowHp?3:1);break;
+  case "bid3": atk(g.battle?.round===1?3:1);break;
+  case "bid4": atk(p.mobs>0?3:1);break;
+  case "fund1": mp(10);break;
+  case "fund2": mp(lowMp?13:8);break;
+  case "coin1": p.coins+=8;break;
+  case "future1": hp(5);mp(5);break;
+  case "draw1": drawN(1);break;
+  case "draw2": drawN(hand<=3?2:1);break;
+  case "discount1": drawN(1);mp(4);break;
+  case "thin1": if(hand<=2)drawN(2);else mp(6);break;
+  case "guard1": guard(1);break;
+  case "boost1": atk(1);guard(1);break;
+  case "tax1": p.weak=0;mp(5);break;
+  case "weak1": p.weak=0;hp(5);break;
+  case "rest1": mp(halfMp?15:6);break;
+  case "rest2": if(!halfMp)drawN(1);else mp(6);break;
+  case "rest3": hp(8);break;
+  case "rest4": if(hand<=3)drawN(1);else guard(1);break;
+  case "quiet1": guard(1);atk(1);break;
+  case "quiet2": if(oldGuard>0)drawN(1);else hp(5);break;
+  case "quiet3": mp(halfMp?12:6);break;
+  case "quiet4": p.weak=0;atk(2);break;
+  case "warm1": hp(7);break;
+  case "warm2": mp(halfMp?12:5);break;
+  case "warm3": hp(lowHp?9:4);break;
+  case "warm4": drawN(1);hp(4);break;
+  case "restart1": drawN(1);break;
+  case "restart2": mp(10);break;
+  case "restart3": hp(hand<=3?7:3);break;
+  case "restart4": atk(2);mp(4);break;
+  case "release1": atk(2);break;
+  case "release2": atk(lowHp?3:1);break;
+  case "release3": p.weak=0;hp(5);break;
+  case "release4": atk(2);mp(5);break;
+  case "free1": mp(k==="rest"?12:4);break;
+  case "free2": if(k==="restart")drawN(1);else mp(4);break;
+  case "free3": atk(k==="release"?3:1);break;
+  case "free4": if(k==="quiet")guard(1);else hp(4);break;
+ }}
+}
+function useReason(g,p){
+ if(!ownAction(g,p)||p.reasonUsed)return false;
+ p.reasonUsed=true;let k=p.reason;
+ if(k==='free')k=['rest','restart','release','quiet'][Math.floor(g.rng()*4)];
+ const before={hand:p.hand.length,lowHp:p.hp<=p.maxHp/2,lowMp:p.mp<=p.maxMp/4,halfMp:p.mp<=p.maxMp/2,oldGuard:p.reasonGuard||0};
+ const tree=Array.isArray(p.reasonNodes),nodes=normalizeReasonNodes(p.reason,p.reasonNodes);
+ // Retain old games already in progress; new trees apply actual node effects, not a generic level multiplier.
+ const boost=tree?0:Math.min(3,Math.max(0,p.reasonLevel||0));
+ if(k==='rest')gainMp(p,40+8*boost);else if(k==='quiet'){p.reasonGuard=2+(boost>=2?1:0);p.reasonAttack+=3+boost;}else if(k==='warm'){draw(g,p,2+(boost>=2?1:0));gainMp(p,20+5*boost);}else if(k==='restart'){draw(g,p,3+(boost>=2?1:0));gainMp(p,5*boost);}else if(k==='release')p.reasonAttack+=8+2*boost;
+ if(tree)applyReasonNodes(g,p,k,nodes,before);
+ const msg='心契・'+REASONS[p.reason].skill+(p.reason==='free'?'（'+REASONS[k].skill+'）':'')+'：'+REASONS[k].desc+(nodes.length?' · '+nodes.map(id=>REASON_NODE_NAMES[id]).join('、'):boost?' · 心契強化 '+boost+'級':'');
  if(g.battle)combatText(g,msg);else outcome(g,msg,p.i===0);return true;
 }
 function canTrait(g,p,key,c){if(!ownAction(g,p))return false;
@@ -169,7 +232,7 @@ const ROLES={fox:'戰鬥型',cat:'探索型',slime:'輔助型',rabbit:'探索型
 const ENTRY_ITEMS={compass:{name:'暖雪指南針',price:35,desc:'開局額外取得一條約略線索'},potion:{name:'暖心藥水',price:25,desc:'額外攜帶一瓶回復藥水'},scroll:{name:'旅人卷軸',price:30,desc:'開局額外抽一張卡牌'},charm:{name:'守護護符',price:40,desc:'對局初始生命上限+5、生命+5'}};
 const MAX_ROUNDS=45;
 function createGame(n=3,pet='fox',rng=Math.random,reason='free',members=null){
- const g={online:!!members&&members.length===n&&members.every(m=>m.uid),n,radius:n===2?10:12,rng,tiles:[],byKey:new Map(),players:[],round:0,order:[],actor:0,turnIndex:0,phase:'roll',event:null,battle:null,logs:[],notice:'',noticeSeq:0,altar:null,gateReady:null,fragmentTotal:n===2?4:5,broadcasts:[],pubSeq:0,eventPool:shuffle(range(SPECIAL.length),rng),field:null,fieldDeck:shuffle(range(FIELDS.length),rng),winner:null,finished:false,turnSerial:0,lastBattle:null};
+ const g={online:!!members&&members.length===n&&members.every(m=>m.uid),n,radius:n===2?10:12,rng,tiles:[],byKey:new Map(),players:[],round:0,order:[],actor:0,turnIndex:0,phase:'roll',event:null,battle:null,logs:[],notice:'',noticeSeq:0,altar:null,gateReady:null,altarCleared:null,gateRound:0,gate:null,fragmentTotal:n===2?4:5,broadcasts:[],pubSeq:0,eventPool:shuffle(range(SPECIAL.length),rng),field:null,fieldDeck:shuffle(range(FIELDS.length),rng),winner:null,finished:false,turnSerial:0,lastBattle:null};
  for(let q=-g.radius;q<=g.radius;q++)for(let r=-g.radius;r<=g.radius;r++)if(Math.abs(q+r)<=g.radius){const v=rng(),terrain=v<.32?0:v<.68?1:v<.76?2:v<.81?3:v<.91?4:5,t={q,r,id:key(q,r),terrain,event:rollEvent(g),seed:rng()};g.tiles.push(t);g.byKey.set(t.id,t);}
  const candidates=shuffle(g.tiles.filter(t=>dist(t,{q:0,r:0})>=g.radius-3&&dist(t,{q:0,r:0})<=g.radius-2),rng);let starts=[];
  for(const t of candidates){if(starts.every(s=>dist(s,t)>=(n===2?10:9))){starts.push(t);if(starts.length===n)break;}}
@@ -181,13 +244,15 @@ function createGame(n=3,pet='fox',rng=Math.random,reason='free',members=null){
  // No cache is visible at spawn. Each starting region gets 3 distant caches; others are global.
  for(const a of starts){const options=shuffle(g.tiles.filter(t=>dist(a,t)>=6&&dist(a,t)<=10&&t.event!=='fragment'&&t.event!=='altar'&&starts.every(b=>dist(b,t)>=5)),rng);for(const d of [7]){const t=options.find(t=>t.event!=='fragment'&&dist(a,t)===d&&g.tiles.filter(z=>z.event==='fragment').every(z=>dist(z,t)>=4))||options.find(t=>t.event!=='fragment'&&g.tiles.filter(z=>z.event==='fragment').every(z=>dist(z,t)>=3))||options.find(t=>t.event!=='fragment');if(t)place(t);}}
  const extras=shuffle(g.tiles.filter(t=>t.event!=='fragment'&&t.event!=='altar'&&starts.every(a=>dist(a,t)>=5)),rng);while(f<g.fragmentTotal)place(extras.pop());
- g.players.forEach(p=>{const m=members?.[p.i];p.reason=m?.reason&&REASONS[m.reason]?m.reason:p.i===0?(REASONS[reason]?reason:'free'):Object.keys(REASONS)[Math.floor(g.rng()*6)];p.name=m?.name||p.name;p.adultForm=!!m?.adult;p.reasonLevel=Math.min(3,Math.max(0,Number(m?.reasonLevel)||0));p.loot=0;p.lootCoins=0;p.role=ROLES[p.pet];if(p.pet==='fox')p.atk+=1;if(p.pet==='cat')p.moveBonus+=1;if(p.pet==='rabbit')p.regenBonus+=2;if(p.pet==='slime')p.maxHp+=3;if(p.pet==='deer')p.def+=1;p.hp=p.maxHp;
+ g.players.forEach(p=>{const m=members?.[p.i];p.reason=m?.reason&&REASONS[m.reason]?m.reason:p.i===0?(REASONS[reason]?reason:'free'):Object.keys(REASONS)[Math.floor(g.rng()*6)];p.name=m?.name||p.name;p.adultForm=!!m?.adult;p.reasonNodes=Array.isArray(m?.reasonNodes)?normalizeReasonNodes(p.reason,m.reasonNodes):null;p.reasonLevel=p.reasonNodes?p.reasonNodes.length:Math.min(3,Math.max(0,Number(m?.reasonLevel)||0));p.loot=0;p.lootCoins=0;p.role=ROLES[p.pet];if(p.pet==='fox')p.atk+=1;if(p.pet==='cat')p.moveBonus+=1;if(p.pet==='rabbit')p.regenBonus+=2;if(p.pet==='slime')p.maxHp+=3;if(p.pet==='deer')p.def+=1;p.hp=p.maxHp;
  reveal(g,p);grantClue(g,p,1,'初始旅記');for(const item of new Set(m?.items||[])){if(item==='compass')grantClue(g,p,1,'暖雪指南針');if(item==='potion')p.items.potion++;if(item==='scroll')draw(g,p,1);if(item==='charm'){p.maxHp+=5;gainHp(p,5);}}});startRound(g);return g;
 }
 const me=g=>g.players[0],actor=g=>g.players[g.actor],qualified=p=>p.fragments.length>=FRAGMENTS;
+const carrying=p=>qualified(p)||!!p.seal;
+const fragmentProgress=p=>Math.max(p.fragments.length,p.seal?FRAGMENTS:0);
 function announce(g,text){g.broadcasts.unshift({text,r:g.round});if(g.broadcasts.length>50)g.broadcasts.pop();g.pubSeq++;log(g,'【全圖】'+text,true);}
 // The altar does not exist until a traveler holds all three fragments.
-function spawnAltar(g,p){if(g.altar!==null||!qualified(p))return g.altar;const pos=tileAt(g,p.pos);
+function spawnAltar(g,p){if(g.gateRound||g.altar!==null||!qualified(p))return g.altar;const pos=tileAt(g,p.pos);
  const free=g.tiles.filter(t=>t.event==='plain'&&g.players.every(q=>q.pos!==t.id));
  const central=free.filter(t=>dist(t,{q:0,r:0})<=4&&dist(t,pos)>=5);
  const distant=free.filter(t=>dist(t,pos)>=5);
@@ -199,27 +264,52 @@ function spawnAltar(g,p){if(g.altar!==null||!qualified(p))return g.altar;const p
 }
 function claimFragment(g,p,t){if(!t||t.event!=='fragment'||t.claimed||qualified(p))return false;t.claimed=true;p.fragments.push(t.fragment);refreshClue(g,p);announce(g,p.name+' 取得祭壇碎片！持有 '+p.fragments.length+'/'+FRAGMENTS);return true;}
 function useItem(g,p,id){if(id!=='potion'||p.items.potion<=0||p.sleepUntil||g.finished||g.actor!==p.i||!['roll','move'].includes(g.phase))return false;p.items.potion--;gainHp(p,30);gainMp(p,20);outcome(g,p.name+' 使用暖心藥水：生命+30、魔力+20');return true;}
-function openGate(g){if(g.phase!=='gate'||g.gateReady===null||g.finished)return false;g.winner=g.gateReady;g.finished=true;g.phase='finished';announce(g,g.players[g.winner].name+' 開啟終點大門！');return true;}
+// The altar creates a transferable seal, not an immediate victory. The gate manifests at dawn.
+function spawnGate(g){
+ if(!g.gateRound||g.round<g.gateRound||g.gate||g.finished)return false;
+ const origin=tileAt(g,g.altar),holder=g.players.find(p=>p.seal),cur=holder&&tileAt(g,holder.pos);
+ const free=g.tiles.filter(t=>t.event==='plain'&&g.players.every(p=>p.pos!==t.id));
+ const distant=free.filter(t=>origin&&dist(origin,t)>=5&&dist(origin,t)<=8&&(!cur||dist(cur,t)>=4));
+ const fallback=free.filter(t=>!cur||dist(cur,t)>=4);
+ const pool=distant.length?distant:fallback.length?fallback:free;
+ if(!pool.length)return false;
+ const unseen=pool.filter(t=>!g.players.some(p=>p.visited.has(t.id))),choices=unseen.length?unseen:pool;
+ const t=choices[Math.floor(g.rng()*choices.length)];t.event='gate';g.gate=t.id;
+ if(holder)refreshClue(g,holder);
+ announce(g,'終點大門現世！聖印持有者獲得距離線索，其他旅人可以攔截。');return true;
+}
+function offerFragments(g,p){
+ if(g.phase!=='event'||g.event?.type!=='offering'||g.event.player!==p.i||g.actor!==p.i||g.altarCleared!==p.i||p.pos!==g.altar||!qualified(p)||g.gateRound||g.battle)return false;
+ p.fragments.splice(0,FRAGMENTS);p.seal=true;g.gateRound=g.round+1;g.gateReady=null;
+ g.event=null;g.phase='move';p.steps=0;
+ announce(g,p.name+' 已供奉3枚碎片，取得聖印！下一大輪終點大門現世。');
+ outcome(g,'聖印已收入背包；下一大輪尋找終點大門。',p.i===0);refreshClue(g,p);return true;
+}
+function openGate(g){
+ const p=actor(g);
+ if(g.finished||g.battle||g.phase!=='event'||g.event?.type!=='gate'||g.event.player!==p.i||!p.seal||!g.gate||p.pos!==g.gate||g.event.tile!==g.gate)return false;
+ g.winner=p.i;g.event=null;g.finished=true;g.phase='finished';announce(g,p.name+' 持聖印抵達終點大門！');return true;
+}
 function initiative(g,ps){const groups=new Map();for(const p of ps){const v=roll(g);p.roll=v;if(!groups.has(v))groups.set(v,[]);groups.get(v).push(p);}const sort=(a,depth=0)=>{if(a.length<2||depth>20)return shuffle(a,g.rng);const m=new Map();for(const p of a){const v=roll(g);if(!m.has(v))m.set(v,[]);m.get(v).push(p);}return [...m.keys()].sort((a,b)=>b-a).flatMap(v=>sort(m.get(v),depth+1));};return [...groups.keys()].sort((a,b)=>b-a).flatMap(v=>sort(groups.get(v))).map(p=>p.i);}
-function startRound(g){if(g.round>=MAX_ROUNDS){g.finished=true;g.phase='finished';g.timeout=true;g.winner=null;announce(g,'永夜封門：依碎片與等級結算');return;}g.round++;if(g.round>1&&(g.round-1)%5===0){if(!g.fieldDeck.length)g.fieldDeck=shuffle(range(FIELDS.length),g.rng);g.field=FIELDS[g.fieldDeck.pop()];announce(g,'場地事件・'+g.field.name+'：'+g.field.desc);}g.players.forEach(p=>{if(p.sleepUntil&&g.round>=p.sleepUntil){p.sleepUntil=0;p.hp=p.maxHp;p.mp=p.maxMp;reveal(g,p);log(g,p.name+' 從沉睡中復甦！',p.i===0);}if(!p.sleepUntil&&g.round>1){p.hand=p.hand.filter(c=>!c.copy);gainMp(p,Math.ceil(p.maxMp*.1)+relicMod(p,4)+p.regenBonus+(g.field?.mp||0));gainHp(p,g.field?.hp||0);p.coins+=g.field?.coins||0;draw(g,p,1);}p.steps=0;p.exploreEnergy=3;p.extraSteps=0;p.manualUsed=false;p.copyUsed=false;p.switchUsed=0;p.vowDone=false;p.vowLocked=false;});
- g.order=initiative(g,g.players.filter(p=>!p.sleepUntil));g.turnIndex=0;g.turnSerial++;log(g,'第 '+g.round+' 大輪開始'+(me(g).sleepUntil?' · 沉睡中':' · 你的順序骰 '+me(g).roll),true);
+function startRound(g){if(g.round>=MAX_ROUNDS){g.finished=true;g.phase='finished';g.timeout=true;g.winner=null;announce(g,'永夜封門：依碎片與等級結算');return;}g.round++;spawnGate(g);if(g.round>1&&(g.round-1)%5===0){if(!g.fieldDeck.length)g.fieldDeck=shuffle(range(FIELDS.length),g.rng);g.field=FIELDS[g.fieldDeck.pop()];announce(g,'場地事件・'+g.field.name+'：'+g.field.desc);}g.players.forEach(p=>{if(p.quitRank)return;if(p.sleepUntil&&g.round>=p.sleepUntil){p.sleepUntil=0;p.hp=p.maxHp;p.mp=p.maxMp;reveal(g,p);log(g,p.name+' 從沉睡中復甦！',p.i===0);}if(!p.sleepUntil&&g.round>1){p.hand=p.hand.filter(c=>!c.copy);gainMp(p,Math.ceil(p.maxMp*.1)+relicMod(p,4)+p.regenBonus+(g.field?.mp||0));gainHp(p,g.field?.hp||0);p.coins+=g.field?.coins||0;draw(g,p,1);}p.steps=0;p.exploreEnergy=3;p.extraSteps=0;p.manualUsed=false;p.copyUsed=false;p.switchUsed=0;p.vowDone=false;p.vowLocked=false;});
+ g.order=initiative(g,g.players.filter(p=>!p.quitRank&&!p.sleepUntil));g.turnIndex=0;g.turnSerial++;log(g,'第 '+g.round+' 大輪開始'+(me(g).sleepUntil?' · 沉睡中':' · 你的順序骰 '+me(g).roll),true);
  if(!g.order.length){startRound(g);return;}g.actor=g.order[0];g.phase='roll';}
 function advance(g){if(g.finished||g.battle||g.event||g.phase==='gate')return false;const p=actor(g);p.steps=0;g.turnIndex++;while(g.turnIndex<g.order.length&&g.players[g.order[g.turnIndex]].sleepUntil)g.turnIndex++;if(g.turnIndex>=g.order.length)startRound(g);else{g.actor=g.order[g.turnIndex];g.phase='roll';g.turnSerial++;}return true;}
 function rollMove(g){if(g.phase!=='roll'||g.finished)return 0;const p=actor(g),v=roll(g);p.lastRoll=v;p.steps=v+Math.min(2,relicMod(p,5))+p.moveBonus+p.extraSteps+(g.field?.steps||0);p.extraSteps=0;p.roam=0;g.phase='move';log(g,p.name+' 擲出 '+v+'，探索力 '+p.steps);return v;}
 function canStep(g,k){if(g.phase!=='move')return false;const p=actor(g),t=tileAt(g,k);return !!t&&near(g,p.pos).includes(k)&&p.steps>=TERRAIN[t.terrain].cost;}
 function occupied(g,p,k){return g.players.find(q=>q!==p&&!q.sleepUntil&&q.pos===k);}
 // Site usage is private to each participant; repeatable service sites are once per big round.
-function usableSite(g,p,t){if(t.event==='fragment')return p.visited.has(t.id)&&!t.claimed&&!qualified(p);if(t.event==='altar')return qualified(p)&&g.altar===t.id&&p.visited.has(t.id);return t.event!=='plain'&&(t.event==='camp'||t.event==='shop'?!p.sites.has(t.id+'@'+g.round):!p.sites.has(t.id));}
-function activeHints(g,p){if(g.privateView)return p.hints||[];return (p.hints||[]).filter(h=>{const t=tileAt(g,h.target);return t&&(h.kind==='altar'?qualified(p)&&g.altar===h.target:!qualified(p)&&t.event==='fragment'&&!t.claimed);});}
-function hintTargets(g,p){return qualified(p)?(g.altar!==null?[tileAt(g,g.altar)]:[]):g.tiles.filter(t=>t.event==='fragment'&&!t.claimed);}
+function usableSite(g,p,t){if(t.event==='fragment')return p.visited.has(t.id)&&!t.claimed&&!qualified(p);if(t.event==='altar')return !g.gateRound&&qualified(p)&&(g.privateView||g.altar===t.id)&&p.visited.has(t.id);if(t.event==='gate')return p.visited.has(t.id)&&(!!p.seal||!p.sites.has(t.id));return t.event!=='plain'&&(t.event==='camp'||t.event==='shop'?!p.sites.has(t.id+'@'+g.round):!p.sites.has(t.id));}
+function activeHints(g,p){if(g.privateView)return p.hints||[];return (p.hints||[]).filter(h=>{const t=tileAt(g,h.target);return t&&(h.kind==='gate'?!!p.seal&&g.gate===h.target:h.kind==='altar'?!g.gateRound&&qualified(p)&&g.altar===h.target:!p.seal&&!qualified(p)&&t.event==='fragment'&&!t.claimed);});}
+function hintTargets(g,p){return p.seal?(g.gate?[tileAt(g,g.gate)]:[]):qualified(p)?(!g.gateRound&&g.altar!==null?[tileAt(g,g.altar)]:[]):g.tiles.filter(t=>t.event==='fragment'&&!t.claimed);}
 function canGetClue(g,p,quality=2){const hs=activeHints(g,p);return hintTargets(g,p).some(t=>!hs.some(h=>h.target===t.id&&h.quality>=quality));}
 function measurement(g,p,h){if(h.distance)return h.distance;const target=tileAt(g,h.target),cur=tileAt(g,p.pos);if(!target||!cur)return null;const d=dist(cur,target);return h.quality===2?{lo:d,hi:d}:{lo:Math.max(0,d-1),hi:d+1};}
 function recordHints(g,p){for(const h of activeHints(g,p)){const m=measurement(g,p,h);if(!m)continue;h.obs=h.obs||[];if(!h.obs.some(o=>o.pos===p.pos))h.obs.push({pos:p.pos,...m});if(h.obs.length>16)h.obs.shift();}}
 function hintCandidates(g,p,h){const obs=h.obs||[];return g.tiles.filter(t=>!p.visited.has(t.id)&&obs.every(o=>{const d=dist(tileAt(g,o.pos),t);return d>=o.lo&&d<=o.hi;}));}
 function grantClue(g,p,quality=1,source='祕境事件'){const hs=activeHints(g,p),cur=tileAt(g,p.pos),targets=hintTargets(g,p);let options=targets.filter(t=>!hs.some(h=>h.target===t.id&&h.quality>=quality));if(!options.length)return null;
- options.sort((a,b)=>(quality===2?Number(hs.some(h=>h.target===b.id))-Number(hs.some(h=>h.target===a.id)):0)||dist(cur,a)-dist(cur,b));const t=options[0],kind=qualified(p)?'altar':'fragment';
+ options.sort((a,b)=>(quality===2?Number(hs.some(h=>h.target===b.id))-Number(hs.some(h=>h.target===a.id)):0)||dist(cur,a)-dist(cur,b));const t=options[0],kind=p.seal?'gate':qualified(p)?'altar':'fragment';
  const h={target:t.id,kind,quality,source,round:g.round,obs:[]};p.hints=p.hints.filter(o=>o.target!==t.id);p.hints.push(h);recordHints(g,p);return h;}
-function refreshClue(g,p){if(qualified(p)){spawnAltar(g,p);if(!activeHints(g,p).some(h=>h.kind==='altar'))grantClue(g,p,1,'祭壇共鳴');}p.signal=null;recordHints(g,p);return activeHints(g,p);}
+function refreshClue(g,p){if(p.seal){if(g.gate&&!activeHints(g,p).some(h=>h.kind==='gate'))grantClue(g,p,1,'聖印共鳴');}else if(qualified(p)&&!g.gateRound){spawnAltar(g,p);if(!activeHints(g,p).some(h=>h.kind==='altar'))grantClue(g,p,1,'祭壇共鳴');}p.signal=null;recordHints(g,p);return activeHints(g,p);}
 function hintQuality(g,p,k){return activeHints(g,p).some(h=>h.quality===2&&h.target===k)?2:0;}
 function clueText(g,p){const n=activeHints(g,p).length;return n?'線索簿：'+n+'條有效線索':'尚無有效線索，請探索事件或向商店購買。';}
 function markSite(g,p,t){p.sites.add(t.event==='camp'||t.event==='shop'?t.id+'@'+g.round:t.id);}
@@ -239,9 +329,11 @@ function applySpecial(g,p,fx){if(fx.risk){const d=roll(g),branch=d>=fx.risk.min?
 function encounterCurrent(g){if(g.phase!=='move')return false;const p=actor(g);return triggerLanding(g,p,tileAt(g,p.pos));}
 function outcome(g,text,mine=g.actor===0){g.notices=g.notices||{};const ids=g.battle?g.battle.fighters.filter(p=>!p.npc).map(p=>p.i):[g.actor];for(const i of ids){const x=g.notices[i]||{seq:0};g.notices[i]={text,seq:x.seq+1};}if(mine){g.notice=text;g.noticeSeq++;}log(g,text,mine);}
 function resolveEvent(g,choice){const ev=g.event;if(!ev||g.phase!=='event')return false;const p=g.players[ev.player],t=tileAt(g,ev.tile),e=ev.type;let msg='';if(choice==='leave')return false;
+ if(e==='offering')return choice==='offer'&&offerFragments(g,p);
+ if(e==='gate'){if(choice==='enter')return openGate(g);if(choice!=='inspect'||p.seal||p.pos!==t.id)return false;markSite(g,p,t);g.event=null;g.phase='move';outcome(g,'終點大門需要聖印才能通過。');return true;}
  if(e==='special'&&choice==='blocked'){if(ev.special.options.some(o=>effectAllowed(p,o.fx)))return false;markSite(g,p,t);g.event=null;g.phase='move';outcome(g,'事件結束：目前資源不足，無法完成任何選項。',p.i===0);return true;}
  if(e==='special'){const o=ev.special.options[+choice];if(!o||!effectAllowed(p,o.fx))return false;msg=ev.special.name+' · '+applySpecial(g,p,o.fx);markSite(g,p,t);triggerVow(g,p,'harvest');g.event=null;g.phase='move';outcome(g,p.name+' · '+msg);return true;}
- if(['mob','elite','boss','fragment','altar'].includes(e)){if(e==='fragment'&&(t.claimed||qualified(p)))return false;if(e==='altar'&&(!qualified(p)||g.altar!==t.id||p.pos!==t.id))return false;if(choice!=='fight')return false;g.event=null;startBattle(g,p,makeMonster(g,p,e,t),e,t);return true;}
+ if(['mob','elite','boss','fragment','altar'].includes(e)){if(e==='fragment'&&(t.claimed||qualified(p)))return false;if(e==='altar'&&(g.gateRound||!qualified(p)||g.altar!==t.id||p.pos!==t.id))return false;if(choice!=='fight')return false;g.event=null;startBattle(g,p,makeMonster(g,p,e,t),e,t);return true;}
  if(e==='camp'){if(choice==='heal'){gainHp(p,Math.ceil(p.maxHp*.45));gainMp(p,Math.ceil(p.maxMp*.35));msg='營地休憩：回復生命與魔力';}else if(choice==='train'){giveXP(g,p,6);draw(g,p,2);msg='營地修習：6經驗、補2張手牌';}else return false;}
  else if(e==='card'){if(choice==='draw'){draw(g,p,3);msg='魔法之樹贈送3張卡牌';}else if(choice==='focus'){gainMp(p,25);draw(g,p,1);msg='恢復25魔力、抽1張牌';}else return false;}
  else if(e==='relic'){if(choice==='inspect'&&p.mp<12)return false;if(choice==='inspect'){gainMp(p,-12);msg='鑑定成功：'+gainRelic(g,p);}else if(choice==='open'){if(g.rng()<.27){gainHp(p,-12);msg='陷阱！失去12生命，仍獲得 '+gainRelic(g,p);}else msg='發現 '+gainRelic(g,p);}else return false;}
@@ -301,30 +393,37 @@ function separate(g,p){if(!p||p.npc)return;const options=near(g,p.pos).filter(k=
 function finishBattle(g,winner,loser,why){const b=g.battle;if(!b)return;const human=b.fighters.find(p=>!p.npc&&p.i===0);for(const p of b.fighters){p.shield=0;p.weak=0;if(!p.npc){p.hand=p.hand.filter(x=>!x.copy);}}
  let msg=why==='flee'?loser.name+' 成功撤退':why==='timeout'?'戰鬥達到回合上限，雙方脫離':winner.name+' 獲勝！';
  if(winner&&!winner.npc){
- if(b.type==='altar'){g.gateReady=winner.i;g.actor=winner.i;g.lastBattle={title:'祭壇守護獸已擊敗',detail:'終點大門等待開啟',human:!!human};g.battle=null;g.phase='gate';outcome(g,'守護獸已擊敗！開啟終點大門。',!!human);return;}
- if(b.type==='pvp'){winner.pvp++;giveXP(g,winner,25);winner.coins+=35;msg+=' · 25經驗、35絨幣';if(loser.fragments?.length&&!qualified(winner)){winner.fragments.push(loser.fragments.pop());refreshClue(g,winner);refreshClue(g,loser);msg+=' · 奪得1枚祭壇碎片';announce(g,winner.name+' 從 '+loser.name+' 奪得1枚碎片！'+winner.name+' '+winner.fragments.length+'/'+FRAGMENTS+' · '+loser.name+' '+loser.fragments.length+'/'+FRAGMENTS);}}
+ if(b.type==='altar'){
+  g.altarCleared=winner.i;g.actor=winner.i;winner.mobs++;winner.bosses++;giveXP(g,winner,36);winner.coins+=65;winner.loot=(winner.loot||0)+4;winner.lootCoins=(winner.lootCoins||0)+8;
+  g.lastBattle={title:'祭壇守護獸已擊敗',detail:'請供奉3枚祭壇碎片',human:!!human};g.battle=null;g.phase='event';g.event={tile:g.altar,type:'offering',player:winner.i};outcome(g,'守護獸已擊敗！現在可以供奉碎片。',!!human);return;
+ }
+ if(b.type==='pvp'){winner.pvp++;giveXP(g,winner,25);winner.coins+=35;msg+=' · 25經驗、35絨幣';if(loser.seal){loser.seal=false;winner.seal=true;refreshClue(g,winner);refreshClue(g,loser);announce(g,winner.name+' 從 '+loser.name+' 奪得聖印！');msg+=' · 奪得聖印';}if(loser.fragments?.length&&!qualified(winner)){winner.fragments.push(loser.fragments.pop());refreshClue(g,winner);refreshClue(g,loser);msg+=' · 奪得1枚祭壇碎片';announce(g,winner.name+' 從 '+loser.name+' 奪得1枚碎片！'+winner.name+' '+winner.fragments.length+'/'+FRAGMENTS+' · '+loser.name+' '+loser.fragments.length+'/'+FRAGMENTS);}}
  else{const t=tileAt(g,b.tile);markSite(g,winner,t);triggerVow(g,winner,'harvest');winner.mobs++;if(b.type==='fragment'&&claimFragment(g,winner,t))msg+=' · 取得1枚祭壇碎片';if(b.type==='boss'){winner.bosses++;msg+=' · '+gainRelic(g,winner);}const xp=b.type==='boss'?36:b.type==='fragment'?24:b.type==='elite'?20:12,coins=b.type==='boss'?65:b.type==='fragment'?38:b.type==='elite'?32:18;giveXP(g,winner,xp);winner.coins+=coins;winner.loot=(winner.loot||0)+(b.type==='boss'?4:b.type==='elite'||b.type==='fragment'?2:1);winner.lootCoins=(winner.lootCoins||0)+(b.type==='boss'?8:b.type==='fragment'||b.type==='elite'?4:2);msg+=' · '+xp+'經驗、'+coins+'局內絨幣、怪物戰利品';if(b.type==='elite'){winner.items.potion++;msg+='、暖心藥水×1';}}}
  if(loser&&!loser.npc&&why==='defeat')knockout(g,loser);
  if(why==='flee'||why==='timeout'){const p=loser&&!loser.npc?loser:b.fighters[0];separate(g,p);}
  g.lastBattle={title:msg,detail:loser&&!loser.npc&&why==='defeat'?'沉睡3大輪，安全傳送':'戰鬥結束，回到探索世界',human:!!human};g.battle=null;g.phase='move';outcome(g,msg,!!human);
  if(actor(g).sleepUntil)advance(g);else if(b.type==='pvp'&&why==='defeat'){const p=actor(g);triggerLanding(g,p,tileAt(g,p.pos));}
 }
-function ranking(g){const cmp=(a,b)=>Number(b.i===g.winner)-Number(a.i===g.winner)||b.fragments.length-a.fragments.length||b.level-a.level;const sorted=[...g.players].sort(cmp);return sorted.map(p=>({p,rank:sorted.findIndex(q=>cmp(p,q)===0)+1}));}
+function ranking(g){
+ const cmp=(a,b)=>Number(b.i===g.winner)-Number(a.i===g.winner)||fragmentProgress(b)-fragmentProgress(a)||b.level-a.level;
+ const active=g.players.filter(p=>!p.quitRank).sort(cmp);
+ return [...active.map(p=>({p,rank:active.findIndex(q=>cmp(p,q)===0)+1})),...g.players.filter(p=>p.quitRank).sort((a,b)=>a.quitRank-b.quitRank).map(p=>({p,rank:p.quitRank}))];
+}
 function aiBattle(g){const b=g.battle,p=battleActor(g);if(p.npc)return battleAction(g,'npc');const aw=p.hand.find(c=>c.kind===7&&canPlay(g,p,c));if(aw)return cardPlay(g,p,aw);if(!p.reasonUsed&&p.level>=2&&p.hp<p.maxHp*.75&&(p.mp<p.maxMp*.7||g.battle.stage==='attack')){useReason(g,p);return true;}if(p.pet==='rabbit'&&p.mode==='eco'&&p.energy>=3&&canTrait(g,p,'switch'))traitAction(g,p,'switch');if(p.pet==='slime'&&!p.copyUsed&&p.hand.length<CAP){const c=p.hand.find(c=>canTrait(g,p,'copy',c)&&cardType(p,c)===(g.battle.stage==='attack'?'atk':'def'));if(c)traitAction(g,p,'copy',c);}const q=enemyOf(g,p),phase=b.stage==='attack'?'atk':'def';const cards=p.hand.filter(c=>canPlay(g,p,c)).map(c=>{const s=stats(p,c);return {c,v:s.type===phase?(s.bonus||0)*(phase==='def'&&b.attackRoll<=p.def*.6?.15:.8):(s.hp||0)*(p.hp<p.maxHp*.65?.85:0)+(s.mp||0)*(p.mp<p.maxMp*.3?.65:0)+(s.bonus||0)*.45};}).sort((a,b)=>b.v-a.v);if(cards.length&&cards[0].v>3.5&&b.buff[b.turn]<8&&p.mp>=cardCost(p,cards[0].c))return battleAction(g,'card',cards[0].c);return battleAction(g,'roll');}
-function aiEvent(g){const e=g.event,p=actor(g);if(e.type==='special'){const ops=e.special.options.map((o,i)=>({i,v:effectAllowed(p,o.fx)?(o.fx.hp||0)*(p.hp<p.maxHp*.75?1:.1)+(o.fx.mp||0)*(p.mp<p.maxMp*.5?.7:.1)+(o.fx.draw||0)*(p.hand.length<6?8:1)+(o.fx.xp||0)*1.3+(o.fx.coins||0)*.15+(o.fx.steps||0)*4+(o.fx.relic||0)*18+((o.fx.clue&&canGetClue(g,p,2))?(activeHints(g,p).length?9:27):0)+g.rng()*3:-999})).sort((a,b)=>b.v-a.v);return resolveEvent(g,ops[0].v>-900?String(ops[0].i):'blocked');}const c={mob:'fight',elite:'fight',boss:'fight',fragment:'fight',altar:'fight',camp:p.hp<p.maxHp*.85||p.mp<p.maxMp*.6?'heal':'train',card:p.mp<30?'focus':'draw',relic:p.mp>=12?'inspect':'open',shop:p.coins>=25&&canGetClue(g,p,2)&&(!activeHints(g,p).length||activeHints(g,p).every(h=>h.quality===1))?'clue':p.coins>=25&&p.hand.length<=4?'cards':p.coins>=20&&p.items.potion<2?'potion':'greet',trial:p.mp>=15?'focus':'risk',portal:'warp',festival:p.hp<p.maxHp*.7?'bless':'gift'}[e.type];return resolveEvent(g,c);}
+function aiEvent(g){const e=g.event,p=actor(g);if(e.type==='special'){const ops=e.special.options.map((o,i)=>({i,v:effectAllowed(p,o.fx)?(o.fx.hp||0)*(p.hp<p.maxHp*.75?1:.1)+(o.fx.mp||0)*(p.mp<p.maxMp*.5?.7:.1)+(o.fx.draw||0)*(p.hand.length<6?8:1)+(o.fx.xp||0)*1.3+(o.fx.coins||0)*.15+(o.fx.steps||0)*4+(o.fx.relic||0)*18+((o.fx.clue&&canGetClue(g,p,2))?(activeHints(g,p).length?9:27):0)+g.rng()*3:-999})).sort((a,b)=>b.v-a.v);return resolveEvent(g,ops[0].v>-900?String(ops[0].i):'blocked');}const c={offering:'offer',gate:p.seal?'enter':'inspect',mob:'fight',elite:'fight',boss:'fight',fragment:'fight',altar:'fight',camp:p.hp<p.maxHp*.85||p.mp<p.maxMp*.6?'heal':'train',card:p.mp<30?'focus':'draw',relic:p.mp>=12?'inspect':'open',shop:p.coins>=25&&canGetClue(g,p,2)&&(!activeHints(g,p).length||activeHints(g,p).every(h=>h.quality===1))?'clue':p.coins>=25&&p.hand.length<=4?'cards':p.coins>=20&&p.items.potion<2?'potion':'greet',trial:p.mp>=15?'focus':'risk',portal:'warp',festival:p.hp<p.maxHp*.7?'bless':'gift'}[e.type];return resolveEvent(g,c);}
 function aiStep(g){const p=actor(g);const aw=p.hand.find(c=>c.kind===7&&canPlay(g,p,c));if(aw)return cardPlay(g,p,aw);if(!p.reasonUsed&&p.level>=2&&p.mp<p.maxMp*.5&&ownAction(g,p))useReason(g,p);if(p.pendingLevels.length)chooseLevel(g,p,p.pendingLevels[0][0]);if(g.phase==='gate')return openGate(g);if(g.phase==='roll'){if(p.items.potion&&(p.hp<p.maxHp*.7||p.mp<p.maxMp*.6))useItem(g,p,'potion');rollMove(g);return true;}if(g.phase==='event')return aiEvent(g);if(g.phase!=='move')return false;
  if(p.items.potion&&(p.hp<p.maxHp*.65||p.mp<p.maxMp*.35))useItem(g,p,'potion');
  const action=p.hand.find(c=>cardType(p,c)==='act'&&canPlay(g,p,c)&&((stats(p,c).hp&&p.hp<p.maxHp*.65)||(p.steps<2&&p.mp>35)));if(action)cardPlay(g,p,action);
- const current=tileAt(g,p.pos),ready=qualified(p);
+ const current=tileAt(g,p.pos),ready=qualified(p)||!!p.seal;
  if(p.steps<=0||p.roam>=8){advance(g);return true;}
  const low=p.hp<p.maxHp*.65||p.mp<p.maxMp*.25;
- const value=t=>t.event==='camp'?(low?45:1):t.event==='fragment'?(ready?-30:80):t.event==='altar'?(ready&&!low?120:-30):t.event==='relic'?9:t.event==='mob'?(low?-15:p.level<3?25:6):t.event==='elite'?(p.level>=2&&!low?12:-10):t.event==='boss'?-35:t.event==='portal'?-15:t.event==='shop'?(p.coins>=25&&canGetClue(g,p,2)&&!activeHints(g,p).some(h=>h.quality===2)?42:p.coins>=25&&p.hand.length<4?20:p.items.potion<2&&p.coins>=20?12:0):t.event==='special'?(!activeHints(g,p).length?19:10):t.event==='card'&&p.hand.length<5?16:0;
+ const value=t=>t.event==='gate'?(p.seal?220:-30):t.event==='camp'?(low?45:1):t.event==='fragment'?(ready?-30:80):t.event==='altar'?(ready&&!low?120:-30):t.event==='relic'?9:t.event==='mob'?(low?-15:p.level<3?25:6):t.event==='elite'?(p.level>=2&&!low?12:-10):t.event==='boss'?-35:t.event==='portal'?-15:t.event==='shop'?(p.coins>=25&&canGetClue(g,p,2)&&!activeHints(g,p).some(h=>h.quality===2)?42:p.coins>=25&&p.hand.length<4?20:p.items.potion<2&&p.coins>=20?12:0):t.event==='special'?(!activeHints(g,p).length?19:10):t.event==='card'&&p.hand.length<5?16:0;
  const targets=g.tiles.filter(t=>p.seen.has(t.id)&&usableSite(g,p,t)&&t.id!==p.pos&&value(t)>4);
  const best=targets.sort((a,b)=>value(b)-dist(current,b)*3-(value(a)-dist(current,a)*3))[0];
  const frontier=g.tiles.filter(t=>!p.visited.has(t.id));const explore=frontier.sort((a,b)=>dist(current,a)-dist(current,b)||a.seed-b.seed)[0];
  const leads=activeHints(g,p).flatMap(h=>hintCandidates(g,p,h).map(t=>({t,q:h.quality}))).sort((a,b)=>dist(current,a.t)-dist(current,b.t)-(a.q-b.q)*4);
- const clue=leads[0]?.t;const hunt=g.players.filter(q=>q!==p&&!q.sleepUntil&&q.fragments.length&&(qualified(q)||visible(g,p,q.pos)&&!g.tiles.some(t=>t.event==='fragment'&&!t.claimed))).sort((a,b)=>dist(current,tileAt(g,a.pos))-dist(current,tileAt(g,b.pos)))[0];
- const target=hunt&&!ready&&!low?tileAt(g,hunt.pos):best&&(value(best)>32||(!clue&&!explore))?best:clue||best||explore;
+ const clue=leads[0]?.t;const hunt=g.players.filter(q=>q!==p&&!q.sleepUntil&&(q.seal||q.fragments.length&&(carrying(q)||visible(g,p,q.pos)&&!g.tiles.some(t=>t.event==='fragment'&&!t.claimed)))).sort((a,b)=>dist(current,tileAt(g,a.pos))-dist(current,tileAt(g,b.pos)))[0];
+ const target=hunt&&(hunt.seal&&!p.seal||!ready&&!low)?tileAt(g,hunt.pos):best&&(value(best)>32||(!clue&&!explore))?best:clue||best||explore;
  const options=near(g,p.pos).filter(k=>canStep(g,k)).map(k=>{const t=tileAt(g,k);return {k,v:(!p.visited.has(k)?5:0)+(k===p.last?-8:0)+(target?(dist(current,target)-dist(t,target))*12:explore?(dist(current,explore)-dist(t,explore))*7:0)+(usableSite(g,p,t)?value(t)*.12:0)-TERRAIN[t.terrain].cost+g.rng()*1.5};}).sort((a,b)=>b.v-a.v);
  if(!options.length){advance(g);return true;}step(g,options[0].k);return true;}
 
@@ -336,24 +435,27 @@ function snapshotGame(g){
 }
 function restoreGame(data,rng=Math.random){
  const g=JSON.parse(JSON.stringify(data),(_,v)=>v&&typeof v==='object'&&Array.isArray(v.$set)?new Set(v.$set):v);
- g.rng=rng;g.byKey=new Map(g.tiles.map(t=>[t.id,t]));if(g.battle)g.battle.fighters=g.battle.fighters.map(p=>p.npc?p:g.players[p.player]);return g;
+ g.rng=rng;g.byKey=new Map(g.tiles.map(t=>[t.id,t]));
+ // A game saved before this update may be waiting at the old immediate-win phase.
+ if(!g.privateView&&g.phase==='gate'&&g.gateReady!=null&&!g.finished){const p=g.players[g.gateReady];g.altarCleared=p.i;g.actor=p.i;g.phase='event';g.event={tile:g.altar,type:'offering',player:p.i};g.gateReady=null;}
+ if(g.battle)g.battle.fighters=g.battle.fighters.map(p=>p.npc?p:g.players[p.player]);return g;
 }
 function publicView(g,seat){
  const own=g.players[seat],order=[seat,...g.players.map(p=>p.i).filter(i=>i!==seat)],map=i=>i==null?i:order.indexOf(i),inBattle=g.battle?.fighters.some(p=>!p.npc&&p.i===seat);
  const hints=activeHints(g,own).map(h=>({kind:h.kind,quality:h.quality,source:h.source,distance:measurement(g,own,h),...(h.quality===2?{target:h.target}:{})})),exact=new Set(hints.filter(h=>h.target).map(h=>h.target));
  const pList=order.map((i,j)=>{const p=g.players[i];if(!j)return {...p,i:j,hints,deck:Array(p.deck.length).fill(null)};
- const show=!p.sleepUntil&&(qualified(p)||visible(g,own,p.pos)||(inBattle&&g.battle.fighters.includes(p)));
- return {i:j,pet:p.pet,name:p.name,role:p.role,adultForm:p.adultForm,hp:show?p.hp:0,maxHp:show?p.maxHp:1,mp:show?p.mp:0,maxMp:show?p.maxMp:1,atk:show?p.atk:0,def:show?p.def:0,level:show||g.finished?p.level:0,awake:show&&p.awake,fragments:Array(p.fragments.length).fill('hidden'),pos:show?p.pos:null,sleepUntil:p.sleepUntil,hand:[],deck:[],discard:[],seen:new Set(),visited:new Set(),sites:new Set(),vows:new Set(),hints:[],pendingLevels:[],reasonAttack:show?p.reasonAttack:0,weak:show?p.weak:0,deerForm:show?p.deerForm:null};
+ const show=!p.quitRank&&!p.sleepUntil&&(carrying(p)||visible(g,own,p.pos)||(inBattle&&g.battle.fighters.includes(p)));
+ return {i:j,pet:p.pet,name:p.name,role:p.role,quitRank:p.quitRank||null,adultForm:p.adultForm,hp:show?p.hp:0,maxHp:show?p.maxHp:1,mp:show?p.mp:0,maxMp:show?p.maxMp:1,atk:show?p.atk:0,def:show?p.def:0,level:show||g.finished?p.level:0,awake:show&&p.awake,seal:!!p.seal,fragments:Array(p.fragments.length).fill('hidden'),pos:show?p.pos:null,sleepUntil:p.sleepUntil,hand:[],deck:[],discard:[],seen:new Set(),visited:new Set(),sites:new Set(),vows:new Set(),hints:[],pendingLevels:[],reasonAttack:show?p.reasonAttack:0,weak:show?p.weak:0,deerForm:show?p.deerForm:null};
  });
- const tiles=g.tiles.map(t=>{const seen=own.seen.has(t.id),live=visible(g,own,t.id),reveal=exact.has(t.id)||(t.event==='fragment'?own.visited.has(t.id)&&!t.claimed:t.event==='altar'?qualified(own)&&own.visited.has(t.id):seen&&live);return {id:t.id,q:t.q,r:t.r,terrain:seen?t.terrain:0,seed:reveal?t.seed:0,event:reveal?t.event:'plain',claimed:reveal?!!t.claimed:false,fragment:reveal&&t.event==='fragment'?'found':undefined}});
+ const tiles=g.tiles.map(t=>{const seen=own.seen.has(t.id),live=visible(g,own,t.id),reveal=exact.has(t.id)||(t.event==='fragment'?own.visited.has(t.id)&&!t.claimed:t.event==='altar'?!g.gateRound&&qualified(own)&&own.visited.has(t.id):t.event==='gate'?own.visited.has(t.id):seen&&live);return {id:t.id,q:t.q,r:t.r,terrain:seen?t.terrain:0,seed:reveal?t.seed:0,event:reveal?t.event:'plain',claimed:reveal?!!t.claimed:false,fragment:reveal&&t.event==='fragment'?'found':undefined}});
  let battle=null;
  if(inBattle){battle={...g.battle,fighters:g.battle.fighters.map(p=>p.npc?{...p}:{player:map(p.i)}),resumeActor:map(g.battle.resumeActor),history:[]};if(battle.fighters[1].player===0){battle.fighters.reverse();battle.energy=[...battle.energy].reverse();battle.buff=[...battle.buff].reverse();battle.initiative=[...battle.initiative].reverse();for(const k of ['turn','first','attacker'])battle[k]=1-battle[k];}}
  const note=g.notices?.[seat]||{text:'',seq:0};
- const out={n:g.n,radius:g.radius,tiles,players:pList,round:g.round,order:g.order.map(map),actor:map(g.actor),turnIndex:g.turnIndex,phase:!g.finished&&(g.battle?!inBattle:g.actor!==seat)?'busy':g.phase,event:g.event?.player===seat?{...g.event,player:0}:null,battle,logs:g.logs.filter(l=>l.audience?.includes(seat)).map(l=>({text:l.text,r:l.r,mine:true})),notice:note.text,noticeSeq:note.seq,altar:hints.some(h=>h.kind==='altar'&&h.quality===2)?g.altar:null,gateReady:g.gateReady===seat?0:null,fragmentTotal:g.fragmentTotal,fragmentLeft:g.tiles.filter(t=>t.event==='fragment'&&!t.claimed).length,broadcasts:g.broadcasts,pubSeq:g.pubSeq,field:g.field,winner:map(g.winner),finished:g.finished,timeout:g.timeout,turnSerial:g.turnSerial,lastBattle:null,privateView:true};
+ const out={n:g.n,radius:g.radius,tiles,players:pList,round:g.round,order:g.order.map(map),actor:map(g.actor),turnIndex:g.turnIndex,phase:!g.finished&&(g.battle?!inBattle:g.actor!==seat)?'busy':g.phase,event:g.event?.player===seat?{...g.event,player:0}:null,battle,logs:g.logs.filter(l=>l.audience?.includes(seat)).map(l=>({text:l.text,r:l.r,mine:true})),notice:note.text,noticeSeq:note.seq,altar:hints.some(h=>h.kind==='altar'&&h.quality===2)?g.altar:null,gateReady:null,gateRound:g.gateRound||0,gate:g.gate&&own.visited.has(g.gate)?g.gate:null,publicActor:map(g.actor),fragmentTotal:g.fragmentTotal,fragmentLeft:g.tiles.filter(t=>t.event==='fragment'&&!t.claimed).length,broadcasts:g.broadcasts,pubSeq:g.pubSeq,field:g.field,winner:map(g.winner),finished:g.finished,winByForfeit:!!g.winByForfeit,timeout:g.timeout,turnSerial:g.turnSerial,lastBattle:null,privateView:true};
  return JSON.parse(JSON.stringify(out,(_,v)=>v instanceof Set?{$set:[...v]}:v));
 }
 function applyAction(g,seat,op,payload={}){
- if(g.finished)throw Error('對局已結束');const p=g.players[seat];if(!p)throw Error('非房間成員');
+ if(g.finished)throw Error('對局已結束');const p=g.players[seat];if(!p)throw Error('非房間成員');if(p.quitRank)throw Error('已退出本局');
  const isOwn=g.battle?battleActor(g)===p:g.actor===seat;
  if(op==='level'){if(!Number.isInteger(payload.index)||!chooseLevel(g,p,payload.index))throw Error('無效升級');return {};}
  if(!isOwn||p.sleepUntil)throw Error('尚未輪到你');
@@ -369,23 +471,88 @@ function applyAction(g,seat,op,payload={}){
  else if(op==='reason'){ok=useReason(g,p);}
  else if(op==='trait'&&['copy','discard','switch','form','vow'].includes(payload.key)){ok=traitAction(g,p,payload.key,['copy','discard'].includes(payload.key)?card(payload.card):payload.vow);}
  else if(op==='item'){ok=useItem(g,p,'potion');}
- else if(op==='gate'&&g.gateReady===seat){ok=openGate(g);}
+ else if(op==='gate'){ok=openGate(g);}
  if(!ok)throw Error('行動無效，請重新同步');return {value};
 }
+// A single five-minute clock per continuous action phase; playing cards never resets it.
+const TURN_LIMIT_MS=300000;
+function clockActor(g){return g.battle?battleActor(g):g.players[g.actor];}
+function clockKey(g){if(g.finished)return 'finished';const b=g.battle;return b?[g.turnSerial,'battle',b.type,b.tile,b.strikes,b.stage,clockActor(g)?.i,b.turn].join(':'):[g.turnSerial,'explore',g.actor].join(':');}
+function expiredSeat(g,p){return !!p&&!p.npc&&g.clockExpired?.[p.i]===g.turnSerial;}
+function expireTurn(g){
+ if(g.finished)return false;
+ const p=clockActor(g),serial=g.turnSerial;if(!p)return false;
+ if(p.npc)return battleAction(g,'npc');
+ g.clockExpired=g.clockExpired||{};g.clockExpired[p.i]=serial;
+ if(g.battle)return battleAction(g,'roll');
+ while(p.pendingLevels.length)if(!chooseLevel(g,p,p.pendingLevels[0][0]))break;
+ if(g.phase==='event'){
+  if(!aiEvent(g))return false;
+  if(g.finished||g.battle||g.turnSerial!==serial)return true;
+ }
+ if(g.phase==='gate')return openGate(g);
+ return advance(g);
+}
 function runTimeout(g){if(g.finished)return false;if(g.battle)return aiBattle(g);return aiStep(g);}
-function matchAwards(g){const order=ranking(g),rows=order.map(({p,rank})=>({seat:p.i,rank,score:p.fragments.length*2+(g.winner===p.i?3:0),loot:p.loot||0,extra:p.lootCoins||0,pet:p.pet,mastery:Math.min(90,10+5*p.level+3*(p.mobs||0)+(g.winner===p.i?15:0))}));return rows;}
+function masteryAward(g,p,rank){
+ const level=p.level||1,mobs=p.mobs||0;
+ if(!g.online&&!p.quitRank)return Math.min(15,3+level+Math.floor(mobs/2)+(g.winner===p.i?3:0));
+ if(g.finished&&ranking(g).every(x=>x.rank===1))return 0;
+ if(rank===1)return Math.min(90,40+5*level+3*mobs);
+ if(rank===g.n)return -Math.max(10,Math.min(30,32-level*2-mobs));
+ return Math.min(35,5+3*level+mobs*2);
+}
+function awardFor(g,p,rank){return {seat:p.i,rank,score:fragmentProgress(p)*2+(g.winner===p.i?3:0),loot:p.loot||0,extra:p.lootCoins||0,pet:p.pet,mastery:masteryAward(g,p,rank)};}
+function matchAwards(g){return ranking(g).map(({p,rank})=>p.quitAward||awardFor(g,p,rank));}
+function surrender(g,seat){
+ const p=g.players[seat];if(!p||g.finished||p.quitRank)return false;
+ const remaining=g.players.filter(q=>!q.quitRank);if(remaining.length<2)return false;
+ p.quitRank=remaining.length;p.quitAward=awardFor(g,p,p.quitRank);
+ // Preserve earned rewards, but release unique objectives so the other two players can still win.
+ const fragments=new Set(p.fragments);if(p.seal){
+  const held=new Set(g.players.filter(q=>q!==p&&!q.quitRank).flatMap(q=>q.fragments));
+  for(const t of g.tiles.filter(t=>t.event==='fragment'&&t.claimed&&!held.has(t.fragment)&&!fragments.has(t.fragment)).slice(0,FRAGMENTS))fragments.add(t.fragment);
+  if(g.gate){const gate=tileAt(g,g.gate);if(gate?.event==='gate')gate.event='plain';}
+  g.gate=null;g.gateRound=0;g.gateReady=null;
+ }
+ for(const t of g.tiles)if(t.event==='fragment'&&fragments.has(t.fragment))t.claimed=false;
+ p.fragments=[];p.seal=false;p.steps=0;p.sleepUntil=999999;p.pos=null;
+ if(g.altarCleared===seat)g.altarCleared=null;
+ const active=g.players.filter(q=>!q.quitRank);
+ announce(g,p.name+' 已離開對局 · 第'+p.quitRank+'名');
+ if(active.length===1){g.finished=true;g.phase='finished';g.winner=active[0].i;g.winByForfeit=true;g.battle=null;g.event=null;announce(g,active[0].name+' 為最後留場旅人，直接獲勝！');return true;}
+ if(!g.gateRound&&!active.some(qualified)&&g.altar!==null){
+  const altar=tileAt(g,g.altar);if(altar?.event==='altar')altar.event='plain';g.altar=null;g.altarCleared=null;
+ }
+ // A battle involving the departing player is ended without inventing combat loot.
+ const wasBattle=g.battle&&g.battle.fighters.some(q=>!q.npc&&q.i===seat);
+ if(wasBattle){
+  for(const q of g.battle.fighters){q.shield=0;q.weak=0;if(!q.npc)q.hand=q.hand.filter(c=>!c.copy);}
+  g.battle=null;g.phase='move';
+ }
+ if(g.event?.player===seat){g.event=null;g.phase='move';}
+ if(g.actor===seat){g.event=null;g.battle=null;g.phase='move';advance(g);}
+ else if(wasBattle&&!g.finished){const current=actor(g);triggerLanding(g,current,tileAt(g,current.pos));}
+ for(const q of active){if(!q.sleepUntil){q.hints=(q.hints||[]).filter(h=>h.kind==='fragment'||(h.kind==='gate'&&g.gate)||(h.kind==='altar'&&g.altar));refreshClue(g,q);}}
+ if(fragments.size)announce(g,'離場旅人的祭壇碎片已回到祕境，其他旅人仍可探索。');
+ return true;
+}
 
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bridge=window.parent&&window.parent!==window?window.parent.FCExploreBridge:null;
 const boot=bridge?.boot?.()||null;const online=boot?.mode==='online';
+const exitBtn=$('exitMatch');if(exitBtn){exitBtn.hidden=!bridge;exitBtn.onclick=()=>showExitConfirm();}
+const chatBtn=$('matchChat');if(chatBtn){chatBtn.hidden=!online;chatBtn.onclick=()=>bridge?.openChat?.();}
+let remoteDeadline=Date.parse(boot?.room?.deadline||""),serverOffset=Number.isFinite(boot?.room?.serverNow)?boot.room.serverNow-Date.now():0;
+let localClockKey=null,localDeadline=0;
 let remoteRev=boot?.room?.revision??-1,remoteBusy=false,remoteTimer=null,resultSent=false;
 let countdownActive=true,countdownTimer=null;
-let g=online?restoreGame(boot.room.game):createGame(boot?.n||3,boot?.pet||'fox',Math.random,boot?.reason||'free',boot?[{pet:boot.pet,reason:boot.reason,adult:boot.adult,reasonLevel:boot.reasonLevel,name:boot.name}]:null),session=0,autoTimer=null,selected=null,hovered=null,modalName=null,lastNotice=0,lastPub=0,diceBusy=false,diceTimer=null,toastTimer=null,lastFx=-1,settingsN=boot?.n||g.n,settingsPet=boot?.pet||me(g).pet,settingsReason=boot?.reason||me(g).reason,theme=boot?.tableSkin==='electronicTable'?'rabbit':boot?.tableSkin==='goddessTable'?'goddess':'wood',annQueue=[],annTimer=null;
+let g=online?restoreGame(boot.room.game):createGame(boot?.n||3,boot?.pet||'fox',Math.random,boot?.reason||'free',boot?[{pet:boot.pet,reason:boot.reason,adult:boot.adult,reasonLevel:boot.reasonLevel,reasonNodes:boot.reasonNodes,name:boot.name}]:null),session=0,autoTimer=null,selected=null,hovered=null,modalName=null,lastNotice=0,lastPub=0,diceBusy=false,diceTimer=null,toastTimer=null,lastFx=-1,settingsN=boot?.n||g.n,settingsPet=boot?.pet||me(g).pet,settingsReason=boot?.reason||me(g).reason,theme=boot?.tableSkin==='electronicTable'?'rabbit':boot?.tableSkin==='goddessTable'?'goddess':'wood',annQueue=[],annTimer=null;
 const world=$('world'),mini=$('minimap'),ctx=world.getContext('2d'),mctx=mini.getContext('2d'),images={},S=33,ISO=.63;
 let pawnTouchRect=null,petTouch=null,petSpeechTimer=null,petLast=0,petPulseUntil=0,petLineLast='';
 let W=800,H=500,D=1,zoom=1,camera={x:0,y:0},hit=[],needsDraw=false,drag=null,pointers=new Map(),pinch=null,handSig='',pawnMotion=null,riseStarts=new Map(),raisedTiles=new Set();
 const ICONS={atk:'en-atk',def:'en-def',act:'en-act',awake:'stat-awake'};
-const SITE_ART={camp:'site-camp',shop:'site-shop',relic:'site-relic',card:'stat-awake',portal:'site-portal',festival:'stat-xp',fragment:'ui-fragment',altar:'site-altar',special:'site-special',trial:'ui-clue'};
+const SITE_ART={camp:'site-camp',shop:'site-shop',relic:'site-relic',card:'stat-awake',portal:'site-portal',festival:'stat-xp',fragment:'ui-fragment',altar:'site-altar',offering:'site-altar',gate:'ann-gate',special:'site-special',trial:'ui-clue'};
 const iconImg=(k,alt='',cls='')=>'<img class="assetIcon '+cls+'" src="'+art(k)+'" alt="'+esc(alt)+'" draggable="false">';
 const eventArt=(type,t)=>SITE_ART[type]||(MONSTER_ROSTER[type]?monsterEntry(type,t)[1]:'site-special');
 function announcementArt(message){return message.includes('終點大門')?'ann-gate':message.includes('祭壇現世')?'ann-altar':message.includes('場地事件')?'ann-field':'ann-fragment';}
@@ -470,14 +637,14 @@ function drawWorld(){needsDraw=false;if(!ctx||!W||!H)return;ctx.setTransform(D,0
  if(p.pos===t.id)polygon(ctx,poly,'#ffdc8b26','#fff0ad',Math.max(2,2.6*zoom));
  hit.push({tile:t,poly});
  }
- if(zoom>.38)for(const h of hit){const t=h.tile;if(visible(g,p,t.id)||t.event==='altar'&&p.visited.has(t.id)){const xy=h.poly.reduce((a,b)=>[a[0]+b[0]/6,a[1]+b[1]/6],[0,0]);drawEvent(t,xy[0],xy[1],r,p);}}
- for(const q of g.players.filter(q=>q.i===0||(!q.sleepUntil&&q.pos&&(qualified(q)||visible(g,p,q.pos))))){const t=tileAt(g,q.pos),s=screen(t),rr=S*zoom;let x=s.x,y=s.y;if(q.i===0&&pawnMotion&&pawnMotion.to===q.pos){const f=clamp((Date.now()-pawnMotion.start)/260,0,1),a=screen(tileAt(g,pawnMotion.from));x=a.x+(s.x-a.x)*f;y=a.y+(s.y-a.y)*f-Math.sin(f*Math.PI)*12*zoom;if(f<1)redraw();else pawnMotion=null;} if(x<-rr*2||x>W+rr*2||y<-rr*3||y>H+rr*2)continue;const height=10*zoom;ellipse(ctx,x,y-height,rr*.63,rr*.17,'#1932446e');ellipse(ctx,x,y-height,rr*.57,rr*.13,PETS[q.pet].color+'c7');const bounce=q.i===0&&Date.now()<petPulseUntil?Math.sin((petPulseUntil-Date.now())/85)*4*zoom:0;if(qualified(q)){ctx.save();ctx.shadowColor='#ffdf76';ctx.shadowBlur=20;ellipse(ctx,x,y-height,rr*.85,rr*.31,'#ffdb605c');ctx.restore();ellipse(ctx,x,y-height,rr*.72,rr*.2,'#ffe5a486');}picture(ctx,q.adultForm&&adultLoaded[q.pet]?'adult-'+q.pet:q.pet,x-rr*1.12,y-height-rr*1.85+bounce,rr*2.24,rr*1.88);if(bounce)redraw();if(q.i===0){pawnTouchRect={x:x-rr*.83,y:y-height-rr*1.6,w:rr*1.66,h:rr*1.4};continue;}const label=q.name+(qualified(q)?' ✦ 3/3':'')+(q.sleepUntil?' 💤':'');ctx.font='800 '+Math.round(Math.max(10,13*zoom))+'px Arial, Noto Sans CJK TC, Noto Sans TC, sans-serif';const w=ctx.measureText(label).width+12;ctx.fillStyle='#223d49de';ctx.beginPath();ctx.roundRect(x-w/2,y-height+rr*.12,w,18,7);ctx.fill();textCanvas(ctx,label,x,y-height+rr*.12+9,Math.max(10,13*zoom),'#fff9e8');}
+ if(zoom>.38)for(const h of hit){const t=h.tile;if(visible(g,p,t.id)||['altar','gate'].includes(t.event)&&p.visited.has(t.id)){const xy=h.poly.reduce((a,b)=>[a[0]+b[0]/6,a[1]+b[1]/6],[0,0]);drawEvent(t,xy[0],xy[1],r,p);}}
+ for(const q of g.players.filter(q=>q.i===0||(!q.sleepUntil&&q.pos&&(carrying(q)||visible(g,p,q.pos))))){const t=tileAt(g,q.pos),s=screen(t),rr=S*zoom;let x=s.x,y=s.y;if(q.i===0&&pawnMotion&&pawnMotion.to===q.pos){const f=clamp((Date.now()-pawnMotion.start)/260,0,1),a=screen(tileAt(g,pawnMotion.from));x=a.x+(s.x-a.x)*f;y=a.y+(s.y-a.y)*f-Math.sin(f*Math.PI)*12*zoom;if(f<1)redraw();else pawnMotion=null;} if(x<-rr*2||x>W+rr*2||y<-rr*3||y>H+rr*2)continue;const height=10*zoom;ellipse(ctx,x,y-height,rr*.63,rr*.17,'#1932446e');ellipse(ctx,x,y-height,rr*.57,rr*.13,PETS[q.pet].color+'c7');const bounce=q.i===0&&Date.now()<petPulseUntil?Math.sin((petPulseUntil-Date.now())/85)*4*zoom:0;if(carrying(q)){ctx.save();ctx.shadowColor='#ffdf76';ctx.shadowBlur=20;ellipse(ctx,x,y-height,rr*.85,rr*.31,'#ffdb605c');ctx.restore();ellipse(ctx,x,y-height,rr*.72,rr*.2,'#ffe5a486');}picture(ctx,q.adultForm&&adultLoaded[q.pet]?'adult-'+q.pet:q.pet,x-rr*1.12,y-height-rr*1.85+bounce,rr*2.24,rr*1.88);if(bounce)redraw();if(q.i===0){pawnTouchRect={x:x-rr*.83,y:y-height-rr*1.6,w:rr*1.66,h:rr*1.4};continue;}const label=q.name+(q.seal?' ✦ 聖印':qualified(q)?' ✦ 3/3':'')+(q.sleepUntil?' 💤':'');ctx.font='800 '+Math.round(Math.max(10,13*zoom))+'px Arial, Noto Sans CJK TC, Noto Sans TC, sans-serif';const w=ctx.measureText(label).width+12;ctx.fillStyle='#223d49de';ctx.beginPath();ctx.roundRect(x-w/2,y-height+rr*.12,w,18,7);ctx.fill();textCanvas(ctx,label,x,y-height+rr*.12+9,Math.max(10,13*zoom),'#fff9e8');}
  for(const h of activeHints(g,p).filter(h=>h.quality===2&&h.target)){const t=tileAt(g,h.target);if(!t||p.visited.has(t.id))continue;const a=screen(t);if(a.x<0||a.x>W||a.y<0||a.y>H)continue;ctx.save();ctx.shadowColor='#ffe39e';ctx.shadowBlur=14;ellipse(ctx,a.x,a.y-8,10,10,'#ffdd7690');ctx.restore();textCanvas(ctx,'◆',a.x,a.y-8,16,'#fff6d8');}
  drawMini();}
-function drawMini(){if(mini.clientWidth&&mini.clientHeight){const mw=Math.round(mini.clientWidth*D),mh=Math.round(mini.clientHeight*D);if(mini.width!==mw||mini.height!==mh){mini.width=mw;mini.height=mh;}}const w=mini.width/D,h=mini.height/D;if(!w||!h)return;const p=me(g),s=Math.min(w/(Math.sqrt(3)*S*(g.radius*2+1.5)),h/(3*S*ISO*(g.radius+1)));mctx.setTransform(D,0,0,D,0,0);mctx.clearRect(0,0,w,h);for(const t of g.tiles.filter(t=>p.seen.has(t.id))){const a=pos(t),x=w/2+a.x*s,y=h/2+a.y*s;polygon(mctx,hex(x,y,S*s*.91),'#e7eff4');}for(const clue of activeHints(g,p).filter(h=>h.quality===2&&h.target)){const t=tileAt(g,clue.target);if(t){const a=pos(t);ellipse(mctx,w/2+a.x*s,h/2+a.y*s,3.8,3.8,'#ffe295');}}for(const q of g.players.filter(q=>q.i===0||!q.sleepUntil&&q.pos&&(qualified(q)||visible(g,p,q.pos)))){const a=pos(tileAt(g,q.pos));if(qualified(q))ellipse(mctx,w/2+a.x*s,h/2+a.y*s,6,6,'#fff3a5');ellipse(mctx,w/2+a.x*s,h/2+a.y*s,3.3,3.3,q.i===0?'#ffd26f':PETS[q.pet].color);}}
+function drawMini(){if(mini.clientWidth&&mini.clientHeight){const mw=Math.round(mini.clientWidth*D),mh=Math.round(mini.clientHeight*D);if(mini.width!==mw||mini.height!==mh){mini.width=mw;mini.height=mh;}}const w=mini.width/D,h=mini.height/D;if(!w||!h)return;const p=me(g),s=Math.min(w/(Math.sqrt(3)*S*(g.radius*2+1.5)),h/(3*S*ISO*(g.radius+1)));mctx.setTransform(D,0,0,D,0,0);mctx.clearRect(0,0,w,h);for(const t of g.tiles.filter(t=>p.seen.has(t.id))){const a=pos(t),x=w/2+a.x*s,y=h/2+a.y*s;polygon(mctx,hex(x,y,S*s*.91),'#e7eff4');}for(const clue of activeHints(g,p).filter(h=>h.quality===2&&h.target)){const t=tileAt(g,clue.target);if(t){const a=pos(t);ellipse(mctx,w/2+a.x*s,h/2+a.y*s,3.8,3.8,'#ffe295');}}for(const q of g.players.filter(q=>q.i===0||!q.sleepUntil&&q.pos&&(carrying(q)||visible(g,p,q.pos)))){const a=pos(tileAt(g,q.pos));if(carrying(q))ellipse(mctx,w/2+a.x*s,h/2+a.y*s,6,6,'#fff3a5');ellipse(mctx,w/2+a.x*s,h/2+a.y*s,3.3,3.3,q.i===0?'#ffd26f':PETS[q.pet].color);}}
 function redraw(){if(needsDraw)return;needsDraw=true;requestAnimationFrame(drawWorld);}
 function zoomAt(f,x,y){const c=mapCenter();x=x??c.x;y=y??c.y;const old=zoom,z=clamp(zoom*f,.38,2.1);const wx=camera.x+(x-c.x)/old,wy=camera.y+(y-c.y)/old;camera.x=wx-(x-c.x)/z;camera.y=wy-(y-c.y)/z;zoom=z;redraw();}
-function clickMap(x,y){if(remoteBusy||countdownActive||modalName||g.battle||diceBusy)return;const h=[...hit].reverse().find(t=>pointIn(x,y,t.poly));if(!h)return;const p=me(g),t=h.tile;if(g.actor===0&&canStep(g,t.id)){closeCard();const from=p.pos;step(g,t.id);if(p.pos!==from)pawnMotion={from,to:p.pos,start:Date.now()};focusMe();render();schedule();return;}$('tileHint').textContent=p.seen.has(t.id)?TERRAIN[t.terrain].name+' · '+TERRAIN[t.terrain].cost+'探索力 · '+(visible(g,p,t.id)?(usableSite(g,p,t)?EVENTS[t.event][0]:'已探索／無事件'):'已探索地區'):'尚未浮現';}
+function clickMap(x,y){if(remoteBusy||countdownActive||modalName||g.battle||diceBusy)return;const h=[...hit].reverse().find(t=>pointIn(x,y,t.poly));if(!h)return;const p=me(g),t=h.tile;if(g.actor===0&&canStep(g,t.id)){closeCard();const from=p.pos;step(g,t.id);if(p.pos!==from){playSound('click');}if(p.pos!==from)pawnMotion={from,to:p.pos,start:Date.now()};focusMe();render();schedule();return;}$('tileHint').textContent=p.seen.has(t.id)?TERRAIN[t.terrain].name+' · '+TERRAIN[t.terrain].cost+'探索力 · '+(visible(g,p,t.id)?(usableSite(g,p,t)?EVENTS[t.event][0]:'已探索／無事件'):'已探索地區'):'尚未浮現';}
 world.addEventListener('pointerdown',e=>{const pt=mapPoint(e);if(pawnTouchRect&&!modalName&&!g.battle&&!diceBusy&&pt.x>=pawnTouchRect.x&&pt.x<=pawnTouchRect.x+pawnTouchRect.w&&pt.y>=pawnTouchRect.y&&pt.y<=pawnTouchRect.y+pawnTouchRect.h){petTouch=e.pointerId;world.setPointerCapture?.(e.pointerId);petReact('pat');return;}world.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{x:pt.x,y:pt.y});if(pointers.size===1)drag={id:e.pointerId,x:pt.x,y:pt.y,cx:camera.x,cy:camera.y,moved:false};if(pointers.size===2){const a=[...pointers.values()];pinch={dist:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};if(drag)drag.moved=true;}});
 world.addEventListener('pointermove',e=>{const pt=mapPoint(e);if(petTouch===e.pointerId){petReact('pat');return;}if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:pt.x,y:pt.y});if(pointers.size===2&&pinch){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(d>5&&pinch.dist>5)zoomAt(d/pinch.dist,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);pinch.dist=d;return;}if(drag&&drag.id===e.pointerId){const dx=pt.x-drag.x,dy=pt.y-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;if(drag.moved){camera.x=drag.cx-dx/zoom;camera.y=drag.cy-dy/zoom;redraw();}}});
 function pointerEnd(e){const pt=mapPoint(e);if(petTouch===e.pointerId){petTouch=null;return;}pointers.delete(e.pointerId);pinch=null;if(drag?.id===e.pointerId){if(!drag.moved&&e.type==='pointerup')clickMap(pt.x,pt.y);drag=null;}if(!pointers.size)drag=null;}
@@ -516,7 +683,7 @@ function handRender(){const p=me(g);if(!p.hand.includes(selected))selected=null;
 function showCard(c){const p=me(g);if(!c||!p.hand.includes(c))return;$('cardDetail').hidden=false;$('previewArt').src=cardArt(p,c);$('previewName').textContent=cardName(p,c)+(c.kind===7?' · 覺醒':' · '+c.lv+'階');$('previewDesc').textContent=cardDesc(p,c)+(c.kind===7?'':'｜消耗 '+cardCost(p,c)+' MP');const match=p.hand.find(b=>same(c,b)),can=canPrepare(),usable=canPlay(g,p,c);$('cardActions').innerHTML='<button id="useCard" class="use" '+(!usable?'disabled':'')+'>'+(c.kind===7?'免費覺醒':g.battle?'施放增益':'使用行動卡')+'</button>'+(match?'<button id="mergeCard" '+(!can?'disabled':'')+'>合成 '+(c.lv+1)+'階</button>':'');
  if(p.pet==='slime'||p.pet==='cat'){$('cardActions').innerHTML+='<button id="useTrait" '+(!canPrepare()||!canTrait(g,p,p.pet==='slime'?'copy':'discard',c)?'disabled':'')+'>'+(p.pet==='slime'?'複製這張':'捨棄換牌')+'</button>';$('useTrait').onclick=()=>{if(canPrepare()&&traitAction(g,p,p.pet==='slime'?'copy':'discard',c)){closeCard();render();schedule();}};}const use=$('useCard'),fuse=$('mergeCard');if(use)use.onclick=()=>{if(!diceBusy&&cardPlay(g,p,c)){closeCard();render();schedule();}};if(fuse)fuse.onclick=()=>{if(canPrepare()){const a=merge(g,p,c,match);if(a){selected=a;hovered=null;render();showCard(a);}}};}
 $('closeCard').onclick=closeCard;
-function fighterHtml(p,active){return '<div class="fightStats"><b>'+(p.i===0&&!p.npc?'':esc(p.name)+' · ')+'Lv.'+p.level+'</b><div class="meters" style="grid-template-columns:'+(p.npc?'1fr':'1fr 1fr')+'">'+meter(p,'hp')+(p.npc?'':meter(p,'mp'))+'</div><small class="battleAttributes">'+'<span>'+iconImg('stat-atk','攻擊力')+' 攻擊力 '+p.atk+'</span><span>'+iconImg('stat-def','防禦力')+' 防禦力 '+p.def+'</span>'+(p.awake?' '+iconImg('stat-awake','已覺醒'):'')+'</small></div><div class="base"></div><img class="fighterArt '+(p.npc?'monsterArt':p.i===0?'petTarget':'')+'" src="'+(p.npc?art(p.art):petArt(p))+'" alt="'+esc(p.name)+'">';}
+function fighterHtml(p,active){return '<div class="fightStats"><b>'+(p.i===0&&!p.npc?'':esc(p.name)+' · ')+'Lv.'+p.level+(active?' <span class="fightAct">行動中</span>':'')+'</b><div class="meters" style="grid-template-columns:'+(p.npc?'1fr':'1fr 1fr')+'">'+meter(p,'hp')+(p.npc?'':meter(p,'mp'))+'</div><small class="battleAttributes">'+'<span>'+iconImg('stat-atk','攻擊力')+' 攻擊力 '+p.atk+'</span><span>'+iconImg('stat-def','防禦力')+' 防禦力 '+p.def+'</span>'+(p.awake?' '+iconImg('stat-awake','已覺醒'):'')+'</small></div><div class="base"></div><img class="fighterArt '+(p.npc?'monsterArt':p.i===0?'petTarget':'')+'" src="'+(p.npc?art(p.art):petArt(p))+'" alt="'+esc(p.name)+'">';}
 function energyLine(p){const e=g.battle&&g.battle.fighters.includes(p)?g.battle.energy[g.battle.fighters.indexOf(p)]:{act:p.exploreEnergy};return Object.keys(e).map(k=>'<span class="energy '+k+'" title="'+DICE_NAMES[k]+'能量 '+e[k]+'/3" aria-label="'+DICE_NAMES[k]+'能量 '+e[k]+'/3">'+range(3).map(i=>iconImg(ICONS[k],'','energyGem '+(i<e[k]?'ready':'spent'))).join('')+'</span>').join('');}
 function battleRender(){const show=humanBattle();$('battleLayer').hidden=!show;world.style.opacity=show?'0':'1';world.style.pointerEvents=show?'none':'auto';document.body.classList.toggle('inBattle',show);$('mapTop').hidden=show;$('minimap').hidden=show;document.querySelector('.mapTools').hidden=show;$('tileHint').hidden=show;if(!show)return;const b=g.battle,a=b.fighters[0],q=b.fighters[1],p=battleActor(g);$('battleType').textContent={pvp:'旅人遭遇戰',mob:'野生魔物',elite:'精英魔物',boss:'祕境首領',fragment:'碎片守衛',altar:'祭壇守護獸'}[b.type];$('initiative').textContent='戰鬥第 '+b.round+' 輪';$('battleTurn').textContent=(p.i===0&&!p.npc?'你':p.name)+'・'+(b.stage==='attack'?'攻擊':'防禦');$('fighterA').innerHTML=fighterHtml(a,b.turn===0);$('fighterB').innerHTML=fighterHtml(q,b.turn===1);$('fighterA').classList.toggle('current',b.turn===0);$('fighterB').classList.toggle('current',b.turn===1);
  const k=b.stage==='attack'?'atk':'def',max=rollMax(g,p,k);$('rollReadout').innerHTML=b.stage==='defense'?'<small>攻擊骰</small><b>'+b.attackRoll+'</b><small>等待防禦</small>':b.lastDamage!==undefined?'<small>傷害</small><b>'+b.lastDamage+'</b><small>'+b.attackRoll+' − '+b.defenseRoll+'</small>':'<b>⚄</b><small>先攻</small>';$('fightLog').innerHTML='<b>'+esc(b.last||'先攻：'+b.fighters[b.first].name)+'</b><small>'+(b.stage==='attack'?'本次攻擊力 '+max:'敵方攻擊 '+b.attackRoll+'；本次防禦力 '+max)+'</small>';if(b.effectId!==lastFx){lastFx=b.effectId;const target=$(b.turn===0?'fighterB':'fighterA');target.classList.remove('battlePulse');void target.offsetHeight;target.classList.add('battlePulse');}}
@@ -526,46 +693,76 @@ function setDiceFaces(sides,front){const figures=sides===6?[front,7-front,...ran
 function diceContext(){if(remoteBusy||countdownActive||g.finished||modalName||me(g).sleepUntil)return null;if(myBattleTurn()){const b=g.battle,k=b.stage==='attack'?'atk':'def';return {kind:'battle',stage:b.stage,battle:b,sides:rollMax(g,me(g),k),label:DICE_NAMES[k]+'骰'};}if(!g.battle&&g.actor===0&&g.phase==='roll')return {kind:'move',sides:6,label:'探索骰'};return null;}
 function renderDice(){if(diceBusy)return;const d=diceContext(),stage=$('diceStage');stage.hidden=!d;document.body.classList.toggle('diceShown',!!d);stage.classList.remove('rolling','result');stage.classList.toggle('moveMode',d?.kind==='move');if(!d)return;$('diceButton').disabled=false;$('diceButton').title='點擊擲'+d.label;$('diceType').textContent=d.kind==='move'?'行動骰':(d.stage==='attack'?'攻擊力 ':'防禦力 ')+d.sides;$('dicePrompt').textContent='點擊骰子';setDiceFaces(d.sides,d.sides===6?5:d.sides);}
 function resetDice(){clearTimeout(diceTimer);diceTimer=null;diceBusy=false;$('diceStage').classList.remove('rolling','result','moveMode');$('diceCube').classList.remove('tumbling');$('diceStage').hidden=true;document.body.classList.remove('diceShown');}
-function tapDice(){if(online)return remoteDice();const d=diceContext();if(diceBusy||!d)return false;diceBusy=true;const token=session,stage=$('diceStage'),cube=$('diceCube');closeCard();$('diceButton').disabled=true;stage.classList.add('rolling');stage.classList.remove('result');$('dicePrompt').textContent='擲骰中…';setDiceFaces(d.sides,d.sides===6?1:1+Math.floor(Math.random()*d.sides));cube.classList.remove('tumbling');void cube.offsetHeight;cube.classList.add('tumbling');
+function tapDice(){if(online)return remoteDice();const d=diceContext();if(diceBusy||!d)return false;diceBusy=true;playSound('click');const token=session,stage=$('diceStage'),cube=$('diceCube');closeCard();$('diceButton').disabled=true;stage.classList.add('rolling');stage.classList.remove('result');$('dicePrompt').textContent='擲骰中…';setDiceFaces(d.sides,d.sides===6?1:1+Math.floor(Math.random()*d.sides));cube.classList.remove('tumbling');void cube.offsetHeight;cube.classList.add('tumbling');
  diceTimer=setTimeout(()=>{if(token!==session)return;let value=0;if(d.kind==='move'&&g.actor===0&&g.phase==='roll')value=rollMove(g);else if(d.kind==='battle'&&g.battle===d.battle&&myBattleTurn()&&g.battle.stage===d.stage){if(battleAction(g,'roll'))value=d.stage==='attack'?d.battle.attackRoll:d.battle.defenseRoll;}
  cube.classList.remove('tumbling');stage.classList.add('result');if(value>0){setDiceFaces(d.sides,value);$('dicePrompt').textContent='擲出 '+value+' 點';}else $('dicePrompt').textContent='擲骰結束';
  diceTimer=setTimeout(()=>{if(token!==session)return;resetDice();render();schedule();},740);},720);return true;}
 $('diceButton').onclick=tapDice;
 function renderControls(){const p=me(g),control=$('controls');$('energyPips').innerHTML=energyLine(p);if(humanBattle()){const b=g.battle,on=myBattleTurn();control.innerHTML=(on&&b.stage==='attack'&&b.type==='pvp'?'<button id="fleeCombat" class="secondary">撤退</button>':'');if($('fleeCombat'))$('fleeCombat').onclick=()=>{if(!diceBusy&&myBattleTurn()&&battleAction(g,'flee')){closeCard();render();schedule();}};return;}
  if(g.finished){control.innerHTML='<button id="viewResult" class="primary">查看結算</button>';$('viewResult').onclick=showResult;return;}
- if(g.phase==='gate'&&g.gateReady===0){control.innerHTML='<button id="gateButton" class="primary">'+iconImg('ann-gate','')+' 開啟終點大門</button>';$('gateButton').onclick=()=>{if(openGate(g))render();};return;}
+ 
  if(p.sleepUntil){control.innerHTML='<div class="stepCounter"><b>💤 '+Math.min(3,Math.max(0,p.sleepUntil-g.round))+'</b><small>至復甦</small></div><button disabled>沉睡中</button>';return;}
  if(g.actor!==0){control.innerHTML='<button disabled>等待 '+esc(actor(g).name)+' 行動中</button>';return;}
  if(g.phase==='roll'){control.innerHTML='<button id="passButton" class="secondary">結束回合</button>';$('passButton').onclick=()=>{if(!diceBusy&&advance(g)){closeCard();render();schedule();}};}
  else if(g.phase==='move'){control.innerHTML='<button id="passButton" class="primary">結束回合</button>';$('passButton').onclick=()=>{if(!diceBusy&&!countdownActive&&advance(g)){closeCard();render();schedule();}};}
  else control.innerHTML='<button disabled>事件進行中</button>';}
 function notice(){if(g.noticeSeq===lastNotice)return;lastNotice=g.noticeSeq;$('toast').textContent=g.notice;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400);}
-function render(){const p=me(g);$('roundLabel').textContent='第 '+g.round+' 大輪';
- $('order').innerHTML=g.players.map(q=>'<span class="orderChip '+(g.actor===q.i?'active':'')+'"><img src="'+petArt(q)+'" alt="">'+(q.i===0?'你':esc(q.name))+' <small>'+(q.i===0?(g.actor===0?'你的回合':'等待'):(g.actor===q.i?'行動中':'等待'))+'</small><span class="fragCount">'+iconImg('ui-fragment','碎片')+q.fragments.length+'</span></span>').join('');
+function syncClock(room){
+ if(!room)return;
+ if(Number.isFinite(room.serverNow))serverOffset=room.serverNow-Date.now();
+ if('deadline' in room)remoteDeadline=Date.parse(room.deadline||'');
+}
+function renderTurnClock(){
+ const el=$('turnClock');if(!el)return;
+ if(g.finished||boot?.mode==='tutorial'){el.hidden=true;return;}
+ el.hidden=false;
+ if(!online){
+  if(countdownActive){el.textContent='05:00';return;}
+  const k=session+':'+clockKey(g);
+  if(k!==localClockKey){localClockKey=k;localDeadline=Date.now()+TURN_LIMIT_MS;}
+ }
+ const active=online?(g.battle?(!battleActor(g)?.npc&&battleActor(g)?.i===0):g.actor===0&&g.phase!=='busy'):!needsAI();
+ const ms=online?remoteDeadline-Date.now()-serverOffset:localDeadline-Date.now();
+ const t=Number.isFinite(ms)?Math.max(0,Math.min(300,Math.ceil(ms/1000))):null;
+ el.textContent=t===null?'--:--':String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+ el.classList.toggle('urgent',t!==null&&t<=30&&active);el.classList.toggle('mine',active);
+ el.title=active?'你的行動時間':'目前行動者剩餘時間';
+ if(!online&&active&&t===0&&!diceBusy&&!countdownActive&&!renderTurnClock.expiring){
+  renderTurnClock.expiring=true;
+  if(modalName)closeModal();closeCard();
+  if(expireTurn(g)){localClockKey=null;render();schedule();}renderTurnClock.expiring=false;
+ }
+}
+function render(){const p=me(g),turnPlayer=g.finished?null:humanBattle()?(battleActor(g).npc?null:battleActor(g).i):g.privateView?g.publicActor??g.actor:g.actor;$('roundLabel').textContent='第 '+g.round+' 大輪';renderTurnClock();
+ $('order').innerHTML=g.players.map(q=>'<span class="orderChip '+(turnPlayer===q.i?'active':'')+(q.quitRank?' quit':'')+'"><img src="'+petArt(q)+'" alt=""><span class="orderName">'+(q.i===0?'你':esc(q.name))+'</span><small>'+(q.quitRank?'已退出 · 第'+q.quitRank+'名':g.finished?'結束':q.sleepUntil?'沉睡中':turnPlayer===q.i?'行動中':'等待')+'</small><span class="fragCount">'+iconImg('ui-fragment','碎片')+(q.seal?'聖印':q.fragments.length)+'</span></span>').join('');
  $('fieldLabel').innerHTML=iconImg('ann-field','','barIcon')+' '+esc(g.field?g.field.name:'永夜無風');$('fieldLabel').title=g.field?.desc||'每5個完整大輪有新場地事件';$('publicFeed').innerHTML=iconImg(announcementArt(g.broadcasts[0]?.text||''),'','barIcon')+' <span>'+esc(g.broadcasts[0]?.text||'碎片尚未現世')+'</span>';$('publicFeed').classList.toggle('news',g.pubSeq!==lastPub);queueAnnouncements();renderClueDock(p);
  const hp=clamp(p.hp/p.maxHp*100,0,100),mp=clamp(p.mp/p.maxMp*100,0,100);
  $('self').innerHTML='<img src="'+petArt(p)+'" alt="'+esc(p.name)+'"><svg class="arcs" viewBox="0 0 100 100" aria-hidden="true"><path class="track" d="M50 5 A45 45 0 0 1 50 95"/><path class="track inner" d="M50 15 A35 35 0 0 1 50 85"/><path class="hpArc" pathLength="100" stroke-dasharray="'+hp+' 100" d="M50 5 A45 45 0 0 1 50 95"/><path class="mpArc" pathLength="100" stroke-dasharray="'+mp+' 100" d="M50 15 A35 35 0 0 1 50 85"/></svg><span class="radialName">'+'Lv.'+p.level+'</span><span class="hpText">'+iconImg('stat-hp','生命')+p.hp+'</span><span class="mpText">'+iconImg('stat-mp','魔力')+p.mp+'</span>';
- $('skills').title=PETS[p.pet].trait+' · '+REASONS[p.reason].skill+(p.reasonUsed?'（已用）':'（可用）');$('skills').innerHTML=reasonImg(p.reason);renderTraitDock(p);$('self').classList.toggle('awakened',p.awake);$('self').title='HP '+p.hp+'/'+p.maxHp+' · MP '+p.mp+'/'+p.maxMp;
+ $('skills').title=PETS[p.pet].trait+' · '+REASONS[p.reason].skill+(p.reasonUsed?'（已用）':'（可用）');$('skills').innerHTML=reasonImg(p.reason);renderTraitDock(p);$('self').classList.toggle('awakened',p.awake);$('self').classList.toggle('turnActive',turnPlayer===0);$('self').title='HP '+p.hp+'/'+p.maxHp+' · MP '+p.mp+'/'+p.maxMp;
  $('moveOrb').innerHTML=iconImg('ui-move','移動','orbArt')+'<b>'+(p.sleepUntil?'–':p.steps)+'</b>';
  $('moveOrb').title='剩餘移動 '+p.steps+'；請點擊中央骰子';
- $('relics').innerHTML=iconImg('ui-bag','背包','orbArt')+'<b>'+p.fragments.length+'/'+FRAGMENTS+'</b>';$('relics').title='背包：珍寶、祭壇碎片與道具';
- $('coins').textContent='🪙 '+p.coins;$('tileHint').textContent=p.sleepUntil?'沉睡中 · 安全復甦位置':g.actor===0?(g.phase==='roll'?'擲骰決定移動次數':g.phase==='move'?'點相鄰地塊探索':g.phase==='gate'?'終點大門已解鎖':'事件進行中'):'可拖曳、縮放地圖';
- battleRender();renderControls();handRender();renderDice();redraw();notice();
- if(p.pendingLevels.length&&!g.battle&&g.phase!=='event'&&modalName!=='level'&&modalName!=='event'&&!g.finished){showLevel();return;}
- if(g.phase==='event'&&g.actor===0){if(modalName!=='event')showEvent();}else if(modalName==='event')closeModal();
+ $('relics').innerHTML=iconImg('ui-bag','背包','orbArt')+'<b>'+(p.seal?'聖印':p.fragments.length+'/'+FRAGMENTS)+'</b>';$('relics').title='背包：珍寶、祭壇碎片與道具';
+ $('coins').textContent='🪙 '+p.coins;$('tileHint').textContent=p.sleepUntil?'沉睡中 · 安全復甦位置':g.actor===0?(g.phase==='roll'?'擲骰決定移動次數':g.phase==='move'?'點相鄰地塊探索':g.phase==='event'&&g.event?.type==='offering'?'供奉祭壇碎片':'事件進行中'):'可拖曳、縮放地圖';
+ battleRender();renderControls();handRender();renderDice();redraw();notice();tutorialHint();syncGameAudio();
+ if(p.pendingLevels.length&&!g.battle&&g.phase!=='event'&&modalName!=='level'&&modalName!=='event'&&modalName!=='surrender'&&!g.finished){showLevel();return;}
+ if(g.phase==='event'&&g.actor===0){if(modalName!=='surrender'&&(modalName!=='event'||eventShown!==g.event.type))showEvent();}else if(modalName==='event')closeModal();
+ if(modalName==='surrender'&&$('surrenderRank'))$('surrenderRank').textContent='第'+g.players.filter(q=>!q.quitRank).length+'名';
  if(g.finished&&modalName!=='result'){showResult();if(!resultSent&&bridge){resultSent=true;bridge.finished?.(online?null:matchAwards(g).find(x=>x.seat===0));}}}
 function openModal(name,html,closable=true){if(countdownActive||diceBusy)return;modalName=name;$('modal').innerHTML=(closable?'<button class="close" id="closeModal" aria-label="關閉">×</button>':'')+html;$('modalBackdrop').hidden=false;const c=$('closeModal');if(c)c.onclick=()=>{closeModal();schedule();};}
 function closeModal(){modalName=null;$('modalBackdrop').hidden=true;if(!diceBusy)renderDice();}
 function choice(k,b,s,disabled=false){return '<button class="choice" data-choice="'+k+'" '+(disabled?'disabled':'')+'>'+esc(b)+(s?'<small>'+esc(s)+'</small>':'')+'</button>';}
-function showEvent(){const p=me(g),t=tileAt(g,g.event.tile),ev=g.event.type;const names=EVENTS[ev];let desc='',options='',hero='<div class="eventHero">'+iconImg(eventArt(ev,t),'','eventAsset')+'</div>';
+let eventShown=null;
+function showEvent(){eventShown=g.event.type;const p=me(g),t=tileAt(g,g.event.tile),ev=g.event.type;const names=EVENTS[ev];let desc='',options='',hero='<div class="eventHero">'+iconImg(eventArt(ev,t),'','eventAsset')+'</div>';
  if(ev==='special'){const e=g.event.special;hero='<div class="eventHero">'+iconImg('site-special','','eventAsset')+'</div>';desc=e.story;options=e.options.map((o,i)=>choice(String(i),o.name,o.info,!effectAllowed(p,o.fx))).join('')+(!e.options.some(o=>effectAllowed(p,o.fx))?choice('blocked','結束事件','目前沒有可支付的選項'):'');}
- else if(ev==='altar'){const m=makeMonster(g,p,'altar',t);hero='<div class="eventHero dualHero">'+iconImg('site-altar','祭壇','eventAsset')+iconImg(m.art,m.name,'eventAsset monsterPreview')+'</div>';desc=qualified(p)?'碎片已集齊，擊敗祭壇守護獸（生命 '+m.maxHp+'）即可開啟終點大門。':'發現隱藏祭壇！目前持有 '+p.fragments.length+'/'+FRAGMENTS+' 枚碎片；集齊後再回來。';options=choice('fight','挑戰祭壇守護獸','勝利即可開啟終點大門',!qualified(p));}
+ else if(ev==='offering'){desc='守護獸已落敗。將三枚碎片供奉給祭壇，取回聖印。下一大輪才會在遠處出現終點大門。';options=choice('offer','供奉三枚碎片','獲得聖印，聖印持有者全圖發光');}
+ else if(ev==='gate'){desc=p.seal?'聖印與大門共鳴。你已走完最後一段旅程！':'大門仍拒絕你的魔力，必須持有祭壇聖印。';options=p.seal?choice('enter','踏入終點大門','結束探索，取得勝利'):choice('inspect','繼續探索','擊敗聖印持有者可奪得聖印');}
+ else if(ev==='altar'){const m=makeMonster(g,p,'altar',t);hero='<div class="eventHero dualHero">'+iconImg('site-altar','祭壇','eventAsset')+iconImg(m.art,m.name,'eventAsset monsterPreview')+'</div>';desc=qualified(p)?'碎片已集齊，擊敗祭壇守護獸（生命 '+m.maxHp+'）才能供奉碎片。':'發現隱藏祭壇！目前持有 '+p.fragments.length+'/'+FRAGMENTS+' 枚碎片；集齊後再回來。';options=choice('fight','挑戰祭壇守護獸','勝利後才可供奉碎片',!qualified(p));}
  else if(ev==='fragment'){const m=makeMonster(g,p,'fragment',t);hero='<div class="eventHero dualHero">'+iconImg('ui-fragment','碎片','eventAsset')+iconImg(m.art,m.name,'eventAsset monsterPreview')+'</div>';desc='此處藏著一枚獨一無二的祭壇碎片，由 '+m.name+' 看管。';options=choice('fight','挑戰碎片守衛','勝利取得祭壇碎片');}
  else if(['mob','elite','boss'].includes(ev)){const m=makeMonster(g,p,ev,t);hero='<div class="eventHero">'+iconImg(m.art,m.name,'eventAsset monsterPreview')+'</div>';desc=m.name+' · 生命 '+m.maxHp+' · 基礎攻擊 '+m.atk;options=choice('fight','挑戰','進入卡牌戰鬥');}
  else if(ev==='camp'){hero='<div class="eventHero">'+iconImg('site-camp','營地','eventAsset')+'</div>';desc='雪林中的暖火營地。';options=choice('heal','休憩','回復45%生命及35%魔力')+choice('train','修習','獲6經驗，抽2張卡牌');}
  else if(ev==='card'){desc='魔獸在樹下發現飄落的魔法光點。';options=choice('draw','收集光點','抽3張卡牌')+choice('focus','靜心','恢復25魔力、抽1張牌');}
  else if(ev==='relic'){hero='<div class="eventHero">'+iconImg('site-relic','神祕寶箱','eventAsset')+'</div>';desc='古老寶箱散發著溫暖的光。';options=choice('inspect','仔細鑑定','消耗12魔力 · 安全獲珍寶',p.mp<12)+choice('open','直接開啟','獲珍寶，可能受陷阱傷害');}
- else if(ev==='shop'){hero='<div class="eventHero">'+iconImg('site-shop','旅人商店','eventAsset')+'</div>';desc='目前擁有 '+p.coins+' 絨幣。';options=choice('potion','暖心藥水 · 20絨幣','收入背包，可在探索時使用',p.coins<20)+choice('cards','魔法信封 · 25絨幣','抽3張牌',p.coins<25)+choice('clue','祕境密報 · 25絨幣',canGetClue(g,p,2)?'提供一處碎片／祭壇與你相隔的精確格數':'已掌握全部可取得的距離密報',p.coins<25||!canGetClue(g,p,2))+choice('greet','與店主聊聊天','喝杯暖茶，免費回復3魔力');}
+ else if(ev==='shop'){hero='<div class="eventHero">'+iconImg('site-shop','旅人商店','eventAsset')+'</div>';desc='目前擁有 '+p.coins+' 絨幣。';options=choice('potion','暖心藥水 · 20絨幣','收入背包，可在探索時使用',p.coins<20)+choice('cards','魔法信封 · 25絨幣','抽3張牌',p.coins<25)+choice('clue','祕境密報 · 25絨幣',canGetClue(g,p,2)?'提供一處碎片／祭壇／終點大門與你相隔的精確格數':'已掌握全部可取得的距離密報',p.coins<25||!canGetClue(g,p,2))+choice('greet','與店主聊聊天','喝杯暖茶，免費回復3魔力');}
  else if(ev==='trial'){desc='你發現一道古老試煉，完成後獲得卡牌。';options=choice('focus','注入魔力','消耗15魔力，獲2張牌與4經驗',p.mp<15)+choice('risk','命運擲骰','抽1張牌，低點可能損失生命');}
  else if(ev==='portal'){desc='閃爍的星門通往附近未知地塊。';options=choice('warp','進入星門','隨機傳送3～6格');}
  else {desc='聖誕精靈留下了小小禮物。';options=choice('gift','收下禮物','25絨幣、15魔力')+choice('bless','暖雪祝願','20生命、抽2張牌');}
@@ -574,12 +771,12 @@ function questProgress(name,v,max){return '<div class="questRow"><b>'+name+'</b>
 function traitMeter(p){return {fox:'幻力 '+p.stack+'/'+(p.awake?12:8),cat:'捨牌連鎖 '+(p.catPlays%2)+'/2',slime:'複製 '+(p.copyUsed?'已用':'可用'),rabbit:'電能 '+p.energy+'/'+(p.awake?10:6)+' · '+(p.mode==='eco'?'節能':'超頻'),deer:'誓約 '+VOWS[p.vow]+' · '+(p.vowDone?'完成':'待完成')}[p.pet];}
 function renderTraitDock(p){$('traitDock').innerHTML='<button id="traitShortcut" title="'+esc(PETS[p.pet].trait)+'">'+iconImg('stat-awake','')+'<span>'+esc(traitMeter(p))+'</span></button><button id="reasonShortcut" '+(p.reasonUsed?'disabled':'')+' title="'+esc(REASONS[p.reason].skill)+'">'+reasonImg(p.reason)+'<span>Lv.'+(p.reasonLevel||0)+(p.reasonUsed?' · 已用':'')+'</span></button>';$('traitShortcut').onclick=showSelf;$('reasonShortcut').onclick=showSelf;}
 function renderClueDock(p){
- const hs=activeHints(g,p),rows=hs.map((h,i)=>{const m=measurement(g,p,h),v=m?(m.lo===m.hi?m.lo:m.lo+'–'+m.hi):'？';return '<div class="clueRow '+(h.quality===2?'exact':'approx')+'"><span>'+iconImg(h.kind==='altar'?'site-altar':'ui-fragment','')+' '+(h.kind==='altar'?'祭壇':'碎片 '+(i+1))+'</span><b>'+v+'<small>格</small></b></div>';}).join('');
+ const hs=activeHints(g,p),rows=hs.map((h,i)=>{const m=measurement(g,p,h),v=m?(m.lo===m.hi?m.lo:m.lo+'–'+m.hi):'？';return '<div class="clueRow '+(h.quality===2?'exact':'approx')+'"><span>'+iconImg(h.kind==='gate'?'ann-gate':h.kind==='altar'?'site-altar':'ui-fragment','')+' '+(h.kind==='gate'?'終點大門':h.kind==='altar'?'祭壇':'碎片 '+(i+1))+'</span><b>'+v+'<small>格</small></b></div>';}).join('');
  $('quest').innerHTML='<div class="clueTitle">'+iconImg('ui-clue','')+'<strong>線索簿</strong><span>'+hs.length+'</span></div>'+(hs.length?'<div class="clueRows '+(hs.length>4?'many':'')+'">'+rows+'</div>':'<div class="noClue">尚無有效線索</div>');
- $('quest').hidden=humanBattle();$('shardSupply').textContent='未取得碎片 '+(g.fragmentLeft??g.tiles.filter(t=>t.event==='fragment'&&!t.claimed).length)+'/'+g.fragmentTotal;
+ $('quest').hidden=humanBattle();$('shardSupply').textContent=g.gateRound?(g.round<g.gateRound?'聖印已現 · 下輪開啟終點':'終點大門已現世'):'未取得碎片 '+(g.fragmentLeft??g.tiles.filter(t=>t.event==='fragment'&&!t.claimed).length)+'/'+g.fragmentTotal;
 }
 function showQuest(){const p=me(g),hints=activeHints(g,p);
- const html=hints.map((h,i)=>{const m=measurement(g,p,h);return '<div class="hintEntry '+(h.quality===2?'precise':'')+'"><b>'+iconImg('ui-clue','')+' '+(h.quality===2?'精確密報':'約略線索')+' · '+(h.kind==='altar'?'祭壇':'碎片')+' '+(i+1)+'</b><small>'+esc(h.source)+'</small><strong class="clueDistance">'+(m?(m.lo===m.hi?m.lo:m.lo+'–'+m.hi):'？')+' 格</strong><small>距離你目前所在位置</small></div>';}).join('');
+ const html=hints.map((h,i)=>{const m=measurement(g,p,h);return '<div class="hintEntry '+(h.quality===2?'precise':'')+'"><b>'+iconImg('ui-clue','')+' '+(h.quality===2?'精確密報':'約略線索')+' · '+(h.kind==='gate'?'終點大門':h.kind==='altar'?'祭壇':'碎片')+' '+(i+1)+'</b><small>'+esc(h.source)+'</small><strong class="clueDistance">'+(m?(m.lo===m.hi?m.lo:m.lo+'–'+m.hi):'？')+' 格</strong><small>距離你目前所在位置</small></div>';}).join('');
  openModal('quest','<h2>'+iconImg('ui-clue','')+' 祕境線索簿</h2>'+questProgress(iconImg('ui-fragment','')+' 祭壇碎片',p.fragments.length,FRAGMENTS)+(html||'<p>尚無有效線索，探索事件或到商店購買密報。</p>')+'<p>移動後距離隨位置變化。初始旅記為約略距離；事件或商店可獲精確密報，只有自己看得到地圖標記。</p>');
 }
 function traitSummary(p){return {
@@ -592,36 +789,75 @@ function traitSummary(p){return {
 function showSelf(){const p=me(g),r=REASONS[p.reason];let traits='';
  if(p.pet==='rabbit')traits='<button class="choice" id="switchMode" '+(!canTrait(g,p,'switch')||diceBusy?'disabled':'')+'>切換'+(p.mode==='eco'?'超頻':'節能')+'模式</button>';
  if(p.pet==='deer')traits='<button class="choice" id="switchForm" '+(!canTrait(g,p,'form')||diceBusy?'disabled':'')+'>切換'+(p.deerForm==='grove'?'聖冠':'綠林')+'形態</button><div class="vowButtons">'+Object.entries(VOWS).map(([k,n])=>'<button data-vow="'+k+'" '+(!canTrait(g,p,'vow',k)||diceBusy?'disabled':'')+'>'+n+'</button>').join('')+'</div>';
- openModal('self','<h2>'+PETS[p.pet].species+' · '+ROLES[p.pet]+'</h2><div class="eventHero petSocial"><img id="socialPet" src="'+petArt(p)+'" alt="魔獸"></div><div class="socialLine" id="socialLine">摸摸我，或者跟我聊聊天吧！</div><div class="socialActions"><button id="petPat">摸摸</button><button id="petTalk">聊天</button></div><div class="infoRow"><span>'+iconImg('stat-xp','')+' 等級／經驗</span><b>'+p.level+' · '+p.xp+'/'+(p.level*18)+'</b></div><div class="infoRow"><span>'+iconImg('stat-hp','HP')+iconImg('stat-mp','MP')+'</span><b>'+p.hp+'/'+p.maxHp+' · '+p.mp+'/'+p.maxMp+'</b></div><div class="infoRow"><span>'+iconImg('stat-atk','攻擊')+iconImg('stat-def','防禦')+' 攻擊力／防禦力</span><b>'+p.atk+' / '+p.def+'</b></div><h3>專屬機制・'+PETS[p.pet].trait+'</h3><p>'+traitSummary(p)+'</p>'+traits+'<h3>心契・'+r.name+'</h3><p>'+r.skill+' · '+r.desc+'（每局一次）</p><button id="reasonUse" class="choice gold" '+(!ownAction(g,p)||p.reasonUsed||diceBusy?'disabled':'')+'>'+(p.reasonUsed?'本局已使用':r.skill+' · 發動')+'</button><h3>'+iconImg('stat-awake','')+' '+(p.awake?'已覺醒':p.awakeGranted?'覺醒卡已入手':'Lv.5 獲得覺醒卡')+'</h3><p>'+PETS[p.pet].awake+'</p><p>永久增益：'+(p.levelBuffs.join('、')||'尚未獲得')+'</p>');
+ openModal('self','<h2>'+PETS[p.pet].species+' · '+ROLES[p.pet]+'</h2><div class="eventHero petSocial"><img id="socialPet" src="'+petArt(p)+'" alt="魔獸"></div><div class="socialLine" id="socialLine">摸摸我，或者跟我聊聊天吧！</div><div class="socialActions"><button id="petPat">摸摸</button><button id="petTalk">聊天</button></div><div class="infoRow"><span>'+iconImg('stat-xp','')+' 等級／經驗</span><b>'+p.level+' · '+p.xp+'/'+(p.level*18)+'</b></div><div class="infoRow"><span>'+iconImg('stat-hp','HP')+iconImg('stat-mp','MP')+'</span><b>'+p.hp+'/'+p.maxHp+' · '+p.mp+'/'+p.maxMp+'</b></div><div class="infoRow"><span>'+iconImg('stat-atk','攻擊')+iconImg('stat-def','防禦')+' 攻擊力／防禦力</span><b>'+p.atk+' / '+p.def+'</b></div><h3>專屬機制・'+PETS[p.pet].trait+'</h3><p>'+traitSummary(p)+'</p>'+traits+'<h3>心契・'+r.name+'</h3><p>'+r.skill+' · '+r.desc+'（每局一次）</p><p>已點亮：'+(normalizeReasonNodes(p.reason,p.reasonNodes).map(id=>REASON_NODE_NAMES[id]).join('、')||'尚未分配')+'</p><button id="reasonUse" class="choice gold" '+(!ownAction(g,p)||p.reasonUsed||diceBusy?'disabled':'')+'>'+(p.reasonUsed?'本局已使用':r.skill+' · 發動')+'</button><h3>'+iconImg('stat-awake','')+' '+(p.awake?'已覺醒':p.awakeGranted?'覺醒卡已入手':'Lv.5 獲得覺醒卡')+'</h3><p>'+PETS[p.pet].awake+'</p><p>永久增益：'+(p.levelBuffs.join('、')||'尚未獲得')+'</p>');
  $('petPat').onclick=()=>petReact('pat',true);$('petTalk').onclick=()=>petReact('talk',true);$('socialPet').onpointerdown=()=>petReact('pat',true);
  $('reasonUse').onclick=()=>{if(useReason(g,p)){closeModal();render();schedule();}};
  if(p.pet==='rabbit')$('switchMode').onclick=()=>{if(traitAction(g,p,'switch'))showSelf();};
  if(p.pet==='deer'){$('switchForm').onclick=()=>{if(traitAction(g,p,'form'))showSelf();};$('modal').querySelectorAll('[data-vow]').forEach(x=>x.onclick=()=>{if(traitAction(g,p,'vow',x.dataset.vow))showSelf();});}
 }
 function showLevel(){const p=me(g);if(!p.pendingLevels.length)return;openModal('level','<h2>'+iconImg('stat-xp','')+' 魔獸升級'+(p.awake?'・覺醒':'')+'</h2><p>選擇一項永久增益。</p>'+p.pendingLevels[0].map(i=>choice(String(i),LEVEL_BOONS[i].name,LEVEL_BOONS[i].desc)).join(''),false);$('modal').querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{if(chooseLevel(g,p,+b.dataset.choice)){closeModal();render();schedule();}});}
-function showRelics(){const p=me(g);openModal('relics','<h2>'+iconImg('ui-bag','')+' 旅人背包</h2><h3>祭壇碎片 '+p.fragments.length+'/'+FRAGMENTS+'</h3><div class="fragmentSlots">'+range(FRAGMENTS).map(i=>'<span class="'+(i<p.fragments.length?'filled':'')+'">'+iconImg('ui-fragment',i<p.fragments.length?'已取得':'尚未取得')+'</span>').join('')+'</div><h3>道具</h3><div class="relicRow"><span class="potionArt">🧪</span><div><b>暖心藥水 ×'+p.items.potion+'</b><small>回復30生命、20魔力</small></div><button id="usePotion" class="bagUse" '+(!p.items.potion||g.actor!==0||!['roll','move'].includes(g.phase)||g.finished?'disabled':'')+'>使用</button></div><small>僅自己的探索回合可使用。</small><h3>珍寶 '+p.relics.length+'/30</h3>'+(p.relics.length?p.relics.map(i=>{const r=relicInfo(i);return '<div class="relicRow"><img src="'+relicArt(i)+'" alt=""><div><b>'+esc(r.name)+'</b><small>'+r.rarity+' · '+r.desc+'</small></div></div>';}).join(''):'<p>探索遺跡或挑戰首領取得珍寶。</p>')+'<p>絨幣 '+p.coins+'</p>');$('usePotion').onclick=()=>{if(useItem(g,p,'potion')){render();showRelics();}};}
+function showRelics(){const p=me(g);openModal('relics','<h2>'+iconImg('ui-bag','')+' 旅人背包</h2>'+(p.seal?'<div class="sealNotice">'+iconImg('ann-gate','')+' <b>祭壇聖印</b><small>持有聖印才能進入終點大門；玩家擊敗你可奪走。</small></div>':'')+'<h3>祭壇碎片 '+p.fragments.length+'/'+FRAGMENTS+'</h3><div class="fragmentSlots">'+range(FRAGMENTS).map(i=>'<span class="'+(i<p.fragments.length?'filled':'')+'">'+iconImg('ui-fragment',i<p.fragments.length?'已取得':'尚未取得')+'</span>').join('')+'</div><h3>道具</h3><div class="relicRow"><span class="potionArt">🧪</span><div><b>暖心藥水 ×'+p.items.potion+'</b><small>回復30生命、20魔力</small></div><button id="usePotion" class="bagUse" '+(!p.items.potion||g.actor!==0||!['roll','move'].includes(g.phase)||g.finished?'disabled':'')+'>使用</button></div><small>僅自己的探索回合可使用。</small><h3>珍寶 '+p.relics.length+'/30</h3>'+(p.relics.length?p.relics.map(i=>{const r=relicInfo(i);return '<div class="relicRow"><img src="'+relicArt(i)+'" alt=""><div><b>'+esc(r.name)+'</b><small>'+r.rarity+' · '+r.desc+'</small></div></div>';}).join(''):'<p>探索遺跡或挑戰首領取得珍寶。</p>')+'<p>絨幣 '+p.coins+'</p>');$('usePotion').onclick=()=>{if(useItem(g,p,'potion')){render();showRelics();}};}
 function showHistory(){openModal('history','<h2>我的旅行紀錄</h2>'+g.logs.filter(x=>x.mine).map(x=>'<div class="log"><small>第'+x.r+'輪</small> '+esc(x.text)+'</div>').join(''));}
-function showTutorialIntro(){const pages=[['森林女神・初次相遇','歡迎來到永夜祕境，旅人。這次不是競標，而是尋找祭壇碎片。做個深呼吸，跟著魔獸出發吧。'],['行動骰與線索','點中央黑金骰子，然後點相鄰六角形地塊。左下角的範圍格數會隨著你移動更新，踩到事件必須處理。'],['卡牌與戰鬥','遇到怪物會直接開戰。點卡牌看效果，消耗 MP 與對應的三格能量。兩張同階牌可合成；攻防骰差值最低一點傷害。'],['勝利之門','蒐集三枚碎片就會全圖發光！找到祭壇、擊敗守護獸才能開啟大門。現在開始實戰。']];let i=0;function page(){openModal('tutorial','<h2>'+pages[i][0]+'</h2><p>'+pages[i][1]+'</p><button class="choice gold" id="tutNext">'+(i===pages.length-1?'開始實戰':'繼續')+'</button>',false);$('tutNext').onclick=()=>{if(++i<pages.length)page();else{closeModal();render();schedule();}};}page();}
-function showHelp(){openModal('help','<h2>永夜探索手冊</h2><p><b>探索：</b>每大輪順序骰，輪到你擲移動骰。未知地塊浮起；點相鄰格前進。踏入尚未完成的事件地塊必須立即觸發事件：魔物直接開戰，其他事件必須選擇處理方式。碎片隱藏到踩中才揭露，集齊3枚後才生成祭壇；未集齊者無法看見或挑戰祭壇。左下角線索簿常駐顯示與目標相隔的格數，初始旅記提供約略距離；事件與商店才會提供精確位置。三枚碎片持有者會全圖發光。全圖公告碎片數。</p><p><b>戰鬥：</b>攻擊方可先配置攻擊牌、行動牌，再從最低1點至當前攻擊力擲骰；防禦方配置防禦牌、行動牌，從最低1點至當前防禦力擲骰。傷害＝max(1,攻擊骰−防禦骰)。雙方各攻一次後算一個戰鬥輪，三種能量各恢復3格。擊敗小怪獲12經驗，精英20、碎片守衛24、首領36、旅人25；戰鬥也獲絨幣及可能的珍寶。</p><p><b>卡牌：</b>出牌消耗MP及對應能量；1/2/3階消耗1/2/3格，同名同階兩張合成，最高3階。行動牌也可在探索使用，每大輪3格。新卡僅來自每大輪+1、事件及商店；上限8張。</p><p><b>成長：</b>50種特殊事件輪流抽取。每5大輪後更換全場效果。升級三選一永久增益，Lv.5 自動取得免費覺醒卡，使用後開啟專屬機制。勝利：集齊3枚碎片後尋找現世祭壇，打倒守護獸開門。</p><p>單機人機測試，無語音。</p>');}
-function showSettings(){if(bridge){openModal('settings','<h2>祕境設定</h2><button class="choice" id="backHub">返回大廳</button>');$('backHub').onclick=()=>{if(!online||confirm('返回大廳後，排位仍在進行，逾時會由伺服器代行。確定返回？'))bridge.exit();};return;}openModal('settings','<h2>旅程設定</h2><div class="field">人數<select id="setN"><option value="2" '+(settingsN===2?'selected':'')+'>雙人・331格</option><option value="3" '+(settingsN===3?'selected':'')+'>三人・469格</option></select></div><div class="field">魔獸<select id="setPet">'+Object.entries(PETS).map(([k,p])=>'<option value="'+k+'" '+(settingsPet===k?'selected':'')+'>'+p.species+'</option>').join('')+'</select></div><div class="field">心契<select id="setReason">'+Object.entries(REASONS).map(([k,r])=>'<option value="'+k+'" '+(settingsReason===k?'selected':'')+'>'+r.name+'</option>').join('')+'</select></div><div class="field">背景<select id="setTheme"><option value="wood" '+(theme==='wood'?'selected':'')+'>森林木樁（預設）</option><option value="snow" '+(theme==='snow'?'selected':'')+'>暖雪森林</option></select></div><button id="newGame" class="choice gold">重新開始冒險<small>更換人數或魔獸會重開一場</small></button>');$('setN').onchange=()=>settingsN=+$('setN').value;$('setPet').onchange=()=>settingsPet=$('setPet').value;$('setReason').onchange=()=>settingsReason=$('setReason').value;$('setTheme').onchange=()=>{theme=$('setTheme').value;setWallpaper();};$('newGame').onclick=()=>reset();}
-function receiptHtml(){const r=bridge?.receipt?.();return r?'<div class="receipt"><b>排位結算</b><p>段位 '+(r.rank_delta>=0?'+':'')+r.rank_delta+' · 入場 −'+r.fee+' 絨幣</p><p>獲得 '+r.gross+' 絨幣（怪物額外 '+r.extra+'）</p><p>戰利品 '+r.materials+' · 熟練度 +'+r.mastery+'</p></div>':'';}function showResult(){if(!g.finished)return;const title=g.timeout?'永夜封門・排名結算':'終點大門已開啟';openModal('result','<h2>'+iconImg('ann-gate','')+' '+title+'</h2><div class="eventHero">'+iconImg('ann-gate','終點大門','eventAsset')+'</div><p>'+(g.winner!==null?esc(g.players[g.winner].name)+' 搶先擊敗守護獸，成為暖雪祕境的勝者！':'45大輪後依碎片數與等級排名。')+'</p>'+ranking(g).map(({p,rank})=>'<div class="rankRow"><b>'+'<img class="rankMedal" src="assets/rank-'+rank+'.webp" alt="第'+rank+'名">'+'</b><img src="'+petArt(p)+'" alt=""><div><b>'+esc(p.name)+(p.i===0?'（你）':'')+'</b><small>'+(p.i===g.winner?'開啟終點大門':'本場碎片 '+p.fragments.length+'/'+FRAGMENTS)+' · Lv.'+p.level+'</small></div></div>').join('')+receiptHtml()+'<button id="again" class="choice gold">再一次探索</button>',false);$('again').textContent=bridge?'返回大廳':'再一次探索';$('again').onclick=reset;}
+function showTutorialIntro(){
+ const pages=[['森林女神','旅人，歡迎來到暖雪森林。跟著魔獸探索吧，我會在旅途中提醒你。'],['行動與探索','觸碰黑金骰子，點亮的相鄰六角格就是能前進的地方。踩到事件會自動觸發。'],['魔獸的戰鬥','遇到怪物，攻擊與防禦輪流擲骰。先點卡牌查看技能，再消耗魔力和能量出牌；每次攻擊至少造成1點傷害。'],['最後的旅程','找齊三枚碎片才會出現祭壇。擊敗守護獸後供奉碎片、取得聖印。下一大輪終點大門才現世，再跟著距離線索找到它。聖印可以被搶走喔。']];
+ let i=0;
+ function page(){openModal('tutorial','<div class="tutTalk"><img src="assets/890b75928da028f2821f.webp" onerror="this.hidden=true" alt="森林女神"><div><small>森林女神 · '+(i+1)+' / '+pages.length+'</small><h2>'+pages[i][0]+'</h2><p>'+pages[i][1]+'</p><button class="choice gold" id="tutNext">'+(i===pages.length-1?'開始實戰':'繼續')+'</button></div></div>',false);$('tutNext').onclick=()=>{if(++i<pages.length)page();else{bridge?.tutorialStarted?.();closeModal();render();schedule();}};}page();
+}
+function tutorialHint(){
+ const el=$('tutorialHint');if(!el)return;el.hidden=boot?.mode!=='tutorial'||countdownActive||!!modalName||g.finished;if(el.hidden)return;
+ const p=me(g);let msg=p.seal?(g.gateRound>g.round?'聖印已取得！結束回合，等待大門現世。':'沿線索簿尋找終點大門。'):g.battle?(myBattleTurn()?'先看手牌技能，出牌增益後擲骰。':'等待對手行動。'):g.actor!==0?'等待其他旅人行動。':g.phase==='roll'?'點中央骰子決定可以走幾步。':g.phase==='move'?(p.steps>0?'點相鄰亮起的地塊。注意左下線索距離。':'移動力用完，按結束回合。'):'處理眼前的事件。';
+ if(humanBattle()){
+  el.hidden=true;const info=$('fightLog');if(info){const small=info.querySelector?.('small');if(small)small.textContent=msg;}
+ }else{$('tileHint').hidden=true;el.textContent=msg;}
+}
+function showHelp(){openModal('help','<h2>永夜探索手冊</h2><p><b>探索：</b>每大輪順序骰，輪到你擲移動骰。未知地塊浮起；點相鄰格前進。踏入尚未完成的事件地塊必須立即觸發事件：魔物直接開戰，其他事件必須選擇處理方式。碎片隱藏到踩中才揭露，集齊3枚後才生成祭壇；未集齊者無法看見或挑戰祭壇。左下角線索簿常駐顯示與目標相隔的格數，初始旅記提供約略距離；事件與商店才會提供精確位置。三枚碎片持有者會全圖發光。全圖公告碎片數。</p><p><b>戰鬥：</b>攻擊方可先配置攻擊牌、行動牌，再從最低1點至當前攻擊力擲骰；防禦方配置防禦牌、行動牌，從最低1點至當前防禦力擲骰。傷害＝max(1,攻擊骰−防禦骰)。雙方各攻一次後算一個戰鬥輪，三種能量各恢復3格。擊敗小怪獲12經驗，精英20、碎片守衛24、首領36、旅人25；戰鬥也獲絨幣及可能的珍寶。</p><p><b>卡牌：</b>出牌消耗MP及對應能量；1/2/3階消耗1/2/3格，同名同階兩張合成，最高3階。行動牌也可在探索使用，每大輪3格。新卡僅來自每大輪+1、事件及商店；上限8張。</p><p><b>成長：</b>50種特殊事件輪流抽取。每5大輪後更換全場效果。升級三選一永久增益，Lv.5 自動取得免費覺醒卡，使用後開啟專屬機制。勝利：集齊3枚碎片後尋找現世祭壇，打倒守護獸、供奉3枚碎片取得聖印。下一大輪遠方出現終點大門，持聖印抵達才獲勝；擊敗聖印持有者可搶走聖印。</p><p>所有模式均不使用語音播報。</p>');}
+function showExitConfirm(){
+ if(!bridge)return;
+ if(g.finished){bridge.exit();return;}
+ if(remoteBusy||diceBusy||countdownActive){$('toast').textContent='請稍候，正在同步行動';$('toast').classList.add('show');return;}
+ if(!online){bridge.exit();return;}
+ const rank=g.players.filter(q=>!q.quitRank).length;
+ openModal('surrender','<h2>確定返回大廳？</h2><p>退出後將以目前最末位（<strong id="surrenderRank">第'+rank+'名</strong>）計算段位分、絨幣及已獲得的戰利品、熟練度。入場費不退還，且無法返回本場。</p><div class="exit-actions"><button id="cancelExit" class="choice">繼續探索</button><button id="confirmExit" class="choice exit-danger">確認退出</button></div><p id="exitFeedback" role="status"></p>',false);
+ $('cancelExit').onclick=closeModal;
+ $('confirmExit').onclick=async()=>{
+  if(remoteBusy)return;remoteBusy=true;$('confirmExit').disabled=true;$('cancelExit').disabled=true;$('exitFeedback').textContent='正在向伺服器結算…';
+  try{const res=await bridge.quit?.();if(!res?.ok||!(res.room?.selfQuit||res.room?.status==='finished')||!res.room?.receipt)throw Error(res?.error||'尚未完成結算，請重試');bridge.exit(res.room.receipt);}
+  catch(e){remoteBusy=false;if($('exitFeedback'))$('exitFeedback').textContent=String(e.message||'連線失敗，請重試');if($('confirmExit'))$('confirmExit').disabled=false;if($('cancelExit'))$('cancelExit').disabled=false;}
+ };
+}
+function showSettings(){if(bridge){const cfg={music:.35,sfx:.65,pet:true,...bridge.audioConfig?.()};openModal('settings','<h2>祕境設定</h2><div class="gameAudioSettings"><label>背景音樂 <b id="gameMusicRead">'+Math.round(cfg.music*100)+'%</b><input id="gameMusic" type="range" min="0" max="100" value="'+Math.round(cfg.music*100)+'"></label><label>遊戲音效 <b id="gameSfxRead">'+Math.round(cfg.sfx*100)+'%</b><input id="gameSfx" type="range" min="0" max="100" value="'+Math.round(cfg.sfx*100)+'"></label><label><input id="gamePetSound" type="checkbox" '+(cfg.pet?'checked':'')+'> 摸摸聲</label></div><button class="choice" id="backHub">返回大廳</button>');for(const [id,key] of [['gameMusic','music'],['gameSfx','sfx']])$(id).oninput=e=>{bridge.audioSet?.(key,+e.target.value/100);$(id+'Read').textContent=e.target.value+'%';};$('gamePetSound').onchange=e=>bridge.audioSet?.('pet',e.target.checked);$('backHub').onclick=showExitConfirm;return;}openModal('settings','<h2>旅程設定</h2><div class="field">人數<select id="setN"><option value="2" '+(settingsN===2?'selected':'')+'>雙人・331格</option><option value="3" '+(settingsN===3?'selected':'')+'>三人・469格</option></select></div><div class="field">魔獸<select id="setPet">'+Object.entries(PETS).map(([k,p])=>'<option value="'+k+'" '+(settingsPet===k?'selected':'')+'>'+p.species+'</option>').join('')+'</select></div><div class="field">心契<select id="setReason">'+Object.entries(REASONS).map(([k,r])=>'<option value="'+k+'" '+(settingsReason===k?'selected':'')+'>'+r.name+'</option>').join('')+'</select></div><div class="field">背景<select id="setTheme"><option value="wood" '+(theme==='wood'?'selected':'')+'>森林木樁（預設）</option><option value="snow" '+(theme==='snow'?'selected':'')+'>暖雪森林</option></select></div><button id="newGame" class="choice gold">重新開始冒險<small>更換人數或魔獸會重開一場</small></button>');$('setN').onchange=()=>settingsN=+$('setN').value;$('setPet').onchange=()=>settingsPet=$('setPet').value;$('setReason').onchange=()=>settingsReason=$('setReason').value;$('setTheme').onchange=()=>{theme=$('setTheme').value;setWallpaper();};$('newGame').onclick=()=>reset();}
+function receiptHtml(){if(!online&&g.finished&&boot?.mode!=='tutorial'){const a=matchAwards(g).find(x=>x.seat===0);return '<div class="receipt">熟練度 +'+(a?.mastery||0)+' · 人機練習</div>';}const r=bridge?.receipt?.();return r?'<div class="receipt"><b>排位結算</b><p>段位 '+(r.rank_delta>=0?'+':'')+r.rank_delta+' · 入場 −'+r.fee+' 絨幣</p><p>獲得 '+r.gross+' 絨幣（怪物額外 '+r.extra+'）</p><p>戰利品 '+r.materials+' · 熟練度 '+(r.mastery>=0?'+':'')+r.mastery+'</p></div>':'';}function showResult(){if(!g.finished)return;const title=g.winByForfeit?'最後留場・獲勝':g.timeout?'永夜封門・排名結算':'終點大門已開啟';openModal('result','<h2>'+iconImg('ann-gate','')+' '+title+'</h2><div class="eventHero">'+iconImg('ann-gate','終點大門','eventAsset')+'</div><p>'+(g.winner!==null?esc(g.players[g.winner].name)+(g.winByForfeit?' 為最後留場旅人，直接獲勝！':' 持聖印抵達終點，成為暖雪祕境的勝者！'):'45大輪後依碎片進度與等級排名；聖印計作3枚碎片。')+'</p>'+ranking(g).map(({p,rank})=>'<div class="rankRow"><b>'+'<img class="rankMedal" src="assets/rank-'+rank+'.webp" alt="第'+rank+'名">'+'</b><img src="'+petArt(p)+'" alt=""><div><b>'+esc(p.name)+(p.i===0?'（你）':'')+'</b><small>'+(p.quitRank?'已退出':p.i===g.winner?(g.winByForfeit?'最後留場':'開啟終點大門'):p.seal?'持有聖印':'本場碎片 '+p.fragments.length+'/'+FRAGMENTS)+' · Lv.'+p.level+'</small></div></div>').join('')+receiptHtml()+'<button id="again" class="choice gold">再一次探索</button>',false);$('again').textContent=bridge?'返回大廳':'再一次探索';$('again').onclick=reset;}
 
 $('publicFeed').onclick=()=>openModal('public','<h2>全圖公告</h2>'+g.broadcasts.map(x=>'<div class="log">'+iconImg(announcementArt(x.text),'','historyIcon')+' <small>第'+x.r+'輪</small> '+esc(x.text)+'</div>').join(''));$('fieldLabel').onclick=()=>openModal('field','<h2>場地事件</h2><p>'+esc(g.field?g.field.name+'：'+g.field.desc:'第6大輪開始前，沒有特殊場地效果。')+'</p>');$('self').onclick=showSelf;$('skills').onclick=showSelf;$('talkQuick').onclick=()=>petReact('talk');$('relics').onclick=showRelics;$('help').onclick=showHelp;$('history').onclick=showHistory;$('settings').onclick=showSettings;
-function reset(){if(bridge){bridge.exit();return;}session++;countdownActive=true;clearTimeout(countdownTimer);resetDice();clearTimeout(autoTimer);autoTimer=null;g=createGame(settingsN,settingsPet,Math.random,settingsReason);handSig='';pawnMotion=null;riseStarts=new Map();raisedTiles=new Set();lastNotice=0;lastPub=0;lastFx=-1;clearTimeout(annTimer);annTimer=null;annQueue=[];clearTimeout(petSpeechTimer);$('petSpeech').hidden=true;petTouch=null;petLast=0;petLineLast='';$('announcement').hidden=true;closeModal();closeCard();zoom=clamp(Math.min((W-clamp(W*.15,118,205)-clamp(W*.12,100,166))/350,(H*.65)/260),.68,1.65);focusMe();render();startCountdown();}
-function needsAI(){if(g.finished)return false;if(g.battle){const p=battleActor(g);return p.npc||p.i!==0;}return g.actor!==0;}
-function schedule(){if(online)return;if(countdownActive||diceBusy||autoTimer!==null||!needsAI()||modalName)return;const token=session;autoTimer=setTimeout(()=>{autoTimer=null;if(token!==session||countdownActive||modalName||g.finished||diceBusy)return;if(g.battle){if(humanBattle()){aiBattle(g);}else{for(let i=0;i<8&&g.battle&&!humanBattle();i++)aiBattle(g);}}else aiStep(g);render();schedule();},humanBattle()?650:g.actor===0?250:100);}
+function reset(){if(bridge){bridge.exit();return;}session++;audioTrackState=null;countdownActive=true;clearTimeout(countdownTimer);resetDice();clearTimeout(autoTimer);autoTimer=null;g=createGame(settingsN,settingsPet,Math.random,settingsReason);handSig='';pawnMotion=null;riseStarts=new Map();raisedTiles=new Set();lastNotice=0;lastPub=0;lastFx=-1;clearTimeout(annTimer);annTimer=null;annQueue=[];clearTimeout(petSpeechTimer);$('petSpeech').hidden=true;petTouch=null;petLast=0;petLineLast='';$('announcement').hidden=true;closeModal();closeCard();zoom=clamp(Math.min((W-clamp(W*.15,118,205)-clamp(W*.12,100,166))/350,(H*.65)/260),.68,1.65);focusMe();render();startCountdown();}
+function needsAI(){if(g.finished)return false;if(g.battle){const p=battleActor(g);return p.npc||p.i!==0||expiredSeat(g,p);}return g.actor!==0||expiredSeat(g,actor(g));}
+function schedule(){if(online)return;if(countdownActive||diceBusy||autoTimer!==null||!needsAI()||modalName)return;const token=session;autoTimer=setTimeout(()=>{autoTimer=null;if(token!==session||countdownActive||modalName||g.finished||diceBusy)return;if(expiredSeat(g,clockActor(g))){expireTurn(g);}else if(g.battle){if(humanBattle()){aiBattle(g);}else{for(let i=0;i<8&&g.battle&&!humanBattle();i++)aiBattle(g);}}else aiStep(g);render();schedule();},humanBattle()?650:g.actor===0?250:100);}
 window.addEventListener('resize',()=>{sizeCanvas();handRender();});window.visualViewport?.addEventListener('resize',()=>{sizeCanvas();handRender();});function startCountdown(){
- clearTimeout(countdownTimer);countdownActive=true;const token=session,el=$('startCountdown'),num=$('countdownNumber');let n=3;el.hidden=false;document.body.classList.add('starting');for(const child of Array.from($('app').children||[])){if(child!==el)child.inert=true;}
+ clearTimeout(countdownTimer);countdownActive=true;const token=session,el=$('startCountdown'),num=$('countdownNumber');let n=3;el.hidden=false;el.classList.remove('begin');document.body.classList.add('starting');for(const child of Array.from($('app').children||[])){if(child!==el)child.inert=true;}
  function frame(){
-  if(token!==session)return;num.textContent=n>0?String(n):'開始！';num.classList.remove('countPulse');void num.offsetHeight;num.classList.add('countPulse');
+  if(token!==session)return;num.textContent=n>0?String(n):'啟程';playSound(n>0?'click':'blue');el.classList.toggle('begin',n===0);$('countdownCaption').textContent=n>0?'永夜祕境':'暖雪之約';num.classList.remove('countPulse');void num.offsetHeight;num.classList.add('countPulse');
   if(n>0){n--;countdownTimer=setTimeout(frame,1000);}
   else{countdownTimer=setTimeout(()=>{if(token!==session)return;countdownActive=false;countdownTimer=null;el.hidden=true;document.body.classList.remove('starting');for(const child of Array.from($('app').children||[])){if(child!==el)child.inert=false;}render();schedule();if(boot?.mode==='tutorial')showTutorialIntro();},540);}
  }frame();
 }
 
 function playSound(k){try{bridge?.sound?.(k)}catch{}}
+let audioPhase=null,audioTrackState=null;
+function syncGameAudio(){
+ // The existing parent audio library owns playback, so lobby and battle cannot overlap.
+ const scene=humanBattle()?'battle':'explore';if(scene!==audioPhase){audioPhase=scene;try{bridge?.scene?.(scene)}catch{}}
+ const p=me(g),next={hand:p.hand.length,cards:p.hand.map(c=>c.ids?.join('-')+':'+c.lv+':'+c.copy).join(','),pub:g.pubSeq,finish:g.finished,battleRound:g.battle?.effectId??-1,hp:p.hp,turn:g.turnSerial};
+ const a=audioTrackState;audioTrackState=next;if(countdownActive||!a)return;
+ if(next.finish&&!a.finish){playSound('win');return;}
+ if(next.pub!==a.pub){playSound('gold');}
+ else if(next.hand>a.hand)playSound('draw');
+ else if(next.cards!==a.cards)playSound('play');
+ else if(next.battleRound!==a.battleRound&&next.battleRound>=0)playSound('play');
+ else if(next.turn!==a.turn&&g.actor===0)playSound('click');
+}
 function applyRemote(room){
- if(!room?.game||Number(room.revision)<remoteRev)return;
+ if(room?.selfQuit){if(room.receipt)bridge?.exit?.(room.receipt);return;}
+ if(!room?.game||Number(room.revision)<remoteRev)return;syncClock(room);
  if(Number(room.revision)===remoteRev)return;
  const old=me(g).pos;remoteRev=Number(room.revision);g=restoreGame(room.game);handSig='';
  if(modalName==='event'||modalName==='level'||modalName==='result')closeModal();closeCard();
@@ -629,7 +865,7 @@ function applyRemote(room){
 }
 async function remoteSend(op,payload={}){
  if(!online||remoteBusy||countdownActive||g.finished)return false;remoteBusy=true;
- try{const res=await bridge.action(remoteRev,op,payload);remoteBusy=false;if(res.room)applyRemote(res.room);if(!res.ok){$('toast').textContent=res.error||'行動未完成';$('toast').classList.add('show');return false;}if(['play','merge','reason','trait'].includes(op))playSound('play');else playSound('click');if(op==='reason'&&modalName==='self')closeModal();if(op==='trait'&&modalName==='self')showSelf();return true;}
+ try{const res=await bridge.action(remoteRev,op,payload);remoteBusy=false;if(res.room)applyRemote(res.room);if(!res.ok){$('toast').textContent=res.error||'行動未完成';$('toast').classList.add('show');return false;}if(['move','event','reason','trait','item','pass'].includes(op))playSound(['reason','trait'].includes(op)?'play':'click');if(op==='reason'&&modalName==='self')closeModal();if(op==='trait'&&modalName==='self')showSelf();return true;}
  catch(e){remoteBusy=false;$('toast').textContent='同步失敗，請重試';$('toast').classList.add('show');render();return false;}
 }
 async function remoteDice(){
@@ -651,7 +887,7 @@ if(online){
  useItem=(g,p,id)=>{remoteSend('item');return false};
  chooseLevel=(g,p,index)=>{remoteSend('level',{index});return false};
  openGate=g=>{remoteSend('gate');return false};
- remoteTimer=setInterval(async()=>{if(remoteBusy||diceBusy||countdownActive||g.finished)return;try{const r=await bridge.view(remoteRev);if(!remoteBusy&&r?.room)applyRemote(r.room)}catch{}},1800);
+ remoteTimer=setInterval(async()=>{if(remoteBusy||diceBusy||countdownActive||g.finished)return;try{const r=await bridge.view(remoteRev);if(!remoteBusy){if(r?.room)applyRemote(r.room);else if(r?.unchanged)syncClock(r)}}catch{}},1800);
 }
 
-setWallpaper();applyDiceSkin();sizeCanvas();loadAdults();zoom=clamp(Math.min((W-clamp(W*.15,118,205)-clamp(W*.12,100,166))/350,(H*.65)/260),.68,1.65);focusMe();render();startCountdown();
+setInterval(renderTurnClock,250);setWallpaper();applyDiceSkin();sizeCanvas();loadAdults();zoom=clamp(Math.min((W-clamp(W*.15,118,205)-clamp(W*.12,100,166))/350,(H*.65)/260),.68,1.65);focusMe();render();startCountdown();

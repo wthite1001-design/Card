@@ -79,3 +79,15 @@ html.fc-tiny #home .lobby-toolbar #fcEventCarousel{width:min(100%,170px)!importa
 html.fc-tiny #home .lobby-brand h1{font-size:25px!important}
 html.fc-tiny #home .equipped-line{padding:2px 4px!important}
 html.fc-tiny #home .lobby-actions .lobby-battle,html.fc-tiny #home .lobby-actions #fcLeaderboardBtn{min-height:38px!important}
+
+/* V0.17.5 — matte, readable text, no white glow or empty white goddess panel. */
+#home .lobby-brand h1{text-shadow:0 2px 3px #1b261a80!important}
+#home .lobby-brand small,#home #hubTalent,#home #hubNotice,#home .equipped-line,#home .equipped-line strong,#home .equipped-line small,#home #equippedName,#home #hubTalent *,#home #hubNotice *{text-shadow:none!important;color:#f1e6d2!important;-webkit-text-stroke:0!important}
+#home .equipped-line small,#home #hubNotice{color:#cccfcb!important}
+#home .lobby-toolbar #fcEventCarousel{background:linear-gradient(145deg,#332b43,#1c253b)!important;border-color:#b89a6b!important;box-shadow:0 3px 12px #17202e60!important}
+#home .lobby-toolbar #fcEventCarousel:has(#fcEventSlide[data-blessing="true"]){background:#30283b!important}
+#home .lobby-toolbar #fcEventSlide[data-blessing="true"]{display:grid!important;grid-template-columns:46% minmax(0,54%)!important;grid-template-rows:minmax(0,1fr)!important;position:relative!important;background:linear-gradient(135deg,#5f506d,#26253b)!important;border-color:#a98c68!important;overflow:hidden!important;align-items:stretch!important}
+#home .lobby-toolbar #fcEventSlide[data-blessing="true"] img{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;object-fit:contain!important;object-position:center!important;background:radial-gradient(ellipse at 48% 40%,#c5b6c4,#85798e 80%)!important;mix-blend-mode:normal!important}
+#home .lobby-toolbar #fcEventSlide[data-blessing="true"] .fc-event-copy{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:5px!important;padding:6px!important;text-align:left!important;background:transparent!important;clip-path:none!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;text-shadow:none!important;color:#f6e7d0!important}
+#home .lobby-toolbar #fcEventSlide[data-blessing="true"] .fc-event-copy strong{color:#f8e3b8!important;text-shadow:none!important;font-size:clamp(11px,calc(var(--fc-h)*.031),19px)!important;line-height:1.3!important;font-weight:700!important}
+#home .lobby-toolbar #fcEventSlide[data-blessing="true"] .fc-event-copy small{color:#d8cfca!important;text-shadow:none!important;font-size:clamp(9px,calc(var(--fc-h)*.02),13px)!important;line-height:1.3!important}

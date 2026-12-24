@@ -70,7 +70,7 @@
  function actionButton(p,context=''){
    const rel=p.relationship||'none',id=esc(p.id);
    if(rel==='self')return '<small>你自己</small>';
-   if(rel==='friend')return context==='friends'?'<button data-social-op="invite" data-social-id="'+id+'" class="primary">邀請</button><button data-social-op="remove" data-social-id="'+id+'">移除</button>':'<small>已是好友</small>';
+   if(rel==='friend')return context==='friends'?'<button data-social-op="invite" data-social-id="'+id+'" class="primary">邀請</button><button data-chat-peer="'+id+'">聊天</button><button data-social-op="remove" data-social-id="'+id+'">移除</button>':'<small>已是好友</small>';
    if(rel==='incoming')return '<button data-social-op="accept" data-social-id="'+id+'" class="primary">接受</button><button data-social-op="decline" data-social-id="'+id+'">拒絕</button>';
    if(rel==='outgoing')return context==='friends'?'<small>已送出</small><button data-social-op="cancel" data-social-id="'+id+'">撤回</button>':'<small>已送出申請</small>';
    return '<button data-social-op="request" data-social-id="'+id+'" class="primary">加好友</button>';
@@ -89,6 +89,7 @@
    return data
  }
  function bindPeople(root,after,context){
+   root.querySelectorAll('[data-chat-peer]').forEach(btn=>btn.onclick=()=>window.FCChat?.open('friend',btn.dataset.chatPeer,null,btn.closest('.fc-social-person')?.querySelector('.fc-social-name strong')?.textContent||'好友'));
    root.querySelectorAll('[data-social-op]').forEach(btn=>btn.onclick=async()=>{
      if(btn.disabled)return;btn.disabled=true;
      try{const data=await socialAction(btn.dataset.socialOp,btn.dataset.socialId);
