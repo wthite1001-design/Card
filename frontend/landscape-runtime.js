@@ -48,9 +48,7 @@
  // explicit fullscreen control, and CSS keeps the page landscape either way.
  window.FCEnterLandscape=async function(){
   stabilize();
-  if(window.parent!==window||!window.matchMedia?.('(pointer:coarse)').matches)return;
-  if(document.fullscreenElement||document.webkitFullscreenElement||window.matchMedia?.('(display-mode: standalone)').matches){try{await screen.orientation?.lock?.('landscape');}catch{}}
-  stabilize();
+
  };
  measure();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',stabilize,{once:true});else stabilize();
@@ -62,3 +60,5 @@
  document.addEventListener('fullscreenchange',stabilize);
  document.addEventListener('webkitfullscreenchange',stabilize);
 })();
+
+(function(){let tried=false;function doc(){try{return window.top.document}catch{return document}}function full(d){return d.fullscreenElement||d.webkitFullscreenElement}window.FCFull187=function(){const d=doc();try{const f=full(d)?(d.exitFullscreen||d.webkitExitFullscreen):(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen);if(f)Promise.resolve(f.call(full(d)?d:d.documentElement)).catch(()=>{});}catch{} };document.addEventListener('click',e=>{if(tried||!e.isTrusted)return;tried=true;const d=doc();if(full(d)||matchMedia('(display-mode: standalone)').matches||e.target.closest('[data-fc-fullscreen],#fcFull187,input,textarea,select'))return;window.FCFull187();},{capture:true});})();

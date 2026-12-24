@@ -79,13 +79,13 @@ const SKILLS={
  deer:{0:{cost:9,heal:19},1:{cost:8,mp:17,heal:10},2:{cost:12,dmg:19,shield:8},3:{cost:13,dmg:24},4:{cost:12,shield:28},5:{cost:15,heal:31},6:{cost:13,dmg:17,weak:2},8:{cost:11,shield:23,mp:8},9:{cost:18,heal:23,dmg:17}}
 };
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),range=n=>Array.from({length:n},(_,i)=>i),shuffle=(a,rng)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;};
-const roll=g=>1+Math.floor(g.rng()*6),key=(q,r)=>q+','+r,dist=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q+a.r-b.q-b.r))/2;
+const roll=g=>g.training187?4:1+Math.floor(g.rng()*6),key=(q,r)=>q+','+r,dist=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q+a.r-b.q-b.r))/2;
 const cardName=(p,c)=>ORIGINAL.cards[p.pet][c.kind].name,cardCost=(p,c)=>c.kind===7?0:Math.max(1,SKILLS[p.pet][c.kind].cost+4*(c.lv-1)-(p.pet==='cat'&&p.awake?3:0)-(p.pet==='rabbit'&&p.mode==='eco'?2:0));
 const DICE_NAMES={atk:'攻擊',def:'防禦',act:'行動',awake:'覺醒'};
 const cardType=(p,c)=>{if(c.kind===7)return 'awake';const s=SKILLS[p.pet][c.kind];return s.dmg?'atk':s.shield&&!s.heal&&!s.mp?'def':'act';};
 const skillScale=(p,c)=>[1,1.8,2.7][c.lv-1]*(c.copy&&p.pet==='slime'?(p.awake?2:1.5):1);
 function stats(p,c){if(c.kind===7)return {type:'awake',bonus:0,hp:0,mp:0,steps:0};const raw=SKILLS[p.pet][c.kind],type=cardType(p,c),l=skillScale(p,c);if(type==='atk')return {type,bonus:Math.round((2+(raw.dmg||0)*.22)*l),trait:raw.burst?'burst':raw.over?'over':raw.weak?'weak':null,heal:raw.heal?Math.round(raw.heal*l*.3):0};if(type==='def')return {type,bonus:Math.round((2+(raw.shield||0)*.18)*l),trait:raw.copy?'copy':null};return {type,hp:Math.round((raw.heal||0)*l*.52),mp:Math.round((raw.mp||0)*l*.7),steps:Math.ceil((raw.draw?2:1)*l),bonus:Math.round((raw.shield||0)*l*.2),trait:raw.fuse?'fuse':raw.recover?'recover':null};}
-function cardDesc(p,c){if(c.kind===7)return '免費覺醒｜不消耗MP與卡牌能量，只能使用一次。'+PETS[p.pet].awake;const s=stats(p,c);let a=[DICE_NAMES[s.type]+'能量 '+c.lv];if(s.type==='atk')a.push('本次攻擊骰上限 +'+s.bonus);if(s.type==='def')a.push('本次防禦骰上限 +'+s.bonus);if(s.type==='act'){a.push('探索時 +'+s.steps+'步');if(s.hp)a.push('回復 '+s.hp+' HP');if(s.mp)a.push('回復 '+s.mp+' MP');if(s.bonus)a.push('戰鬥本次骰上限 +'+s.bonus);if(!s.hp&&!s.mp&&!s.bonus)a.push('戰鬥本次骰上限 +'+(3*c.lv));}if(s.trait==='burst')a.push('消耗幻力提升攻擊骰');if(s.trait==='over')a.push('消耗電能提升攻擊骰');if(s.trait==='weak')a.push('使敵方下次攻擊骰上限−3');if(s.heal)a.push('回復'+s.heal+' HP');return a.join(' · ');}
+function cardDesc(p,c){if(c.kind===7)return '免費覺醒｜不消耗MP與卡牌能量，只能使用一次。'+PETS[p.pet].awake;const s=stats(p,c);let a=[DICE_NAMES[s.type]+'能量 '+c.lv];if(s.type==='atk')a.push('本次攻擊骰後固定 +'+s.bonus);if(s.type==='def')a.push('本次防禦骰後固定 +'+s.bonus);if(s.type==='act'){a.push('探索時 +'+s.steps+'步');if(s.hp)a.push('回復 '+s.hp+' HP');if(s.mp)a.push('回復 '+s.mp+' MP');if(s.bonus)a.push('戰鬥本次骰後固定 +'+s.bonus);if(!s.hp&&!s.mp&&!s.bonus)a.push('戰鬥本次骰後固定 +'+(3*c.lv));}if(s.trait==='burst')a.push('消耗幻力提升攻擊骰');if(s.trait==='over')a.push('消耗電能提升攻擊骰');if(s.trait==='weak')a.push('使敵方下次攻擊骰上限−3');if(s.heal)a.push('回復'+s.heal+' HP');return a.join(' · ');}
 
 
 function log(g,text,mine=(g.battle?g.battle.fighters.some(x=>!x.npc&&x.i===0):g.actor===0)){g.logs.unshift({text,r:g.round,mine,audience:text.startsWith('【全圖】')?g.players.map(p=>p.i):g.battle?g.battle.fighters.filter(p=>!p.npc).map(p=>p.i):[g.actor]});if(g.logs.length>100)g.logs.pop();}
@@ -118,10 +118,10 @@ function awaken(g,p){if(p.npc||p.awake||p.level<5)return false;p.awake=true;
 }
 const REASONS={
  rest:{name:'疲憊之心',skill:'此刻歇息',desc:'回復40 MP。'},
- quiet:{name:'紛擾之心',skill:'無聲領域',desc:'抵銷2次虛弱減益，下次攻擊骰上限+3。'},
+ quiet:{name:'紛擾之心',skill:'無聲領域',desc:'抵銷2次虛弱減益，下次攻擊骰後固定+3。'},
  warm:{name:'牽絆之心',skill:'未盡溫柔',desc:'抽2張牌，回復20 MP。'},
  restart:{name:'迷途之心',skill:'重新啟程',desc:'抽3張牌。'},
- release:{name:'烈焰之心',skill:'情緒解放',desc:'下次攻擊骰上限+8。'},
+ release:{name:'烈焰之心',skill:'情緒解放',desc:'下次攻擊骰後固定+8。'},
  free:{name:'自由之心',skill:'無拘幻想',desc:'隨機獲得歇息、重新啟程、情緒解放或無聲領域。'}
 };
 const VOWS={harvest:'豐饒',mercy:'慈悲',glory:'榮耀'};
@@ -364,14 +364,15 @@ const MONSTER_ROSTER={
 };
 function monsterEntry(type,t){const roster=MONSTER_ROSTER[type]||MONSTER_ROSTER.mob,seed=Number.isFinite(t?.seed)?t.seed:0;return roster[Math.min(roster.length-1,Math.max(0,Math.floor(seed*roster.length)))];}
 function makeMonster(g,p,type,t){const level=type==='boss'?Math.max(2,p.level):Math.max(1,p.level-1),stats={mob:[17,6,3],elite:[28,9,4],fragment:[30,10,4],altar:[65,16,7],boss:[45,12,5]}[type]||[17,6,3],entry=monsterEntry(type,t),hp=stats[0]+(type==='altar'?0:level*2);return {name:entry[0],art:entry[1],atk:stats[1],def:stats[2],npc:true,type,hp,maxHp:hp,mp:0,maxMp:0,shield:0,weak:0,turns:0,level};}
-const die=(g,n)=>1+Math.floor(g.rng()*Math.max(1,Math.round(n)));
+const die=(g,n)=>g.training187?Math.min(4,Math.max(1,Math.round(n))):1+Math.floor(g.rng()*Math.max(1,Math.round(n)));
 const budget=()=>({atk:3,def:3,act:3});
 function startBattle(g,a,b,type,t=null){g.event=null;const x=roll(g),y=roll(g),boost=type==='pvp'?1:0;let first=x+boost>y?0:x+boost<y?1:g.rng()<.5?0:1;
  for(const p of [a,b]){p.shield=0;p.weak=0;}
  g.battle={fighters:[a,b],type,tile:t?.id??null,turn:first,first,initiative:[x+boost,y],round:1,strikes:0,stage:'attack',attacker:first,energy:[budget(),budget()],buff:[0,0],attackRoll:0,attackMax:0,defenseRoll:0,actions:0,history:[],resumeActor:g.actor,last:'',effectId:0};g.phase='battle';log(g,a.name+' 遭遇 '+b.name+'｜先攻 '+(first===0?a.name:b.name));return g.battle;}
 const battleActor=g=>g.battle?.fighters[g.battle.turn];
 const enemyOf=(g,p)=>g.battle.fighters.find(x=>x!==p);
-function rollMax(g,p,type){const b=g.battle,bonus=b.buff[b.fighters.indexOf(p)]||0,form=p.pet==='deer'&&((type==='atk'&&p.deerForm==='crown')||(type==='def'&&p.deerForm==='grove'))?1:0;return Math.max(1,(type==='atk'?p.atk-(p.weak?3:0)+(p.reasonAttack||0):p.def)+(g.field?.[type]||0)+bonus+form+(type==='atk'?(p.itemAtk||0)-(p.ailments?.burn>=g.round?1:0):(p.itemDef||0)));}
+function postRollBonus(g,p,type){return (g.battle.buff[g.battle.fighters.indexOf(p)]||0)+(type==='atk'?(p.reasonAttack||0)+(p.itemAtk||0):(p.itemDef||0));}
+function rollMax(g,p,type){const b=g.battle,bonus=b.buff[b.fighters.indexOf(p)]||0,form=p.pet==='deer'&&((type==='atk'&&p.deerForm==='crown')||(type==='def'&&p.deerForm==='grove'))?1:0;return Math.max(1,(type==='atk'?p.atk-(p.weak?3:0):p.def)+(g.field?.[type]||0)+form+(type==='atk'?-(p.ailments?.burn>=g.round?1:0):0));}
 function validCard(p,c){return !!c&&p.hand.includes(c)&&p.mp>=cardCost(p,c);}
 function canPlay(g,p,c){if(!validCard(p,c)||p.sleepUntil||g.finished)return false;const k=cardType(p,c);if(k==='awake')return !p.awake&&p.level>=5&&ownAction(g,p);if(g.battle){const b=g.battle;return battleActor(g)===p&&b.energy[b.turn][k]>=c.lv&&(k==='act'||k===(b.stage==='attack'?'atk':'def'));}return g.actor===p.i&&['roll','move'].includes(g.phase)&&k==='act'&&p.exploreEnergy>=c.lv;}
 function combatText(g,t){const b=g.battle;b.last=t;b.effectId++;b.history.unshift(t);if(b.history.length>30)b.history.pop();log(g,t);}
@@ -383,10 +384,10 @@ function cardPlay(g,p,c){if(!canPlay(g,p,c))return false;if(c.kind===7){discardC
  if(b){b.energy[b.turn][k]-=c.lv;if(k!=='act'){let bonus=s.bonus+modeBonus;
  if(p.pet==='fox'&&k==='atk'){if(s.trait==='burst'){bonus+=p.stack+(p.awake?2:0);p.stack=0;}else bonus+=Math.floor(p.stack/3);}
  if(p.pet==='cat'&&p.awake)bonus+=2;if(p.pet==='slime'&&p.awake&&k==='def')bonus+=2;
- if(k==='atk')bonus+=triggerVow(g,p,'glory');else triggerVow(g,p,'mercy');b.buff[b.turn]+=bonus;text.push(DICE_NAMES[k]+'骰上限 +'+bonus);
+ if(k==='atk')bonus+=triggerVow(g,p,'glory');else triggerVow(g,p,'mercy');b.buff[b.turn]+=bonus;text.push(DICE_NAMES[k]+'骰後固定 +'+bonus);
  if(s.trait==='weak'){const target=enemyOf(g,p);if(target.reasonGuard>0){target.reasonGuard--;text.push('心契抵銷虛弱');}else target.weak=1;}
  if(s.heal){gainHp(p,s.heal);text.push('HP +'+s.heal);}}
- else{if(s.hp){gainHp(p,s.hp);triggerVow(g,p,'mercy');text.push('HP +'+s.hp)}if(s.mp){gainMp(p,s.mp);text.push('MP +'+s.mp)}const add=(s.bonus||(!s.hp&&!s.mp?3*c.lv:0))+modeBonus;if(add){b.buff[b.turn]+=add;text.push('本次骰上限 +'+add);}}
+ else{if(s.hp){gainHp(p,s.hp);triggerVow(g,p,'mercy');text.push('HP +'+s.hp)}if(s.mp){gainMp(p,s.mp);text.push('MP +'+s.mp)}const add=(s.bonus||(!s.hp&&!s.mp?3*c.lv:0))+modeBonus;if(add){b.buff[b.turn]+=add;text.push('本次骰後固定 +'+add);}}
  combatText(g,p.name+'・'+name+'：'+text.join('、'));}
  else{p.exploreEnergy-=c.lv;if(g.phase==='roll')p.extraSteps+=s.steps;else p.steps+=s.steps;gainHp(p,s.hp||0);gainMp(p,s.mp||0);if(s.hp)triggerVow(g,p,'mercy');outcome(g,p.name+'・'+name+'：探索 +'+s.steps+'步'+(s.hp?'、HP +'+s.hp:'')+(s.mp?'、MP +'+s.mp:''));}return true;}
 
@@ -395,8 +396,8 @@ function battleAction(g,action,c=null){const b=g.battle,p=battleActor(g);if(!b||
  if(action==='card')return cardPlay(g,p,c);
  if(action==='flee'){if(p.npc||b.stage!=='attack'||b.type!=='pvp')return false;if(roll(g)>=4){finishBattle(g,null,p,'flee');return true;}combatText(g,p.name+' 撤退失敗，必須擲攻擊骰');}
  else if(action!=='roll'&&action!=='npc'&&action!=='attack'&&action!=='defend')return false;
- if(b.stage==='attack'){const max=rollMax(g,p,'atk');b.attackMax=max;b.attackRoll=die(g,max);p.itemAtk=0;p.weak=0;p.reasonAttack=0;b.buff[b.turn]=0;b.stage='defense';b.turn=1-b.attacker;combatText(g,p.name+' 攻擊力 '+max+'，擲出 '+b.attackRoll+'，等待防禦');return true;}
- const a=b.fighters[b.attacker],max=rollMax(g,p,'def'),d=die(g,max);b.defenseRoll=d;p.itemDef=0;const damage=Math.max(1,b.attackRoll-d);b.lastDamage=damage;p.hp=Math.max(0,p.hp-damage);if(a.npc&&!p.npc)b.npcHit=true;b.buff[b.turn]=0;b.actions++;b.strikes++;combatText(g,a.name+' 攻擊 '+b.attackRoll+' − '+p.name+' 防禦 '+d+' → '+damage+' 傷害'+(b.attackRoll-d<1?'（最低1）':''));
+ if(b.stage==='attack'){const max=rollMax(g,p,'atk');b.attackMax=max;b.attackRoll=die(g,max)+postRollBonus(g,p,'atk');p.itemAtk=0;p.weak=0;p.reasonAttack=0;b.buff[b.turn]=0;b.stage='defense';b.turn=1-b.attacker;combatText(g,p.name+' 攻擊力 '+max+'，擲出 '+b.attackRoll+'，等待防禦');return true;}
+ const a=b.fighters[b.attacker],max=rollMax(g,p,'def'),d=die(g,max)+postRollBonus(g,p,'def');b.defenseRoll=d;p.itemDef=0;const damage=Math.max(1,b.attackRoll-d);b.lastDamage=damage;p.hp=Math.max(0,p.hp-damage);if(a.npc&&!p.npc)b.npcHit=true;b.buff[b.turn]=0;b.actions++;b.strikes++;combatText(g,a.name+' 攻擊 '+b.attackRoll+' − '+p.name+' 防禦 '+d+' → '+damage+' 傷害'+(b.attackRoll-d<1?'（最低1）':''));
  if(p.hp<=0){finishBattle(g,a,p,'defeat');return true;}
  if(b.strikes>=44){finishBattle(g,null,null,'timeout');return true;}
  b.attacker=1-b.attacker;b.turn=b.attacker;b.stage='attack';if(b.strikes%2===0){b.round++;b.energy=[budget(),budget()];}return true;
@@ -1121,7 +1122,7 @@ function battleRender() {
     $('fighterB').classList.toggle('current', b.turn === 1);
     const k = b.stage === 'attack' ? 'atk' : 'def', max = rollMax(g, p, k);
     $('rollReadout').innerHTML = b.stage === 'defense' ? '<small>攻擊骰</small><b>' + b.attackRoll + '</b><small>等待防禦</small>' : b.lastDamage !== undefined ? '<small>傷害</small><b>' + b.lastDamage + '</b><small>' + b.attackRoll + ' − ' + b.defenseRoll + '</small>' : '<b>⚄</b><small>先攻</small>';
-    $('fightLog').innerHTML = '<b>' + esc(b.last || '先攻：' + b.fighters[b.first].name) + '</b><small>' + (b.stage === 'attack' ? '本次攻擊力 ' + max : '敵方攻擊 ' + b.attackRoll + '；本次防禦力 ' + max) + '</small>';
+    $('fightLog').innerHTML = '<b>' + esc(b.last || '先攻：' + b.fighters[b.first].name) + '</b><small>' + (b.stage === 'attack' ? '攻擊骰 1–' + max + '，骰後 +' + postRollBonus(g,p,k) : '敵方攻擊 ' + b.attackRoll + '；防禦骰 1–' + max + '，骰後 +' + postRollBonus(g,p,k)) + '</small>';
     if (b.effectId !== lastFx) {
         lastFx = b.effectId;
         const target = $(b.turn === 0 ? 'fighterB' : 'fighterA');
@@ -1174,8 +1175,8 @@ function tapDice() {
         cube.classList.remove('tumbling');
         stage.classList.add('result');
         if (value > 0) {
-            setDiceFaces(d.sides, value);
-            $('dicePrompt').textContent = '擲出 ' + value + ' 點';
+            setDiceFaces(Math.max(d.sides,value), value);
+            $('dicePrompt').textContent = '結算 ' + value + ' 點';
         }
         else
             $('dicePrompt').textContent = '擲骰結束';
@@ -1289,11 +1290,11 @@ function travelerAvatar(q,info){
  info=info||travelerProfiles.get(q.i);
  const src=info?.avatar ?? (q.i===0?boot?.avatar:null) ?? q.avatar;
  const valid=typeof src==='string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src);
- const frame=info?info.frame:(q.i===0?boot?.frame:null);
+ const frame=info?.frame ?? (q.i===0?boot?.frame:null);
  const assets=frame==='electronicAvatar'?travelerFrameAssets:[];
  return '<span class="fcTravelerAvatar '+(assets.length?'fcTravelerEquipped':'')+'">'+(assets.length?'<img class="fcTravelerArt" src="'+esc(assets[Math.floor(Date.now()/120)%assets.length])+'" alt="" aria-hidden="true">':'')+'<span class="fcTravelerFace">'+(valid?'<img src="'+esc(src)+'" alt="個人頭像">':'<span aria-hidden="true">'+(!online&&q.i!==0?'🤖':'👤')+'</span>')+'</span></span>';
 }
-if(travelerFrameAssets.length>1)setInterval(()=>{const url=travelerFrameAssets[Math.floor(Date.now()/120)%travelerFrameAssets.length];for(const img of document.querySelectorAll('.fcTravelerArt'))if(img.src!==url)img.src=url;},120);
+if(travelerFrameAssets.length>1)setInterval(()=>{const url=travelerFrameAssets[Math.floor(Date.now()/120)%travelerFrameAssets.length];for(const img of document.querySelectorAll('.fcTravelerArt'))if(img.getAttribute('src')!==url)img.src=url;},120);
 async function refreshTravelerProfiles(){
  if(!online||!bridge?.travelerInfo||travelerRefreshBusy||Date.now()-travelerRefreshAt<30000)return;
  travelerRefreshBusy=true;travelerRefreshAt=Date.now();
@@ -1453,7 +1454,7 @@ function showEvent() {
 }
 function questProgress(name, v, max) { return '<div class="questRow"><b>' + name + '</b><span style="text-align:right;">' + Math.min(v, max) + ' / ' + max + '</span><div class="line"><i style="width:' + clamp(v / max * 100, 0, 100) + '%"></i></div></div>'; }
 function traitMeter(p) { return { fox: '幻力 ' + p.stack + '/' + (p.awake ? 12 : 8), cat: '捨牌連鎖 ' + (p.catPlays % 2) + '/2', slime: '複製 ' + (p.copyUsed ? '已用' : '可用'), rabbit: '電能 ' + p.energy + '/' + (p.awake ? 10 : 6) + ' · ' + (p.mode === 'eco' ? '節能' : '超頻'), deer: '誓約 ' + VOWS[p.vow] + ' · ' + (p.vowDone ? '完成' : '待完成') }[p.pet]; }
-function renderTraitDock(p) { $('traitDock').innerHTML = '<button id="traitShortcut" title="' + esc(PETS[p.pet].trait) + '">' + iconImg('stat-awake', '') + '<span>' + esc(traitMeter(p)) + '</span></button><button id="reasonShortcut" ' + (p.reasonUsed ? 'disabled' : '') + ' title="' + esc(REASONS[p.reason].skill) + '">' + reasonImg(p.reason) + '<span>Lv.' + (p.reasonLevel || 0) + (p.reasonUsed ? ' · 已用' : '') + '</span></button>'; const aff=Object.entries(p.ailments||{}).filter(([k,v])=>v>=g.round).map(([k,v])=>AILMENTS[k]);if(aff.length){const x=document.createElement('button');x.textContent=aff.join('・');x.className='fc178-ailment';x.onclick=showRelics;$('traitDock').append(x);}$('traitShortcut').onclick = showSelf; $('reasonShortcut').onclick = showSelf; }
+function renderTraitDock(p) { $('traitDock').innerHTML = '<button id="traitShortcut" title="' + esc(PETS[p.pet].trait) + '">' + iconImg('stat-awake', '') + '<span>' + esc(traitMeter(p)) + '</span></button><button id="reasonShortcut" ' + (p.reasonUsed ? 'disabled' : '') + ' title="' + esc(REASONS[p.reason].skill) + '">' + reasonImg(p.reason) + '<span>Lv.' + (p.reasonLevel || 0) + (p.reasonUsed ? ' · 已用' : '') + '</span></button>'; const aff=Object.entries(p.ailments||{}).filter(([k,v])=>v>=g.round).map(([k,v])=>AILMENTS[k]);if(aff.length){const x=document.createElement('button');x.textContent=aff.join('・');x.className='fc178-ailment';x.onclick=showRelics;$('traitDock').append(x);}$('traitShortcut').onclick = showSelf; $('reasonShortcut').onclick = showReason187; }
 function renderClueDock(p) {
     const hs = activeHints(g, p), rows = hs.map((h, i) => { const m = measurement(g, p, h), v = m ? (m.lo === m.hi ? m.lo : m.lo + '–' + m.hi) : '？'; return '<div class="clueRow ' + (h.quality === 2 ? 'exact' : 'approx') + '"><span>' + iconImg(h.kind === 'gate' ? 'ann-gate' : h.kind === 'altar' ? 'site-altar' : 'ui-fragment', '') + ' ' + (h.kind === 'gate' ? '終點大門' : h.kind === 'altar' ? '祭壇' : '碎片 ' + (i + 1)) + '</span><b>' + v + '<small>格</small></b></div>'; }).join('');
     $('quest').innerHTML = '<div class="clueTitle">' + iconImg('ui-clue', '') + '<strong>線索簿</strong><span>' + hs.length + '</span></div>' + (hs.length ? '<div class="clueRows ' + (hs.length > 4 ? 'many' : '') + '">' + rows + '</div>' : '<div class="noClue">尚無有效線索</div>');
@@ -1473,6 +1474,12 @@ function traitSummary(p) {
         rabbit: '電能 ' + p.energy + '/' + (p.awake ? 10 : 6) + ' · ' + (p.mode === 'eco' ? '節能模式：MP消耗−2，出牌積蓄電能。' : '超頻模式：出牌消耗電能，骰增益+2。'),
         deer: '森林誓約・' + VOWS[p.vow] + (p.vowDone ? '（已達成）' : '（未達成）') + ' · ' + (p.deerForm === 'grove' ? '綠林形態：防禦+1' : '聖冠形態：攻擊+1') + '。豐饒完成事件獲幣，慈悲防禦或治癒恢復，榮耀攻擊牌強化。'
     }[p.pet];
+}
+function showReason187(){
+ const p=me(g),r=REASONS[p.reason];if(!r||diceBusy||countdownActive)return;
+ const why=p.reasonUsed?'本局已使用':!ownAction(g,p)?'請等待自己的行動輪':remoteBusy?'同步中':'';
+ openModal('reason187','<h2>理由技能・'+esc(r.skill)+'</h2><p>'+esc(r.desc)+'</p><p>每局一次 · Lv.'+(p.reasonLevel||0)+'</p><button id="reason187Use" class="choice gold" '+(why?'disabled':'')+'>'+esc(why||'發動理由技能')+'</button>');
+ const btn=$('reason187Use');if(btn)btn.onclick=()=>{if(useReason(g,p)){closeModal();render();schedule();}};
 }
 function showSelf() {
     const p = me(g), r = REASONS[p.reason];
@@ -1510,7 +1517,8 @@ function supplyIcon(i){return '<span aria-hidden="true" class="fc178-sprite batt
 function showRelics(){const p=me(g);openModal('relics','<h2>'+iconImg('ui-bag','')+' 旅人背包</h2>'+(p.seal?'<div class="sealNotice">祭壇聖印</div>':'')+'<h3>祭壇碎片 '+p.fragments.length+'/'+FRAGMENTS+'</h3><div class="fragmentSlots">'+range(FRAGMENTS).map(i=>'<span class="'+(i<p.fragments.length?'filled':'')+'">'+iconImg('ui-fragment','')+'</span>').join('')+'</div><h3>補給道具</h3><small>每大輪可使用1件補給，自己的探索或戰鬥行動時使用。</small><div class="fc178-supply-grid">'+Object.entries(SUPPLIES).filter(([k])=>p.items[k]>0).map(([k,x])=>'<button class="choice fc178-item" data-use-item="'+k+'" '+(!canUseItem(g,p,k)?'disabled':'')+'>'+supplyIcon(x.icon)+'<span><b>'+esc(x.name)+' ×'+p.items[k]+'</b><small>'+esc(x.desc)+'</small></span></button>').join('')+'</div><h3>負面狀態</h3><p>'+ (Object.entries(p.ailments||{}).filter(([k,v])=>v>=g.round).map(([k,v])=>AILMENTS[k]+' · 剩'+(v-g.round+1)+'輪').join('、')||'無')+'</p><h3>珍寶 '+p.relics.length+'/30</h3>'+p.relics.map(i=>{const r=relicInfo(i);return '<div class="relicRow"><img src="'+relicArt(i)+'" alt=""><div><b>'+esc(r.name)+'</b><small>'+esc(r.desc)+'</small></div></div>';}).join('')+'<p>局內絨幣 '+p.coins+'</p>');document.querySelectorAll('[data-use-item]').forEach(b=>b.onclick=()=>{if(online){closeModal();useItem(g,p,b.dataset.useItem);}else if(useItem(g,p,b.dataset.useItem)){render();showRelics();}});}
 function showHistory() { openModal('history', '<h2>我的旅行紀錄</h2>' + g.logs.filter(x => x.mine).map(x => '<div class="log"><small>第' + x.r + '輪</small> ' + esc(x.text) + '</div>').join('')); }
 function showTutorialIntro() {
-    const pages = [['森林女神', '旅人，歡迎來到暖雪森林。跟著魔獸探索吧，我會在旅途中提醒你。'], ['行動與探索', '觸碰黑金骰子，點亮的相鄰六角格就是能前進的地方。踩到事件會自動觸發。'], ['魔獸的戰鬥', '遇到怪物，攻擊與防禦輪流擲骰。先點卡牌查看技能，再消耗魔力和能量出牌；每次攻擊至少造成1點傷害。'], ['最後的旅程', '找齊三枚碎片才會出現祭壇。擊敗守護獸後供奉碎片、取得聖印。下一大輪終點大門才現世，再跟著距離線索找到它。聖印可以被搶走喔。']];
+    g.training187=true;
+    const pages = [['旅人介面','點上方任何旅人頭像查看資料；右上愛心專門發動理由技能。齒輪可切換全螢幕。'],['理由技能','輪到自己時點愛心，閱讀效果並發動；每局一次。'],['森林女神', '旅人，歡迎來到暖雪森林。跟著魔獸探索吧，我會在旅途中提醒你。'], ['行動與探索', '觸碰黑金骰子，點亮的相鄰六角格就是能前進的地方。踩到事件會自動觸發。'], ['魔獸的戰鬥', '遇到怪物，攻擊與防禦輪流擲骰。先點卡牌查看技能，再消耗魔力和能量出牌；固定增益在擲骰後完整加入，骰到1也不會損失增益。每次攻擊至少造成1點傷害。'], ['最後的旅程', '找齊所需碎片才會出現祭壇。擊敗守護獸後供奉碎片、取得聖印。下一大輪終點大門才現世，再跟著距離線索找到它。聖印可以被搶走喔。']];
     let i = 0;
     function page() { openModal('tutorial', '<div class="tutTalk"><img src="assets/890b75928da028f2821f.webp" onerror="this.hidden=true" alt="森林女神"><div><small>森林女神 · ' + (i + 1) + ' / ' + pages.length + '</small><h2>' + pages[i][0] + '</h2><p>' + pages[i][1] + '</p><button class="choice gold" id="tutNext">' + (i === pages.length - 1 ? '開始實戰' : '繼續') + '</button></div></div>', false); $('tutNext').onclick = () => { if (++i < pages.length)
         page();
@@ -1530,7 +1538,7 @@ function tutorialHint() {
     if (el.hidden)
         return;
     const p = me(g);
-    let msg = p.seal ? (g.gateRound > g.round ? '聖印已取得！結束回合，等待大門現世。' : '沿線索簿尋找終點大門。') : g.battle ? (myBattleTurn() ? '先看手牌技能，出牌增益後擲骰。' : '等待對手行動。') : g.actor !== 0 ? '等待其他旅人行動。' : g.phase === 'roll' ? '點中央骰子決定可以走幾步。' : g.phase === 'move' ? (p.steps > 0 ? '點相鄰亮起的地塊。注意左下線索距離。' : '移動力用完，按結束回合。') : '處理眼前的事件。';
+    let msg = p.seal ? (g.gateRound > g.round ? '聖印已取得！結束回合，等待大門現世。' : '沿線索簿尋找終點大門。') : g.battle ? (myBattleTurn() ? '先出對應卡牌，再擲骰；固定增益會在骰後加入。' : '等待對手行動。') : g.actor !== 0 ? '等待其他旅人行動。' : g.phase === 'roll' ? '點中央骰子決定可以走幾步。' : g.phase === 'move' ? (p.steps > 0 ? '點相鄰亮起的地塊。注意左下線索距離。' : '移動力用完，按結束回合。') : '處理眼前的事件。';
     if (humanBattle()) {
         el.hidden = true;
         const info = $('fightLog');
@@ -1545,7 +1553,7 @@ function tutorialHint() {
         el.textContent = msg;
     }
 }
-function showHelp() { openModal('help', '<h2>永夜探索手冊</h2><p><b>探索：</b>每大輪順序骰，輪到你擲移動骰。未知地塊浮起；點相鄰格前進。踏入尚未完成的事件地塊必須立即觸發事件：魔物直接開戰，其他事件必須選擇處理方式。碎片隱藏到踩中才揭露，集齊3枚後才生成祭壇；未集齊者無法看見或挑戰祭壇。左下角線索簿常駐顯示與目標相隔的格數，初始旅記提供約略距離；事件與商店才會提供精確位置。三枚碎片持有者會全圖發光。全圖公告碎片數。</p><p><b>戰鬥：</b>攻擊方可先配置攻擊牌、行動牌，再從最低1點至當前攻擊力擲骰；防禦方配置防禦牌、行動牌，從最低1點至當前防禦力擲骰。傷害＝max(1,攻擊骰−防禦骰)。雙方各攻一次後算一個戰鬥輪，三種能量各恢復3格。擊敗小怪獲12經驗，精英20、碎片守衛24、首領36、旅人25；戰鬥也獲絨幣及可能的珍寶。</p><p><b>卡牌：</b>出牌消耗MP及對應能量；1/2/3階消耗1/2/3格，同名同階兩張合成，最高3階。行動牌也可在探索使用，每大輪3格。新卡僅來自每大輪+1、事件及商店；上限8張。</p><p><b>成長：</b>50種特殊事件輪流抽取。每5大輪後更換全場效果。升級三選一永久增益，Lv.5 自動取得免費覺醒卡，使用後開啟專屬機制。勝利：集齊3枚碎片後尋找現世祭壇，打倒守護獸、供奉3枚碎片取得聖印。下一大輪遠方出現終點大門，持聖印抵達才獲勝；擊敗聖印持有者可搶走聖印。</p><p>所有模式均不使用語音播報。</p>'); }
+function showHelp() { openModal('help', '<h2>永夜探索手冊</h2><p><b>探索：</b>每大輪順序骰，輪到你擲移動骰。未知地塊浮起；點相鄰格前進。踏入尚未完成的事件地塊必須立即觸發事件：魔物直接開戰，其他事件必須選擇處理方式。碎片隱藏到踩中才揭露，集齊3枚後才生成祭壇；未集齊者無法看見或挑戰祭壇。左下角線索簿常駐顯示與目標相隔的格數，初始旅記提供約略距離；事件與商店才會提供精確位置。三枚碎片持有者會全圖發光。全圖公告碎片數。</p><p><b>戰鬥：</b>攻擊方可先配置攻擊牌、行動牌，再從最低1點至當前攻擊力擲骰；防禦方配置防禦牌、行動牌，從最低1點至當前防禦力擲骰。固定增益在骰後加入；傷害＝max(1,最終攻擊−最終防禦)。雙方各攻一次後算一個戰鬥輪，三種能量各恢復3格。擊敗小怪獲12經驗，精英20、碎片守衛24、首領36、旅人25；戰鬥也獲絨幣及可能的珍寶。</p><p><b>卡牌：</b>出牌消耗MP及對應能量；1/2/3階消耗1/2/3格，同名同階兩張合成，最高3階。行動牌也可在探索使用，每大輪3格。新卡僅來自每大輪+1、事件及商店；上限8張。</p><p><b>成長：</b>50種特殊事件輪流抽取。每5大輪後更換全場效果。升級三選一永久增益，Lv.5 自動取得免費覺醒卡，使用後開啟專屬機制。勝利：集齊3枚碎片後尋找現世祭壇，打倒守護獸、供奉3枚碎片取得聖印。下一大輪遠方出現終點大門，持聖印抵達才獲勝；擊敗聖印持有者可搶走聖印。</p><p>所有模式均不使用語音播報。</p>'); }
 function showExitConfirm() {
     if (!bridge)
         return;
@@ -1591,13 +1599,14 @@ function showExitConfirm() {
 }
 function showSettings() { if (bridge) {
     const cfg = { music: .35, sfx: .65, pet: true, ...bridge.audioConfig?.() };
-    openModal('settings', '<h2>祕境設定</h2><div class="gameAudioSettings"><label>背景音樂 <b id="gameMusicRead">' + Math.round(cfg.music * 100) + '%</b><input id="gameMusic" type="range" min="0" max="100" value="' + Math.round(cfg.music * 100) + '"></label><label>遊戲音效 <b id="gameSfxRead">' + Math.round(cfg.sfx * 100) + '%</b><input id="gameSfx" type="range" min="0" max="100" value="' + Math.round(cfg.sfx * 100) + '"></label><label><input id="gamePetSound" type="checkbox" ' + (cfg.pet ? 'checked' : '') + '> 摸摸聲</label></div><button class="choice" id="backHub">返回大廳</button>');
+    openModal('settings', '<h2>祕境設定</h2><button class="choice" id="fcFull187">切換全螢幕</button><div class="gameAudioSettings"><label>背景音樂 <b id="gameMusicRead">' + Math.round(cfg.music * 100) + '%</b><input id="gameMusic" type="range" min="0" max="100" value="' + Math.round(cfg.music * 100) + '"></label><label>遊戲音效 <b id="gameSfxRead">' + Math.round(cfg.sfx * 100) + '%</b><input id="gameSfx" type="range" min="0" max="100" value="' + Math.round(cfg.sfx * 100) + '"></label><label><input id="gamePetSound" type="checkbox" ' + (cfg.pet ? 'checked' : '') + '> 摸摸聲</label></div><button class="choice" id="backHub">返回大廳</button>');
+    $('fcFull187').onclick=()=>window.FCFull187?.();
     for (const [id, key] of [['gameMusic', 'music'], ['gameSfx', 'sfx']])
         $(id).oninput = e => { bridge.audioSet?.(key, +e.target.value / 100); $(id + 'Read').textContent = e.target.value + '%'; };
     $('gamePetSound').onchange = e => bridge.audioSet?.('pet', e.target.checked);
     $('backHub').onclick = showExitConfirm;
     return;
-} openModal('settings', '<h2>旅程設定</h2><div class="field">人數<select id="setN"><option value="2" ' + (settingsN === 2 ? 'selected' : '') + '>雙人・331格</option><option value="3" ' + (settingsN === 3 ? 'selected' : '') + '>三人・469格</option></select></div><div class="field">魔獸<select id="setPet">' + Object.entries(PETS).map(([k, p]) => '<option value="' + k + '" ' + (settingsPet === k ? 'selected' : '') + '>' + p.species + '</option>').join('') + '</select></div><div class="field">心契<select id="setReason">' + Object.entries(REASONS).map(([k, r]) => '<option value="' + k + '" ' + (settingsReason === k ? 'selected' : '') + '>' + r.name + '</option>').join('') + '</select></div><div class="field">背景<select id="setTheme"><option value="wood" ' + (theme === 'wood' ? 'selected' : '') + '>森林木樁（預設）</option><option value="snow" ' + (theme === 'snow' ? 'selected' : '') + '>暖雪森林</option></select></div><button id="newGame" class="choice gold">重新開始冒險<small>更換人數或魔獸會重開一場</small></button>'); $('setN').onchange = () => settingsN = +$('setN').value; $('setPet').onchange = () => settingsPet = $('setPet').value; $('setReason').onchange = () => settingsReason = $('setReason').value; $('setTheme').onchange = () => { theme = $('setTheme').value; setWallpaper(); }; $('newGame').onclick = () => reset(); }
+} openModal('settings', '<h2>旅程設定</h2><button class="choice" id="fcFull187">切換全螢幕</button><div class="field">人數<select id="setN"><option value="2" ' + (settingsN === 2 ? 'selected' : '') + '>雙人・331格</option><option value="3" ' + (settingsN === 3 ? 'selected' : '') + '>三人・469格</option></select></div><div class="field">魔獸<select id="setPet">' + Object.entries(PETS).map(([k, p]) => '<option value="' + k + '" ' + (settingsPet === k ? 'selected' : '') + '>' + p.species + '</option>').join('') + '</select></div><div class="field">心契<select id="setReason">' + Object.entries(REASONS).map(([k, r]) => '<option value="' + k + '" ' + (settingsReason === k ? 'selected' : '') + '>' + r.name + '</option>').join('') + '</select></div><div class="field">背景<select id="setTheme"><option value="wood" ' + (theme === 'wood' ? 'selected' : '') + '>森林木樁（預設）</option><option value="snow" ' + (theme === 'snow' ? 'selected' : '') + '>暖雪森林</option></select></div><button id="newGame" class="choice gold">重新開始冒險<small>更換人數或魔獸會重開一場</small></button>'); $('fcFull187').onclick=()=>window.FCFull187?.(); $('setN').onchange = () => settingsN = +$('setN').value; $('setPet').onchange = () => settingsPet = $('setPet').value; $('setReason').onchange = () => settingsReason = $('setReason').value; $('setTheme').onchange = () => { theme = $('setTheme').value; setWallpaper(); }; $('newGame').onclick = () => reset(); }
 function receiptHtml() { if (!online && g.finished && boot?.mode !== 'tutorial') {
     const a = matchAwards(g).find(x => x.seat === 0);
     return '<div class="receipt">熟練度 +' + (a?.mastery || 0) + ' · 人機練習</div>';
@@ -1607,7 +1616,7 @@ function showResult() { if (!g.finished)
 $('publicFeed').onclick = () => openModal('public', '<h2>全圖公告</h2>' + g.broadcasts.map(x => '<div class="log">' + iconImg(announcementArt(x.text), '', 'historyIcon') + ' <small>第' + x.r + '輪</small> ' + esc(x.text) + '</div>').join(''));
 $('fieldLabel').onclick = () => openModal('field', '<h2>場地事件</h2><p>' + esc(g.field ? g.field.name + '：' + g.field.desc : '第6大輪開始前，沒有特殊場地效果。') + '</p>');
 $('self').onclick = showSelf;
-$('skills').onclick = showSelf;
+$('skills').onclick = showReason187;
 $('talkQuick').onclick = () => petReact('talk');
 $('relics').onclick = showRelics;
 $('help').onclick = showHelp;
@@ -1756,7 +1765,7 @@ async function remoteSend(op, payload = {}) {
         }
         if (['move', 'event', 'reason', 'trait', 'item', 'pass'].includes(op))
             playSound(['reason', 'trait'].includes(op) ? 'play' : 'click');
-        if (op === 'reason' && modalName === 'self')
+        if (op === 'reason' && ['self','reason187'].includes(modalName))
             closeModal();
         if (op === 'trait' && modalName === 'self')
             showSelf();
@@ -1789,8 +1798,8 @@ async function remoteDice() {
         cube.classList.remove('tumbling');
         stage.classList.add('result');
         if (res.ok && Number.isFinite(res.value)) {
-            setDiceFaces(d.sides, res.value);
-            $('dicePrompt').textContent = '擲出 ' + res.value + ' 點';
+            setDiceFaces(Math.max(d.sides,res.value), res.value);
+            $('dicePrompt').textContent = '結算 ' + res.value + ' 點';
         }
         else
             $('dicePrompt').textContent = res.error || '同步中';
