@@ -126,7 +126,7 @@
         boot = { ...makeConfig(m, n, r), room: serverRoom };
         frameWrap.hidden = false;
         window.FluffyAudio?.setExploreScene?.('explore');
-        frameWrap.innerHTML = '<iframe id="exFrame" title="絨語祕境・永夜祕境對局" src="explore.html?v=0.17.5-namefix" allow="fullscreen"></iframe>';
+        frameWrap.innerHTML = '<iframe id="exFrame" title="絨語祕境・永夜祕境對局" src="explore.html?v=' + encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content || '0.17.9') + '" allow="fullscreen"></iframe>';
         frameWrap.dataset.mode = m;
         try {
             window.FluffyAudio?.effect?.("click");
@@ -618,7 +618,7 @@
         readInfo().catch(() => { }); }, 1200); return v; };
     const oldLogin = showLogin;
     showLogin = function () { stopWatch(); active = false; room = null; lastInfo = null; lastInfoOwner = null; treeEpoch++; growthQueue = []; el.hidden = true; window.FCChat?.close(); frameWrap.hidden = true; frameWrap.innerHTML = ""; boot = null; window.FluffyAudio?.setExploreScene?.(null); return oldLogin(); };
-    document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x => x.textContent = "永夜祕境 · V0.17.5");
+    document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x => x.textContent = "永夜祕境 · V" + (document.querySelector('meta[name="fc-version"]')?.content || "0.17.9"));
     document.title = "絨語祕境｜永夜祕境";
     document.querySelectorAll("button").forEach(b => { if (/殘局挑戰/.test(b.textContent) && b.id !== "fcTrialButton")
         b.hidden = true; });
