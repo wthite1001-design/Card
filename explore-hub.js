@@ -44,7 +44,7 @@ function validProfile(){if(!activeAccount)return false;if(!profile.talent||profi
 function makeConfig(m,n,r){return {mode:m,n,pet:r,adult:adult(r),reason:profile.talent||"free",reasonLevel:skillLevel(),name:profile.name};}
 function launch(m,n,r,serverRoom=null){
  stopWatch();el.hidden=true;closeModal();boot={...makeConfig(m,n,r),room:serverRoom};
- frameWrap.hidden=false;frameWrap.innerHTML='<iframe id="exFrame" title="絨語牌・永夜祕境對局" src="explore.html?v=0.17.0" allow="fullscreen"></iframe>';
+ frameWrap.hidden=false;frameWrap.innerHTML='<iframe id="exFrame" title="絨語牌・永夜祕境對局" src="explore.html?v=0.17.0-split1" allow="fullscreen"></iframe>';
  frameWrap.dataset.mode=m;try{window.FluffyAudio?.effect?.("click");}catch{}
 }
 window.FCExploreBridge={
