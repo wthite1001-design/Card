@@ -317,3 +317,6 @@ body.inBattle #shardSupply{display:none}
 #quest.clueDock,#tileHint{bottom:calc(var(--peek) + var(--rad) + 32px)}
 body.inBattle #traitDock{bottom:calc(var(--peek) + var(--rad) - 12px);left:6px}
 @media(orientation:landscape) and (max-height:550px){#traitDock{bottom:calc(var(--peek) + 52px)}#quest.clueDock,#tileHint{bottom:calc(var(--peek) + 82px)}body.inBattle #traitDock{bottom:calc(var(--peek) + 28px)}}
+
+/* Original forest stump is the default full-bleed table. */
+body[data-theme="wood"] #wallpaper{object-fit:cover}
