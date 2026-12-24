@@ -89,3 +89,43 @@
  #dialog #fcBlessingPage .fc-goddess-prize img{height:64px!important}
  #fcBlessingPage #fcTipPay{min-height:42px}
 }
+
+/* Reason tree: five original branches, four independently selectable nodes each. */
+#modal:not(.hidden):has(#fcReasonTreePage) #dialog{width:min(calc(100% - 16px),1140px)!important;max-width:1140px!important;max-height:calc(var(--fc-h,100dvh) - 14px)!important;padding:12px!important;overflow:auto!important}
+#fcReasonTreePage{display:flex;flex-direction:column;gap:10px;min-width:0}
+#fcReasonTreePage .fc-reason-summary{display:grid;grid-template-columns:minmax(0,2.8fr) repeat(3,minmax(60px,1fr));align-items:stretch;gap:7px}
+#fcReasonTreePage .fc-reason-identity{display:flex;align-items:center;gap:10px;min-width:0;border:1px solid #b89a69;border-radius:13px;padding:5px 8px;background:#25273e}
+#fcReasonTreePage .fc-reason-identity img{width:55px;height:55px;object-fit:contain;flex:none}
+#fcReasonTreePage .fc-reason-identity h3{font-size:16px;line-height:1.3;margin:0;color:#ffe2a1!important}
+#fcReasonTreePage .fc-reason-identity p{font-size:12px;line-height:1.3;margin:3px 0 0}
+#fcReasonTreePage .fc-reason-num{display:grid;place-content:center;gap:3px;text-align:center;padding:7px 3px;border:1px solid #8d7e9e;border-radius:12px;background:#25243b}
+#fcReasonTreePage .fc-reason-num strong{font-size:23px;font-weight:800;color:#ffe1a1!important;line-height:1}
+#fcReasonTreePage .fc-reason-num small{font-size:11px;white-space:normal}
+#fcReasonTreePage .fc-reason-branches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#fcReasonTreePage .fc-reason-branch{min-width:0;border:1px solid #8c7699;background:#1c2034;border-radius:14px;padding:7px 6px}
+#fcReasonTreePage .fc-reason-branch h3{margin:0 0 7px;text-align:center;color:#ffe1a6!important;font-size:14px;letter-spacing:.02em}
+#fcReasonTreePage .fc-reason-nodes{position:relative;display:flex;flex-direction:column;gap:7px}
+#fcReasonTreePage .fc-reason-nodes::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#bfa97688;pointer-events:none}
+#dialog #fcReasonTreePage .fc-rnode{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;width:100%;min-height:76px;gap:4px;padding:7px 6px!important;border:1px solid #76678e!important;border-radius:9px!important;background:linear-gradient(145deg,#302a45,#24273d)!important;color:#fff1df!important;opacity:1!important}
+#dialog #fcReasonTreePage .fc-rnode strong{font-size:14px;line-height:1.2;color:#fff4db!important}
+#dialog #fcReasonTreePage .fc-rnode small{font-size:12px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;color:#eadbcc!important}
+#dialog #fcReasonTreePage .fc-rnode span{font-size:11px;line-height:1.2;align-self:flex-end;margin-top:auto;color:#bdb0c9}
+#dialog #fcReasonTreePage .fc-rnode.ready{border-color:#ddbf83!important;background:linear-gradient(135deg,#51434a,#2b3c42)!important}
+#dialog #fcReasonTreePage .fc-rnode.ready span{color:#f1da9d}
+#dialog #fcReasonTreePage .fc-rnode.lit{border-color:#e2c282!important;background:linear-gradient(145deg,#6b5334,#30394b)!important;box-shadow:inset 0 0 12px #d7b36b25}
+#dialog #fcReasonTreePage .fc-rnode.lit span{color:#ffe0a4;font-weight:800}
+#fcReasonTreePage .fc-reason-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px;border:1px solid #b19a76;border-radius:12px;background:#29273c}
+#fcReasonTreePage .fc-reason-cost{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px;font-size:13px}
+#fcReasonTreePage .fc-reason-cost small{flex-basis:100%;font-size:11px}
+#fcReasonTreePage .fc-reason-actions button{min-height:36px;white-space:nowrap;padding:5px 9px;font-size:13px}
+#fcReasonTreePage .fc-reason-note{margin:0;color:#d2c8c1!important;line-height:1.4;font-size:11px}
+html.fc-compact #modal:not(.hidden):has(#fcReasonTreePage) #dialog{padding:8px!important}
+html.fc-compact #fcReasonTreePage{gap:6px}
+html.fc-compact #fcReasonTreePage .fc-reason-identity img{width:43px;height:43px}
+html.fc-compact #fcReasonTreePage .fc-reason-identity h3{font-size:13px}
+html.fc-compact #fcReasonTreePage .fc-reason-branch{padding:4px}
+html.fc-compact #fcReasonTreePage .fc-reason-branch h3{font-size:12px}
+html.fc-compact #dialog #fcReasonTreePage .fc-rnode{min-height:70px;padding:5px 4px!important;gap:3px}
+html.fc-compact #dialog #fcReasonTreePage .fc-rnode strong{font-size:12px}
+html.fc-compact #dialog #fcReasonTreePage .fc-rnode small{font-size:11px}
+html.fc-tiny #fcReasonTreePage .fc-reason-branches{grid-template-columns:repeat(3,minmax(0,1fr))}
