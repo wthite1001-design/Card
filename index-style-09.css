@@ -1,0 +1,10 @@
+#fcUpdateBanner[hidden]{display:none!important}
+#fcUpdateBanner{box-sizing:border-box;position:fixed;z-index:18000;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),540px);border:1px solid #d1bc75;border-radius:15px;padding:13px 15px;background:linear-gradient(120deg,#fff7e0,#edf4df);color:#34482c;box-shadow:0 5px 24px #243b2950;display:flex;align-items:center;gap:12px;text-align:left}
+#fcUpdateBanner .fc-update-text{flex:1;min-width:0}
+#fcUpdateBanner strong{display:block;color:#33532f;font-size:15px;line-height:1.35}
+#fcUpdateBanner p{font-size:12px;line-height:1.5;margin:4px 0 0;color:#4e6744;overflow-wrap:anywhere}
+#fcUpdateBanner .fc-update-actions{display:flex;gap:6px;flex-shrink:0}
+#fcUpdateBanner button{font:inherit;font-size:13px;white-space:nowrap;min-height:37px;padding:8px 12px;border:1px solid #b8b68d;border-radius:9px;color:#3e5937;background:#faf7e7}
+#fcUpdateBanner #fcUpdateReload{background:#466944;color:#fff9e3;border-color:#466944;font-weight:700}
+#fcUpdateBanner button:disabled{opacity:.55}
+@media(max-width:480px){#fcUpdateBanner{flex-wrap:wrap;gap:8px}#fcUpdateBanner .fc-update-text{flex-basis:100%}#fcUpdateBanner .fc-update-actions{width:100%}#fcUpdateBanner button{flex:1}}

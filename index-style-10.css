@@ -1,0 +1,38 @@
+
+/* Match the light goddess panels with high-contrast, explicit foreground colors. */
+#dialog .fc-tip-head{background:linear-gradient(120deg,#f0f6dc,#fff8e3);color:#244322}
+#dialog .fc-tip-head h2,#dialog .fc-tip-head strong{color:#244322!important;text-shadow:none!important}
+#dialog .fc-tip-head p{color:#31472a!important}
+#dialog .fc-goddess-prize{color:#2f4126;background:#fff7e4}
+#dialog .fc-goddess-prize strong{color:#283c22!important;text-shadow:none!important;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+#dialog .fc-goddess-prize small{color:#426139!important;font-weight:600}
+#dialog .fc-tip-meta,#dialog .fc-tip-meta strong,#dialog .fc-tip-meta span{color:#f7e5ae!important;font-weight:600}
+#dialog .fc-ach-row{color:#293e23;background:#fff8e5}
+#dialog .fc-ach-row strong{color:#293e23!important;text-shadow:none!important}
+#dialog .fc-ach-row small{color:#3e5335!important}
+#dialog .fc-ach-row.claimed{opacity:1;background:#e5e9d5}
+#dialog .fc-ach-row button:not(.primary){color:#304426;background:#e9ebd5;border-color:#a9b48f}
+#dialog .fc-ach-row button:disabled{opacity:.85;color:#53604b;background:#e5e6d6}
+#dialog .fc-goddess-prob td{color:#fff1cd!important}
+#battle #priority #fcBattleTip{flex:none;font-size:12px;line-height:1.2;padding:7px 8px;min-height:34px;max-width:102px;white-space:normal;background:linear-gradient(130deg,#ffe4ab,#d6b46b);color:#423014!important;border:1px solid #a98c4e;border-radius:9px;font-weight:700}
+#battle #priority #fcBattleTip.armed{background:#426942;color:#fff9e8!important;border-color:#2b542f}
+#battle #priority #fcBattleTip:disabled{opacity:.65}
+#fcAdminQuick[hidden],#fcAdminPermission[hidden]{display:none!important}
+#home .fc-social-quick #fcAdminQuick{grid-column:1/-1;background:linear-gradient(135deg,#795c32,#422e1d);min-height:36px}
+#home .fc-social-quick #fcAdminQuick strong{color:#fff1cb}
+@media(max-width:420px){#dialog .fc-goddess-prize strong{font-size:12px}#battle #priority #fcBattleTip{font-size:11px;padding:5px 6px;max-width:86px}}
+@media(max-height:430px) and (orientation:landscape){#battle #priority #fcBattleTip{font-size:11px;min-height:26px;padding:4px 6px}}
+
+
+
+.fc-app-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;margin:8px 0 3px}
+.fc-app-actions button{font-size:12px;padding:7px 11px;color:#fff2ce;border:1px solid #dcc18b;background:#3e3528ed}
+.fc-app-actions button[data-fc-install]{background:linear-gradient(#f4dc9f,#cfa967);color:#3a2c19;font-weight:800}
+.fc-app-nudge{font-size:12px;color:#fff2cb;text-align:right;margin:4px 0}
+[data-fc-install][hidden],[data-fc-fullscreen][hidden],#fcInstallPanel[hidden],.fc-app-nudge[hidden]{display:none!important}
+.fc-app-actions:not(:has(button:not([hidden]))){display:none}
+#fcInstallPanel{position:fixed;z-index:2147483647;inset:0;padding:20px;display:grid;place-items:center;background:#1f160fba}
+#fcInstallPanel .fc-install-card{width:min(100%,410px);max-height:85dvh;overflow:auto;padding:20px;border:1px solid #e6c68c;border-radius:20px;background:#30271f;color:#fff2df;box-shadow:0 14px 45px #0009;display:grid;gap:12px}
+#fcInstallPanel p{line-height:1.65;overflow-wrap:anywhere}
+#fcInstallPanel button{width:100%;min-height:42px}
+:fullscreen{background-color:#493824}

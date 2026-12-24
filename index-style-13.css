@@ -1,0 +1,120 @@
+/* V0.16.3 — quiet forest and readable sign-in surfaces. */
+:root{--lobby-forest:url("../assets/forest-calm.png")}
+#loginScreen,#home.home{
+ background-image:var(--lobby-forest)!important;
+ background-color:#9ba983!important;
+ background-size:cover!important;
+ background-position:center center!important;
+}
+#loginScreen .login-art{
+ overflow:visible;
+}
+#loginScreen #loginPets{
+ box-sizing:border-box;
+ padding:12px 8px 6px;
+ gap:4px;
+ border-radius:20px;
+ border:1px solid rgba(255,255,255,.94);
+ background:linear-gradient(180deg,rgba(255,255,251,.94),rgba(249,247,238,.86));
+ box-shadow:0 10px 26px rgba(38,56,32,.16);
+ overflow:hidden;
+}
+#loginScreen #loginPets img{
+ object-fit:contain;
+ object-position:center bottom;
+ filter:drop-shadow(0 3px 4px rgba(58,52,47,.18));
+}
+#loginScreen .login-panel{
+ color:#303b2c!important;
+ background:rgba(255,255,248,.96)!important;
+ border:1px solid rgba(255,255,255,.98)!important;
+ border-radius:20px;
+ box-shadow:0 10px 30px rgba(38,54,31,.23);
+}
+#loginScreen .login-panel h2{
+ color:#30482c!important;
+ text-shadow:none!important;
+}
+#loginScreen .login-panel label,
+#loginScreen .login-panel p,
+#loginScreen .login-panel small{
+ color:#46503e!important;
+ text-shadow:none!important;
+}
+#loginScreen .login-panel #loginError{
+ color:#a02b2b!important;
+ font-weight:700;
+}
+#loginScreen .login-panel input:not([type=checkbox]){
+ color:#303b2c!important;
+ background:#fffefa!important;
+ border-color:#b8c2aa!important;
+}
+#loginScreen .login-panel input::placeholder{
+ color:#777f70!important;
+}
+#loginScreen .login-panel #fcGoogleLogin{
+ background:linear-gradient(180deg,#fff3cb,#ebd497)!important;
+ color:#3b3424!important;
+ border-color:#c9ad66!important;
+ box-shadow:0 2px 7px #5c4b2522!important;
+ text-shadow:none!important;
+}
+#loginScreen .login-panel #guestLogin{
+ background:#45633e!important;
+ color:#fffdf7!important;
+ border-color:#37522f!important;
+ text-shadow:none!important;
+}
+#loginScreen .login-panel [data-fc-install]{
+ background:#f6f8ef!important;
+ color:#354c31!important;
+ border-color:#b2c4a5!important;
+ text-shadow:none!important;
+}
+#loginScreen .login-art small,
+#loginScreen .login-art p,
+#home .lobby-brand small{
+ color:#31462e!important;
+ background:rgba(255,255,246,.90)!important;
+ text-shadow:none!important;
+}
+#loginScreen .login-art h1,#home .lobby-brand h1{
+ color:#fffdf4!important;
+ text-shadow:0 2px 3px #2c492a,0 0 10px #2c492a,0 0 16px #2c492a!important;
+}
+@media(min-width:880px){
+ #loginScreen #loginPets{
+  padding:18px 14px 8px;
+  gap:8px;
+  border-radius:24px;
+ }
+}
+@media(max-width:420px){
+ #loginScreen #loginPets{
+  padding:8px 4px 4px;
+  gap:2px;
+  border-radius:16px;
+ }
+ #loginScreen .login-panel{
+  border-radius:16px;
+ }
+}
+
+
+#fcQueuePractice[hidden]{display:none!important}#fcQueuePractice{background:#ececcf!important;color:#2e4229!important;width:100%;min-height:44px!important;font-weight:700}#fcQueueStatus{color:#fff5d9;font-size:14px!important;line-height:1.45}
+
+
+#battle.fc-casual:not(.fc-casual-basic) #bidAdd:not(.hidden){display:block!important;min-height:44px;background:#f4e6bf!important;color:#493b29!important;font-size:15px!important}
+#battle .fc-tier:not(:disabled){background:#f4e6bf!important;color:#493b29!important;border-color:#bca16b!important}
+#battle .fc-metric{background:#fff7e8!important;color:#46523a!important;border:1px solid #d8c7a4!important;border-radius:18px!important;padding:4px 5px!important;min-height:0!important}
+#battle .fc-metric span{font-size:14px!important;color:#46523a!important}#battle .fc-metric b{font-size:21px!important;color:#60472e!important}#battle .fc-metric small{display:none!important}
+#battle .fc-my-extra{background:#e7edda!important;color:#40543b!important;border-radius:14px!important;font-size:14px!important}
+#battle .fc-hand-heading{background:#f3e8d2!important;color:#46523a!important;font-size:14px!important}#battle .fc-hand-heading span:last-child{font-size:13px!important}
+#battle #hand{display:flex!important;justify-content:safe center!important;gap:0!important;padding:8px 12px!important;overflow-x:auto!important}#battle #hand .handcard{flex:0 0 var(--cw)!important;position:relative;transform:rotate(-2deg);margin-right:clamp(-32px,-3vw,-12px)!important}#battle #hand .handcard:last-child{margin-right:0!important}#battle #hand .handcard:focus-visible{z-index:5;transform:translateY(-5px)}
+
+
+
+#battle.fc-casual:not(.fc-casual-basic) #bidButton.fc-target{display:block!important}
+#battle.fc-casual #reason{display:inline-flex!important;opacity:1!important;min-height:36px!important}
+#battle .fc-metrics{gap:4px!important}#battle .fc-metric{padding:3px 4px!important}#battle .fc-metric b{font-size:19px!important}#battle .fc-metric span{font-size:14px!important}

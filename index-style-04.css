@@ -1,0 +1,9 @@
+
+.fc-online-code{text-align:center;border:1px solid #c9aa72;border-radius:14px;padding:12px;display:grid;gap:5px;background:#fff6dd;color:#704b2a}
+.fc-online-code strong{font:800 29px/1.4 monospace;letter-spacing:3px}
+.fc-online-status{text-align:center;font-size:13px;margin:6px 0}
+.fc-online-members{display:grid;gap:7px;margin:8px 0}
+.fc-online-member{display:flex;align-items:center;gap:10px;min-height:58px;padding:7px;border:1px solid #c9aa72;border-radius:10px}
+.fc-online-member img{width:52px;height:52px;object-fit:contain}.fc-online-member strong,.fc-online-member small{display:block}
+.fc-online-member.empty{justify-content:center;opacity:.6;font-size:13px}
+#fcJoinCode{text-transform:uppercase;letter-spacing:2px}

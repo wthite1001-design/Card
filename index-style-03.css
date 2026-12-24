@@ -1,0 +1,12 @@
+/* V0.14.3 additions: existing game aesthetics preserved. */
+#accountForm,#accountList,#continueAccount{display:none!important}
+#fcGoogleLogin{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px}
+#fcGoogleLogin span{font-size:20px;font-weight:900}
+#fcCloudStatus{display:block;font-size:11px;line-height:1.35;text-align:center;color:inherit;overflow-wrap:anywhere}
+#fcCloudStatus:empty{display:none}
+#fcTrialButton{width:100%;min-height:46px}
+.fc-trial-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fc-trial-grid button{padding:7px 2px;min-width:0;line-height:1.4}
+.fc-trial-grid small{display:block;color:#b6892e;letter-spacing:-1px}
+#fcTrialButton small{display:block;font-size:11px;opacity:.8}
+#fcCloudAdmin[hidden]{display:none!important}

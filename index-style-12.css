@@ -1,0 +1,194 @@
+/* V0.16.3: the board, actions and hand are separate layout regions. */
+#battle:not(.hidden){display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:7px!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:8px max(10px,calc((100vw - 1500px)/2)) max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box}
+#battle .topbar{display:flex!important;flex:0 0 auto!important;align-items:center;justify-content:space-between;gap:5px;min-height:38px}
+#battle .topbar button{padding:7px 10px;min-height:35px;font-size:14px}
+#battle .topbar .round{font-size:clamp(14px,2vw,20px);white-space:normal}
+#battle #priority{flex:0 0 auto;min-height:0;padding:4px 8px}
+#battle #priority.fc-dealer{gap:7px}
+#battle #priority .fc-dealer-meta{font-size:12px}
+#battle #priority .fc-dealer-voice{font-size:13px}
+#battle #opponentSeats{flex:0 0 auto!important;min-height:0;gap:6px}
+#battle #opponentSeats .seatcard{min-height:0;grid-template-columns:minmax(50px,0.48fr) minmax(0,1fr)!important;gap:7px!important;padding:5px 8px!important}
+#battle #opponentSeats .fc-seat-pet img{height:clamp(35px,7vh,64px)!important;width:100%;max-width:110px}
+#battle #opponentSeats .fc-seat-name{font-size:clamp(12px,1.1vw,16px)!important;white-space:normal;overflow-wrap:anywhere}
+#battle .fc-rival-title{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+#battle .fc-rival-title strong{font-size:clamp(12px,1.2vw,16px)!important}
+#battle .fc-rival-state{background:#5b465e;color:#fff7dc!important;border-radius:5px;font-size:11px;padding:2px 5px;white-space:nowrap}
+#battle .fc-rival-numbers{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-top:1px;color:#3e2b21;font-size:clamp(12px,1.1vw,15px);font-weight:600}
+#battle .fc-rival-numbers b{font-size:clamp(16px,1.7vw,23px)!important;font-weight:800}
+#battle #opponentSeats .fc-seat-stats small{font-size:clamp(10px,1vw,13px)!important}
+#battle .playboard{display:grid!important;position:relative!important;z-index:0!important;flex:1 1 0!important;min-height:165px!important;max-height:none!important;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.65fr) minmax(0,.85fr)!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:'mp tr dice recent'!important;align-items:center!important;gap:8px!important;padding:3px 10px!important;overflow:hidden!important}
+#battle .playboard>*{min-width:0!important;min-height:0!important}
+#battle #minePet{grid-area:mp!important;position:relative!important;align-self:stretch!important;justify-self:stretch!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+#battle #minePet iframe{max-height:100%}
+#battle .treasure{grid-area:tr!important;position:relative!important;min-height:0!important;max-height:100%!important;width:100%!important;justify-content:center!important;gap:4px!important;padding:0!important;overflow:hidden!important}
+#battle .treasure .center-high{max-width:100%;padding:4px 12px!important;flex:none!important}
+#battle .center-high span{font-size:clamp(12px,1.4vw,17px)!important}
+#battle .center-high b{font-size:clamp(27px,3vw,42px)!important}
+#battle .center-high em{font-size:clamp(11px,1vw,14px)!important}
+#battle .treasure img{display:block;flex:1 1 auto!important;min-height:32px!important;height:auto!important;max-height:min(145px,23vh)!important;width:min(100%,175px)!important;object-fit:contain}
+#battle .treasure strong{font-size:clamp(14px,1.5vw,21px)!important;line-height:1.2;flex:0 0 auto}
+#battle .treasure small{font-size:clamp(11px,1.15vw,15px)!important;line-height:1.25!important;max-width:100%!important;white-space:normal!important;color:#35231a!important;background:#fff4dfed!important;padding:3px 6px!important;border-radius:6px;max-height:none!important;overflow:visible!important}
+#battle .treasure small.fc-no-extra{display:none}
+#battle .dice{grid-area:dice!important;align-self:center!important;justify-self:center!important;max-width:100%!important}
+#fcDiceHelp{display:grid!important;gap:4px;justify-items:center;padding:7px 8px!important;min-height:0;max-width:100%;background:#49384fe8!important;color:#fff5dc!important;border:1px solid #e1c797!important;border-radius:12px;white-space:normal;font-size:13px}
+#fcDiceHelp>span:first-child{font-size:clamp(13px,1.3vw,17px);font-weight:800}
+#battle #fcDiceHelp .diceface{width:clamp(34px,4vw,56px)!important;height:clamp(34px,4vw,56px)!important;font-size:clamp(20px,2.8vw,34px)!important}
+#battle #fcDiceEffect{background:none!important;color:#fff8e8!important;font-size:clamp(11px,1.1vw,14px)!important;line-height:1.25;white-space:normal}
+#fcDiceHelp .fc-dice-help-label{font-size:11px;color:#f8d999}
+#battle .recent{grid-area:recent!important;align-self:center!important;justify-self:center!important;gap:3px!important;min-height:0!important;max-width:100%!important;max-height:100%!important}
+#battle .recent-face{width:clamp(48px,6.5vw,94px)!important;max-height:115px!important}
+#battle .recent-label,#battle .recent-result,#battle #playedBtn{font-size:clamp(11px,1.1vw,14px)!important;line-height:1.25}
+#battle #playedBtn{min-height:26px;padding:3px 7px}
+#battle #fcActionDock{position:relative!important;isolation:isolate!important;z-index:20!important;flex:0 0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(245px,.6fr)!important;grid-template-areas:'stats stats' 'prompt skills' 'bids bids'!important;align-items:center!important;gap:5px 9px!important;background:#3d2d46f7!important;border:1px solid #e7c78ac9!important;border-radius:13px!important;padding:8px!important;min-width:0!important;overflow:visible!important}
+#battle #mineStatus{grid-area:stats!important;position:static!important;inset:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:start!important;gap:5px!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;background:transparent!important;color:#fff8e8!important;border:0!important;padding:0!important;pointer-events:auto!important;z-index:auto!important;box-shadow:none!important}
+#battle .fc-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#battle .fc-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:1px 7px;padding:6px 10px;border-radius:8px;background:#5d4966;color:#fff9ed;border:1px solid #bfa4c7;min-width:0;line-height:1.1}
+#battle .fc-metric>span{font-size:clamp(13px,1.3vw,17px);font-weight:700;white-space:normal}
+#battle .fc-metric>b{font-size:clamp(24px,2.6vw,37px);font-weight:800;line-height:1.05;color:#fff7de;white-space:nowrap;font-variant-numeric:tabular-nums}
+#battle .fc-metric>small{font-size:clamp(10px,1.05vw,13px);color:#fff3df;grid-column:1/-1}
+#battle .fc-metric.coins{background:#77572c;border-color:#efce78}
+#battle .fc-metric.fund{background:#385d49;border-color:#a8d5ae}
+#battle .fc-metric.score{background:#6d4061;border-color:#e3a9ce}
+#battle .fc-my-extra{display:flex;align-items:center;gap:4px 9px;flex-wrap:wrap;color:#f7e9d4;font-size:clamp(11px,1.1vw,14px);padding:0 2px}
+#battle .fc-trait{font-weight:600}
+#battle .fc-my-extra button{grid-column:auto!important;margin-left:auto!important;font-size:12px!important;line-height:1.2!important;min-height:24px;padding:3px 6px!important;pointer-events:auto!important}
+#battle #turn{grid-area:prompt!important;position:static!important;min-width:0;flex:none!important;min-height:30px;display:flex;align-items:center;justify-content:flex-start;white-space:normal!important;text-align:left!important;padding:5px 9px!important;color:#fff8e8!important;background:#4c3b56!important;border-radius:7px;font-size:clamp(12px,1.1vw,16px)!important;line-height:1.3;font-weight:600}
+#battle #turn.yours{background:#356247!important;color:#f3ffeb!important}
+#battle #fcActionDock .turnbar{grid-area:skills!important;position:static!important;inset:auto!important;display:flex!important;justify-content:flex-end!important;align-items:center;gap:5px!important;flex-wrap:nowrap!important;max-width:none!important}
+#battle #fcActionDock .turnbar button{flex:1 1 auto;max-width:none!important;min-height:32px!important;font-size:clamp(11px,1.1vw,14px)!important;line-height:1.1;padding:5px 8px!important;white-space:normal!important}
+#battle #fcActionDock .contestbar{grid-area:bids!important;position:static!important;inset:auto!important;display:block!important;max-width:none!important;min-width:0!important;width:100%!important;padding:0!important;margin:0!important}
+#battle #drawPile{display:none!important}
+#battle .fc-bid-actions{width:100%!important;display:flex!important;align-items:stretch!important;gap:7px!important;min-width:0!important;max-width:none!important}
+#battle #bidButton,#battle #bidAdd,#battle #pass{position:static!important;inset:auto!important;transform:none!important;max-width:none!important;min-height:53px!important;pointer-events:auto!important;white-space:normal!important;line-height:1.15!important;font-size:clamp(15px,1.4vw,22px)!important;font-weight:800!important;padding:6px 10px!important;border-radius:10px!important}
+#battle #bidButton{flex:1 1 60%!important;display:flex!important;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(140deg,#ffebad,#e0b95d)!important;color:#372611!important;-webkit-text-fill-color:#372611!important;border:1px solid #ffe9aa!important;box-shadow:0 2px 6px #221912bb!important}
+#battle #bidButton small{display:block;font-size:clamp(10px,1vw,13px);color:#4c391b!important;-webkit-text-fill-color:#4c391b!important;font-weight:600;margin-top:3px}
+#battle #bidButton:disabled{background:#6d625d!important;color:#f9eadd!important;-webkit-text-fill-color:#f9eadd!important;box-shadow:none!important}
+#battle #bidButton:disabled small{color:#f9eadd!important;-webkit-text-fill-color:#f9eadd!important}
+#battle #bidAdd,#battle #pass{flex:0 1 20%!important;background:#6b5872!important;color:#fff4df!important;-webkit-text-fill-color:#fff4df!important;border-color:#cab4cf!important}
+#battle #pass{background:#62454e!important;border-color:#c6a4a2!important}
+#battle #bidAdd:disabled,#battle #pass:disabled{opacity:.65!important}
+#battle #bidAdd.hidden,#battle #special.hidden{display:none!important}
+#battle .fc-hand-heading{display:flex;flex:none;align-items:center;justify-content:space-between;background:#3d2d46c9;color:#fff9ed;border-radius:6px;padding:3px 9px;gap:4px;font-size:clamp(11px,1.2vw,15px);font-weight:600}
+#battle .fc-hand-heading span:last-child{font-weight:400;font-size:11px;white-space:nowrap}
+#battle .hand{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;gap:8px!important;grid-template-columns:none!important;justify-content:safe center!important;align-items:start!important;align-content:normal!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;padding:4px 5px 5px!important;scrollbar-width:thin;scrollbar-color:#8e6c93 #503d58;touch-action:pan-x!important;z-index:1!important}
+#battle .handcard{flex:0 0 auto!important;width:var(--cw)!important;height:calc(var(--cw)*1.58)!important;transform:none!important;touch-action:pan-x!important;overflow:hidden!important;border-radius:9px!important;border:1px solid #e6c397!important}
+#battle .handcard:not(.blocked){box-shadow:0 0 0 1px #fbe2a0,0 2px 5px #412d3c88}
+#battle .handcard.blocked{opacity:.88!important;filter:saturate(.7)}
+#battle .handcard .cardtag{display:grid;justify-items:center;left:2%!important;right:2%!important;top:1%!important;padding:3px 2px!important;font-size:clamp(10px,1vw,13px)!important;line-height:1.13;white-space:normal!important;letter-spacing:0!important}
+#battle .cardtag .fc-dice-bonus{font-size:11px;color:#fff0a5;font-weight:800}
+#battle .fc-warn,#dialog .fc-warn{color:#ffd5ba!important}
+#dialog .fc-custom-bid{display:grid;gap:11px}
+#dialog .fc-stepper{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px}
+#dialog .fc-stepper button{min-height:50px;font-size:24px}
+#dialog #fcBidCount{text-align:center;font-weight:800;font-size:27px;color:#ffe7a8}
+#dialog .fc-bid-preview{background:#473a52;color:#fff0d6;border:1px solid #dbbd8a;padding:10px;border-radius:10px;text-align:center;font-size:16px}
+#dialog .fc-bid-preview b{font-size:24px;color:#ffdda0}
+#dialog .fc-positive{color:#d9ffc7!important;font-weight:700}
+#dialog .fc-quick-rules{display:grid;gap:8px}
+#dialog .fc-quick-rules>div{background:#fff5dd;color:#3e2f36;border:1px solid #cfb087;border-radius:9px;padding:10px;font-size:15px;line-height:1.45}
+#dialog .fc-quick-rules>div b{font-size:17px;color:#59395b}
+#dialog .fc-quick-rules>div p{margin:4px 0 0;color:#3e2f36}
+#dialog .detail-meta .tag,#dialog .detail-meta .effect-detail,#dialog #why{font-size:clamp(15px,1.4vw,19px)!important;line-height:1.4!important}
+#dialog #play,#dialog #bidConfirm{min-height:48px;font-size:17px!important}
+#battle .fc-lesson-active .fc-metric{font-size:inherit}
+#battle #fcLesson .fc-goddess p{font-size:clamp(13px,1.3vw,16px)!important;line-height:1.4!important}
+#battle #fcLesson .fc-goddess{padding:5px 7px!important}
+@media(max-width:879px){
+ #battle:not(.hidden){gap:4px!important;padding:5px 6px max(5px,env(safe-area-inset-bottom))!important}
+ #battle .topbar{gap:3px;min-height:31px;flex-wrap:wrap}
+ #battle .topbar button{padding:5px 6px;min-height:31px;font-size:11px!important}
+ #battle .topbar .round{font-size:13px!important}
+ #battle #priority .fc-dealer-meta{font-size:10px}
+ #battle #priority .fc-dealer-voice{font-size:11px}
+ #battle #priority .fc-dealer-art{width:30px;height:33px}
+ #battle #priority button{font-size:11px!important;padding:5px!important}
+ #battle #opponentSeats .seatcard{padding:4px!important;grid-template-columns:minmax(39px,.65fr) minmax(0,1fr)!important;gap:3px!important}
+ #battle #opponentSeats .fc-seat-pet img{max-height:44px!important}
+ #battle .fc-rival-title{gap:2px}
+ #battle .fc-rival-state{font-size:9px;padding:1px 3px}
+ #battle .fc-rival-numbers{gap:2px 6px;font-size:11px}
+ #battle .fc-rival-numbers b{font-size:15px!important}
+ #battle #opponentSeats .fc-seat-stats small{font-size:10px!important}
+ #battle .playboard{grid-template-columns:minmax(0,.94fr) minmax(0,1.54fr) minmax(0,.73fr)!important;grid-template-rows:minmax(55px,1fr) minmax(55px,.7fr)!important;grid-template-areas:'mp tr recent' 'dice tr recent'!important;min-height:148px!important;gap:3px!important;padding:1px 2px!important}
+ #battle #minePet .fc-pet-name{font-size:12px;height:19px;line-height:18px}
+ #battle #minePet iframe,#battle #minePet .rabbit-direct{inset:19px 0 0!important;height:calc(100% - 19px)!important}
+ #battle .treasure img{max-height:min(95px,13vh)!important;width:min(100%,125px)!important}
+ #battle .treasure strong{font-size:14px!important}
+ #battle .treasure small{font-size:11px!important}
+ #fcDiceHelp{padding:3px 4px!important;gap:2px}
+ #fcDiceHelp>span:first-child{font-size:11px}
+ #battle #fcDiceHelp .diceface{width:28px!important;height:28px!important;font-size:17px!important}
+ #battle #fcDiceEffect{font-size:10px!important}
+ #fcDiceHelp .fc-dice-help-label{font-size:10px}
+ #battle .recent-face{width:54px!important;max-height:85px!important}
+ #battle .recent-label,#battle .recent-result,#battle #playedBtn{font-size:10px!important}
+ #battle #fcActionDock{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'stats' 'prompt' 'bids' 'skills'!important;padding:5px!important;gap:4px!important}
+ #battle .fc-metrics{gap:3px}
+ #battle .fc-metric{grid-template-columns:minmax(0,1fr);justify-items:center;gap:1px;padding:4px 1px}
+ #battle .fc-metric>span{font-size:11px;white-space:nowrap}
+ #battle .fc-metric>b{font-size:25px}
+ #battle .fc-metric>small{font-size:9px;white-space:nowrap}
+ #battle .fc-my-extra{font-size:11px;gap:3px 6px}
+ #battle .fc-my-extra button{font-size:11px!important;min-height:22px}
+ #battle #turn{min-height:25px;padding:3px 6px!important;font-size:12px!important}
+ #battle .fc-bid-actions{gap:4px!important}
+ #battle #bidButton,#battle #bidAdd,#battle #pass{min-height:49px!important;font-size:14px!important;padding:4px 5px!important}
+ #battle #bidButton{flex:1 1 55%!important}
+ #battle #bidAdd,#battle #pass{flex:0 1 23%!important;min-width:65px}
+ #battle #fcActionDock .turnbar button{min-height:29px!important;font-size:11px!important}
+ #battle .hand{gap:5px!important;padding:3px 3px 5px!important}
+ #battle .fc-hand-heading{padding:2px 5px;font-size:11px}
+ #battle .fc-hand-heading span:last-child{font-size:10px}
+ #battle .handcard .cardtag{font-size:10px!important}
+}
+@media(min-width:880px) and (max-height:730px){
+ #battle:not(.hidden){gap:4px!important;padding-top:4px!important;padding-bottom:4px!important}
+ #battle .playboard{min-height:140px!important}
+ #battle #opponentSeats .fc-seat-pet img{max-height:43px!important}
+ #battle .fc-metric{padding:4px 8px}
+ #battle .fc-metric>b{font-size:29px}
+ #battle #bidButton,#battle #bidAdd,#battle #pass{min-height:45px!important}
+ #battle #fcActionDock{padding:5px!important}
+ #battle .treasure img{max-height:84px!important}
+}
+@media(max-width:879px) and (orientation:landscape){
+ #battle .playboard{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.8fr)!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:'mp tr dice recent'!important;min-height:139px!important}
+ #battle #fcActionDock{grid-template-columns:minmax(0,1fr) minmax(160px,.5fr)!important;grid-template-areas:'stats stats' 'prompt skills' 'bids bids'!important}
+ #battle .fc-metric{grid-template-columns:1fr auto;justify-items:start;padding:4px}
+}
+
+#battle #fcActionDock.fc-basic-lesson{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'stats' 'prompt' 'bids'!important}
+
+
+#battle .fc-card-suggest{background:#f4d893;color:#3d2b1c;font-size:10px;border-radius:3px;padding:1px 4px;font-weight:800}
+
+
+#battle .fc-tier[hidden]{display:none!important}
+#battle.fc-casual .dice{display:none!important}
+#battle.fc-casual #fcActionDock{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'stats' 'prompt' 'bids'!important}
+
+#battle.fc-casual:not(.fc-casual-basic) #bidButton,#battle.fc-casual #bidAdd{display:none!important}
+#battle.fc-casual .fc-tier{flex:1 1 0;min-width:0;min-height:52px;padding:6px 4px;background:#6c536d;color:#fff9e5;border:1px solid #dbc1a8;border-radius:9px;font-size:clamp(14px,1.5vw,20px);line-height:1.15}
+#battle.fc-casual .fc-tier small{display:block;font-size:clamp(11px,1.1vw,14px);margin-top:3px}
+#battle.fc-casual .fc-tier.fc-suggest-tier:not(:disabled){background:linear-gradient(140deg,#ffebad,#e0b95d);color:#372611;border-color:#fff1bd}
+#battle.fc-casual .fc-tier:disabled{opacity:.5}
+#battle.fc-casual #pass{flex:0 1 18%!important;font-size:clamp(12px,1.2vw,17px)!important;min-width:60px!important}
+#battle.fc-casual .fc-my-extra{font-size:13px}
+.fc-trial-reward{padding:12px;border:1px solid #e7c889;border-radius:10px;background:#304d36;color:#fff5d8;font-size:16px;margin:12px 0;text-align:center}
+@media(max-width:600px){#battle.fc-casual .fc-tier{font-size:14px;min-height:48px}#battle.fc-casual .fc-tier small{font-size:11px}}
+
+/* One optional action; keep bids visually separate, never overlay the hand. */
+#battle.fc-casual.fc-casual-skill #fcActionDock{grid-template-columns:minmax(0,1fr) minmax(180px,.7fr)!important;grid-template-areas:'stats stats' 'prompt skills' 'bids bids'!important}
+#battle.fc-casual.fc-casual-skill #fcActionDock .turnbar{display:flex!important}
+
+#battle.fc-casual #special{min-height:36px!important;color:#fff6d6!important;background:#535e49!important;border:1px solid #c9d0a1!important;font-weight:700}
+#battle.fc-casual #special:disabled{opacity:.57}
+.fc-skill-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:12px 0;max-height:50dvh;overflow:auto}
+.fc-skill-choice{display:flex;flex-direction:column;gap:5px;align-items:flex-start;text-align:left;background:#f5efdd!important;color:#303c2d!important;border:1px solid #b8c29f!important;border-radius:10px;padding:12px!important;min-height:62px}
+.fc-skill-choice strong{font-size:16px;color:#30452a}
+.fc-skill-choice small{color:#43483e;font-size:13px;line-height:1.45}
+@media(max-width:600px){
+ #battle.fc-casual.fc-casual-skill #fcActionDock{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'stats' 'prompt' 'skills' 'bids'!important}
+ #battle.fc-casual #special{min-height:34px!important;font-size:13px!important}
+}

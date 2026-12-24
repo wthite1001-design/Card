@@ -1,0 +1,12 @@
+#battle #priority.fc-dealer{display:flex;align-items:center;gap:7px;text-align:left;min-height:44px;padding:3px 8px;background:linear-gradient(105deg,#fff3d9f5,#e2efdaee)!important;border:1px solid #b3a576;border-radius:9px;}
+.fc-dealer-art{width:37px;height:40px;flex:none;object-fit:cover;object-position:center 10%;border-radius:50%;background:#f8e8bc;border:1px solid #b7a879;}
+.fc-dealer-copy{flex:1;min-width:0;line-height:1.22;font-size:12px;overflow-wrap:anywhere;color:#3c492d}
+.fc-dealer-copy b{color:#506738;font-size:12px}
+.fc-dealer-meta{font-size:10px;color:#806440}
+.fc-dealer-voice{font-size:12px;display:block;color:#3c492d;}
+.fc-dealer-result{display:flex;align-items:center;gap:9px;border:1px solid #c9bc8c;border-radius:12px;background:#f4f0db;padding:10px;margin:6px 0;}
+.fc-dealer-result .fc-dealer-art{width:52px;height:62px;border-radius:10px}
+.fc-bid-quick{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.fc-bid-quick button{flex:1;min-width:50px;padding:5px;font-size:12px}
+#bidEstimate{line-height:1.5}
+@media(max-height:430px) and (orientation:landscape){#battle #priority.fc-dealer{min-height:32px;padding:2px 6px}.fc-dealer-art{width:29px;height:29px}.fc-dealer-copy,.fc-dealer-voice{font-size:11px}.fc-dealer-meta{font-size:9px}}

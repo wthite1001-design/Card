@@ -1,0 +1,142 @@
+(function(){
+const db=()=>window.FCOnlineDB?.();
+const own=(k)=>k==='deck:deer'?profile.ownedDecks?.includes('deer'):profile.ownedDecor?.includes(k.split(':')[1]);
+const rare=[['deck:deer','森冠聖鹿','assets/deer-idle.webp','0.05%'],['decor:goddessAvatar','森林女神動態頭像框','assets/goddess-avatar.webp','0.19%'],['decor:goddessTable','森林女神動態牌桌','assets/goddess-table.gif','0.01%']];
+const rewards={thanks:'女神的感謝',shards:'心願碎片',coins:'絨幣',tickets:'星彩抽獎券',potions:'換心藥水',...Object.fromEntries(rare.map(x=>[x[0],x[1]]))};
+let status=null,statusOwner=null,busy=false,view='tip',achCat='全部',fromResult=false,reveal=null,navEpoch=0;
+let battleLoading=false,armedUntil=0,armedOwner=null,armedContext=null;
+const revealMemory=new Map();
+const token=()=>crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let v=crypto.getRandomValues(new Uint8Array(1))[0]&15;return(c==='x'?v:(v&3)|8).toString(16)});
+function nav(id,icon,title,small,open){const n=document.createElement('button');n.id=id;n.className='hub-nav';n.innerHTML='<span aria-hidden="true">'+icon+'</span><span class="menu-text"><strong>'+title+'</strong><small>'+small+'</small></span>';$('hubGacha').after(n);n.onclick=()=>{if(!activeAccount)return;document.querySelector('#lobbyDrawer')?.classList.add('hidden');document.querySelector('#lobbyScrim')?.classList.add('hidden');open()};}
+nav('fcGoddessTip','✧','女神小費','珍稀限定回禮',()=>open('tip'));
+nav('fcAchievements','◆','成就','森林旅人紀錄',()=>open('ach'));
+async function rpc(name,args={}){const c=db(),owner=activeAccount;if(!c||!owner)throw Error('請先使用 Google 帳號登入');const {data,error}=await c.rpc(name,args);if(error)throw Error(error.message||'暫時無法連線');if(owner!==activeAccount||db()!==c)throw Error('帳號已切換');return data;}
+function syncStatus(x){if(!x||typeof x!=='object')return;status=x;statusOwner=activeAccount;window.FCApplyMailTotals?.(x.items);}
+function footer(){return '<div class="row"><button id="fcTipTab" class="'+(view==='tip'?'primary':'')+'">女神小費</button><button id="fcAchTab" class="'+(view==='ach'?'primary':'')+'">成就</button><button id="fcGoddessBack">返回</button></div>'}
+function shell(html){openModal('fcGoddess',footer()+html);$('fcTipTab').onclick=()=>open('tip',fromResult);$('fcAchTab').onclick=()=>open('ach',fromResult);$('fcGoddessBack').onclick=back;}
+function back(){navEpoch++;if(fromResult&&g?.phase==='done'){fromResult=false;finish()}else{fromResult=false;closeModal()}}
+async function open(which,result=false){
+ view=which;fromResult=result;const seq=++navEpoch;
+ if(!db()){shell('<h2>森林女神</h2><p>Google 登入後，才能贈送雲端小費、解鎖限定獎品及領取成就獎勵。訪客仍可玩原有單機對戰。</p>');return;}
+ shell('<div class="fc-tip-head"><img src="'+window.FC_GODDESS+'"><p>女神正在整理你的旅人紀錄……</p></div>');
+ try{const x=await rpc('fluffy_goddess_status');if(seq!==navEpoch||modalType!=='fcGoddess')return;syncStatus(x);render()}catch(e){if(seq===navEpoch&&modalType==='fcGoddess')shell('<h2>森林女神</h2><p>'+esc(e.message)+'</p><p class="tiny">請確認已執行 SQL 4F-1、4F-2。</p><button id="fcGodRetry">重新讀取</button>');if($('fcGodRetry'))$('fcGodRetry').onclick=()=>open(which,result)}
+}
+function render(){
+ if(modalType!=='fcGoddess'||statusOwner!==activeAccount||!status)return;
+ if(view==='tip'){
+ const used=Number(status.today)||0,pending=!!localStorage.getItem(pendingKey(activeAccount));
+ shell('<div class="fc-tip-head"><img src="'+window.FC_GODDESS+'" alt="森林女神"><div><h2>森林女神・小費</h2><p>謝謝旅人的心意。願森林偶爾為你帶來一份驚喜。</p></div></div><div class="fc-tip-meta"><strong>'+cashAmount('coins',profile.coins)+'</strong><span>今日 '+used+'/5 次｜累計 '+status.total+' 次</span></div><div class="fc-goddess-preview">'+rare.map(([k,n,img,p])=>'<div class="fc-goddess-prize"><img src="'+img+'" alt=""><strong>'+n+'</strong><small>'+ (own(k)?'已取得・不重複發放':p)+'</small></div>').join('')+'</div><button class="primary" id="fcTipPay" '+((!pending&&(used>=5||profile.coins<20))||busy?'disabled':'')+'>'+ (pending?'確認上次小費交易':used>=5?'今日已達上限':profile.coins<20?'絨幣不足':'贈送20絨幣小費')+'</button><details><summary>查看完整回禮機率</summary><table class="fc-goddess-prob">'+[['女神的感謝（無道具）','49.95%'],['心願碎片 ×1','25%'],['心願碎片 ×3','15%'],['絨幣 ×50','9%'],['換心藥水 ×1','0.6%'],['星彩抽獎券 ×1','0.2%'],['動態頭像框','0.19%'],['森冠聖鹿','0.05%'],['動態牌桌','0.01%']].map(([n,p])=>'<tr><td>'+n+'</td><td>'+p+'</td></tr>').join('')+'</table><p class="tiny">每次獨立抽取；已持有限定獎品時，該結果改為感謝，不重新抽取。台灣時間每日重置5次。</p></details><p class="tiny">小費不影響對戰。累計1000次可透過成就領取聖鹿；若已擁有則改領50心願碎片。</p>');
+ $('fcTipPay').onclick=()=>tip(false);
+ }else{
+ const list=status.achievements||[],cats=['全部',...new Set(list.map(x=>x.category))];
+ shell('<h2>森林成就</h2><p>已解鎖 '+list.filter(x=>x.unlocked).length+' / '+list.length+'｜已領取 '+list.filter(x=>x.claimed).length+'</p><div class="wish-tabs">'+cats.map(c=>'<button data-acat="'+esc(c)+'" class="'+(c===achCat?'primary':'')+'">'+esc(c)+'</button>').join('')+'</div>'+list.filter(x=>achCat==='全部'||x.category===achCat).map(x=>'<article class="fc-ach-row '+(x.claimed?'claimed':'')+'"><div><strong>'+esc(x.title)+'</strong><small>'+esc(metricLabel(x.metric))+' '+(x.unlocked?x.target:Math.min(x.progress,x.target))+' / '+x.target+'</small><progress max="'+x.target+'" value="'+(x.unlocked?x.target:Math.min(x.progress,x.target))+'"></progress><small>獎勵：'+esc(rewards[x.reward])+(x.reward.includes(':')?'':' ×'+x.amount)+'</small></div><button data-acclaim="'+esc(x.id)+'" '+(!x.unlocked||x.claimed||busy?'disabled':'')+'>'+ (x.claimed?'已領取':x.unlocked?'領取':'未達成')+'</button></article>').join(''));
+ document.querySelectorAll('[data-acat]').forEach(b=>b.onclick=()=>{achCat=b.dataset.acat;render()});
+ document.querySelectorAll('[data-acclaim]').forEach(b=>b.onclick=()=>claim(b.dataset.acclaim));
+ }
+}
+function metricLabel(k){return ({tips:'累計小費',avatar:'獲得限定頭像框',table:'獲得限定牌桌',deer:'解鎖聖鹿',rare:'限定收藏',matches:'完成排位',wins:'排位第一名',points:'段位點數',friends:'好友數量',deer_matches:'聖鹿排位完成場次',deer_wins:'聖鹿排位第一名'})[k]||'進度'}
+function pendingKey(owner){return 'fc-goddess-pending-'+owner}
+async function tip(inBattle=false){
+ if(busy||!db())return;
+ const retry=!!localStorage.getItem(pendingKey(activeAccount));
+ if(!retry&&(profile.coins<20||(statusOwner===activeAccount&&(status?.today||0)>=5)))return toast('絨幣不足或今日已達小費上限');
+ if(inBattle&&!canBattleTip())return;
+ if(!inBattle&&g&&g.phase!=='done'&&!fromResult)return;
+ if(!inBattle&&!retry&&!confirm('確定贈送20絨幣？回禮為隨機，可能只有女神的感謝。'))return;
+ const owner=activeAccount,key=pendingKey(owner);busy=true;clearArm();render();paintBattleTip();
+ try{
+  if(!await window.FCCloudFlush?.())throw Error('雲端存檔未同步，請稍候再試');
+  let req=localStorage.getItem(key);if(!req){req=token();localStorage.setItem(key,req)}
+  let data;
+  try{data=await rpc('fluffy_goddess_tip',{p_request:req})}catch(e){if(/絨幣不足|今日5次|等待房間|缺少小費識別碼/.test(e.message))localStorage.removeItem(key);throw e}
+  localStorage.removeItem(key);await receive(data,owner,inBattle);
+ }catch(e){toast(e.message||'小費發送失敗，可再次按小費確認原交易',3500)}finally{busy=false;if(owner===activeAccount&&modalType==='fcGoddess')render();paintBattleTip()}
+}
+async function claim(id){if(busy||!db())return;busy=true;render();const owner=activeAccount;try{if(!await window.FCCloudFlush?.())throw Error('請先同步存檔');const data=await rpc('fluffy_achievement_claim',{p_id:id});await receive(data,owner);}catch(e){toast(e.message,3500)}finally{busy=false;if(owner===activeAccount&&modalType==='fcGoddess')render()}}
+// The battle control is inline, not a modal: all normal actions and timers continue.
+const battleContext=()=>window.FCOnlineActive?window.FCBattleRoomId?.():g;
+function canBattleTip(){return !!(g&&g.phase==='play'&&!window.FCTraining&&!window.FCTrial&&db()&&!modalType&&!paused);}
+function clearArm(){armedUntil=0;armedOwner=null;armedContext=null}
+function isArmed(){return armedUntil>Date.now()&&armedOwner===activeAccount&&armedContext===battleContext()}
+function paintBattleTip(){
+ const box=$('priority');if(!box)return;
+ let b=$('fcBattleTip');
+ const visible=!!(g&&g.phase==='play'&&!window.FCTraining&&!window.FCTrial&&db());
+ if(!visible){if(b)b.remove();clearArm();return}
+ if(!box.classList.contains('fc-dealer'))return;
+ if(!b){b=document.createElement('button');b.id='fcBattleTip';b.type='button';b.title='贈送20局外絨幣，回禮隨機，不影響本局';b.onclick=battleTip;box.append(b)}
+ if(!isArmed())clearArm();
+ const retry=!!localStorage.getItem(pendingKey(activeAccount));
+ const label=busy?'處理中…':battleLoading?'讀取中…':retry?'確認交易':isArmed()?'確認20絨幣':'小費20絨幣';
+ if(b.textContent!==label)b.textContent=label;
+ b.disabled=busy||battleLoading||!canBattleTip();
+ b.classList.toggle('armed',isArmed());
+}
+async function battleTip(){
+ if(!canBattleTip()||busy||battleLoading)return;
+ if(localStorage.getItem(pendingKey(activeAccount)))return tip(true);
+ if(isArmed()){clearArm();return tip(true)}
+ const owner=activeAccount,ctx=battleContext();
+ battleLoading=true;paintBattleTip();
+ try{
+  const x=await rpc('fluffy_goddess_status');
+  if(owner!==activeAccount||ctx!==battleContext()||!canBattleTip())return;
+  syncStatus(x);
+  await window.FCRefreshRank?.();
+  if(owner!==activeAccount||ctx!==battleContext()||!canBattleTip())return;
+  if(Number(x.today)>=5)return toast('今日5次小費已用完');
+  if(Number(profile.coins)<20)return toast('絨幣不足（需要20枚）');
+  armedOwner=owner;armedContext=ctx;armedUntil=Date.now()+10000;
+  toast('再按一次，確認贈送20絨幣（隨機回禮）',3500);
+ }catch(e){toast(e.message||'無法讀取小費紀錄',3500)}
+ finally{battleLoading=false;paintBattleTip()}
+}
+// Keep a per-account reveal queue across reloads; permanent prizes animate only once.
+function revealState(owner){
+ if(revealMemory.has(owner))return revealMemory.get(owner);
+ let x={pending:[],shown:[]};
+ try{const raw=JSON.parse(localStorage.getItem('fc-goddess-reveals-'+owner)||'null');
+ if(raw&&Array.isArray(raw.pending)&&Array.isArray(raw.shown))x=raw;}catch{}
+ x.pending=[...new Set(x.pending)].filter(k=>rare.some(r=>r[0]===k)&&!x.shown.includes(k));
+ revealMemory.set(owner,x);return x;
+}
+function writeReveal(owner,x){try{localStorage.setItem('fc-goddess-reveals-'+owner,JSON.stringify(x))}catch{}}
+function queueReveal(k,owner){const x=revealState(owner);if(!x.pending.includes(k)&&!x.shown.includes(k)){x.pending.push(k);writeReveal(owner,x)}}
+function completeReveal(k,owner){const x=revealState(owner);x.pending=x.pending.filter(a=>a!==k);if(!x.shown.includes(k))x.shown.push(k);writeReveal(owner,x)}
+function tryReveal(allowGoddess=false){
+ if(!activeAccount||!db()||reveal||document.hidden)return;
+ if(g&&g.phase!=='done')return;
+ if(modalType&&modalType!=='result'&&!(allowGoddess&&modalType==='fcGoddess'))return;
+ const k=revealState(activeAccount).pending[0];if(k)showReveal(k,activeAccount);
+}
+async function receive(data,owner,inBattle=false){
+ if(owner!==activeAccount)return;
+ syncStatus(data.status);
+ const k=data.reward,n=data.amount;
+ if(rare.some(x=>x[0]===k)){
+  queueReveal(k,owner);
+  if(inBattle&&g?.phase!=='done')toast('獲得 '+rewards[k]+'！對戰結束後播放動畫',3500);
+ }
+ await window.FCRefreshRank?.();
+ if(owner!==activeAccount)return;
+ await window.FCCloudFlush?.();
+ if(owner!==activeAccount)return;
+ render();
+ if(rare.some(x=>x[0]===k)){tryReveal(!inBattle)}
+ else toast(data.replay&&k==='thanks'?'獎勵已領取':k==='thanks'?'森林女神：謝謝你的心意！':'獲得 '+rewards[k]+' ×'+n,3500);
+}
+function showReveal(k,owner){
+ const item=rare.find(x=>x[0]===k);if(!item||reveal)return;
+ let el=document.createElement('div');el.className='fc-goddess-reveal';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+ el.innerHTML='<small>女神的恩典・限定收藏</small><h2>'+item[1]+'</h2>'+(k==='deck:deer'?'<video src="assets/deer-reveal.mp4" autoplay muted playsinline preload="auto" poster="assets/deer-idle.webp"></video>':'<img src="'+item[2]+'" alt="'+item[1]+'">')+'<p>已永久收入背包，限定獎勵不會重複獲得。</p><button id="fcRevealClose">收下女神的恩賜</button>';
+ document.body.append(el);reveal=el;let video=el.querySelector('video');
+ if(video){video.play().catch(()=>{});video.onerror=()=>{video.outerHTML='<img src="assets/deer-idle.webp" alt="森冠聖鹿">'}}
+ el.querySelector('button').onclick=()=>{video?.pause();completeReveal(k,owner);el.remove();if(reveal===el)reveal=null;tryReveal(true)};
+}
+const prevTurn=showTurn;showTurn=function(...args){const result=prevTurn(...args);paintBattleTip();return result};
+setInterval(()=>{if(!document.hidden){if(g)paintBattleTip();tryReveal()}},500);
+const prevFinish=finish;finish=function(...args){const result=prevFinish(...args);if(g?.phase==='done'&&!window.FCTrial&&!window.FCTraining&&modalType==='result'&&!$('fcResultTip')){const b=document.createElement('button');b.id='fcResultTip';b.textContent='✧ 贈送森林女神小費';$('fcDealerResult')?.after(b);b.onclick=()=>open('tip',true);}return result};
+const prevHub=refreshHub;refreshHub=function(){prevHub();if(!activeAccount)return;let wrap=$('playerAvatar')?.parentElement;if(!wrap)return;let frame=wrap.querySelector('.fc-goddess-frame-preview');if(profile.equippedDecor?.['頭像框']==='goddessAvatar'&&profile.ownedDecor?.includes('goddessAvatar')){wrap.classList.add('wish-avatar-on');if(!frame){frame=document.createElement('img');frame.className='fc-goddess-frame-preview';frame.src='assets/goddess-avatar.webp';frame.alt='森林女神動態頭像框';wrap.append(frame)}}else frame?.remove()};
+const prevSeats=renderSeats;renderSeats=function(){prevSeats();let board=document.querySelector('#battle .playboard');if(board&&profile.equippedDecor?.['牌桌']==='goddessTable'&&profile.ownedDecor?.includes('goddessTable')){board.style.backgroundImage='url("assets/goddess-table.gif")';board.classList.add('wish-table')}for(const b of document.querySelectorAll('[data-seat]')){let p=g.players[Number(b.dataset.seat)];if(p?.r==='deer'){const x=document.createElement('small');x.className='fc-deer-vow';x.textContent=fcVowText(p);b.querySelector('.fc-seat-stats')?.append(x)}}};
+const prevLogin=showLogin;showLogin=function(){navEpoch++;status=null;statusOwner=null;fromResult=false;clearArm();reveal?.remove();reveal=null;return prevLogin()};
+})();
