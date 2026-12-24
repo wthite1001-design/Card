@@ -2,10 +2,11 @@
     "use strict";
     const role = { fox: "戰鬥型", rabbit: "探索型", cat: "探索型", slime: "輔助型", deer: "輔助型" };
     const species = { fox: "九尾幻狐", cat: "月影幻貓", slime: "夢境史萊姆", rabbit: "電子兔姬", deer: "森冠聖鹿" };
-    const supply = { compass: ["暖雪指南針", 35, "額外取得一條約略線索"], potion: ["暖心藥水", 25, "額外攜帶一瓶回復藥水"], scroll: ["旅人卷軸", 30, "額外抽一張卡牌"], charm: ["守護護符", 40, "生命上限及生命+5"] };
+    const supply = {"attack":["赤焰戰符",40,"開局攻擊力 +1",0],"defense":["鐵壁護腕",40,"開局防禦力 +1",1],"charm":["守護護符",40,"生命上限與生命 +5",2],"moon":["月光墜飾",35,"魔力上限與魔力 +10",3],"barrier":["聖盾寶珠",35,"首次受負面狀態時抵抗一次",4],"spark":["雷光護符",35,"第1輪行動能量 +1",5],"deckpack":["旅人卡袋",30,"開局額外抽1張卡",6],"boots":["飛羽靴",40,"首次行動骰額外 +2 步",7],"wreath":["森葉花環",30,"前2輪額外回復5 MP",8],"luck":["幸運草吊墜",35,"開局額外獲得10局內絨幣",9],"scroll":["旅人卷軸",30,"開局額外抽1張卡牌",10],"compass":["暖雪指南針",35,"額外取得一條約略線索",11],"potion":["暖心藥水",25,"額外攜帶一瓶暖心藥水",0]};
     const adultPaths = { fox: "assets/explore-adult-fox.png", cat: "assets/explore-adult-cat.png", slime: "assets/explore-adult-slime.png", deer: "assets/explore-adult-deer.png", rabbit: "assets/explore-adult-rabbit.png" };
     const reasonNames = { rest: "疲憊之心", quiet: "紛擾之心", warm: "牽絆之心", restart: "迷途之心", release: "烈焰之心", free: "自由之心" };
     const growthWords = { fox: "旅人，我的九尾終於能化作人形了。往後，也請讓我陪在你身旁。", cat: "這段旅程裡的月光與溫柔，我都記得。現在，換我守護你。", slime: "原來長大是這樣的感覺！我還是最喜歡你的摸摸。", rabbit: "形態同步完成。新的旅程啟動！請繼續與我同行。", deer: "森林見證了我們的誓約。我的新形態，願為你守護每一段旅途。" };
+    const itemIcon=i=>'<span class="fc178-sprite entry" style="--sx:'+((i%4)*100/3)+'%;--sy:'+(Math.floor(i/4)*50)+'%"></span>';
     const e = s => esc(String(s ?? "")), db = () => window.FCOnlineDB?.();
     let room = null, active = false, busy = false, watch = null, boot = null, lastInfo = null, lastInfoOwner = null, infoSeq = 0, checked = new Set(), petChoice = null, seats = 3, mode = "queue", errorText = "", serial = 0, owner = null, growthQueue = [];
     const el = document.createElement("section");
@@ -144,6 +145,7 @@
             throw Error("沒有排位房間"); const id = room.id, res = await api("quit", { roomId: id }); if (room?.id === id && res.room)
             room = res.room; return res; },
         receipt: () => room?.receipt || null,
+        sendFriend: async id=>{if(room?.status!=="finished"||!/^\d{6}$/.test(id))throw Error("對局尚未結束");const c=db();if(!c)throw Error("請登入");const {error}=await c.rpc("fluffy_social_action",{p_action:"request",p_id:id});if(error)throw Error(error.message);},
         openChat: () => { if (boot?.mode === "online" && room?.id)
             window.FCChat?.open("room", null, room.id); },
         sound: k => k === "pet" ? window.FluffyAudio?.pet?.(boot?.pet) : window.FluffyAudio?.effect?.(k, 100),
@@ -349,11 +351,11 @@
         const cards = Array.from({ length: seats }, (_, i) => { const m = slots[i]; return m ? '<div class="ex-seat ' + (m.self ? 'me' : '') + '"><img data-pet="' + m.pet + '" src="' + e(m.adult ? adultPaths[m.pet] || art(m.pet) : art(m.pet)) + '"><b>' + e(m.name) + (m.self ? '（你）' : '') + '</b><small>' + role[m.pet] + ' · ' + (m.ready ? '已準備' : '未準備') + '</small></div>' : '<div class="ex-seat vacant"><span>＋</span><b>等待旅人</b></div>'; }).join("");
         const owned = (profile.ownedDecks || []).filter(k => species[k]);
         const petButtons = owned.map(k => '<button class="ex-pet ' + (petChoice === k ? "chosen" : "") + '" data-pet="' + k + '" ' + (ready ? 'disabled' : '') + '><img src="' + e(art(k)) + '"><small>' + species[k] + '</small><small>' + role[k] + '</small></button>').join("");
-        const itemButtons = Object.entries(supply).map(([k, [label, price, desc]]) => { const quantity = Number(lastInfo?.items?.[k] || 0); return '<label class="ex-item"><input type="checkbox" data-item="' + k + '" ' + (checked.has(k) ? "checked" : "") + ' ' + (!quantity || ready ? 'disabled' : '') + '><span>' + label + ' <small>×' + quantity + '</small></span></label>'; }).join("");
+        const itemButtons = Object.entries(supply).map(([k, [label, price, desc, icon]]) => { const quantity = Number(lastInfo?.items?.[k] || 0); return '<label class="ex-item"><input type="checkbox" data-item="' + k + '" ' + (checked.has(k) ? "checked" : "") + ' ' + (!quantity || ready ? 'disabled' : '') + '><span>' + label + ' <small>×' + quantity + '</small></span></label>'; }).join("");
         el.innerHTML = '<header class="ex-rank-header"><div><b>絨語祕境</b><small>S1 · 暖雪之約</small></div><button id="exBack">返回大廳</button></header><div class="ex-rank-body"><div class="ex-season-title"><span>S1 賽季</span><h1>暖雪之約</h1><p>永夜祕境・旅人集結</p><button type="button" class="fc-season-commission" onclick="window.FCChat?.announcement(true)">🏆 賽季前三名 · 專屬魔獸委託</button></div><div class="ex-room-panel"><div class="ex-room-title"><div><h2>排位探索</h2><small>' + rankReward(rank?.points ?? profile.rank).name + ' · 入場 ' + fee + ' 絨幣</small></div>' + (room ? '<span class="ex-code">' + e(room.code) + '</span>' : '<select id="exSeats"><option value="2" ' + (seats === 2 ? 'selected' : '') + '>雙人</option><option value="3" ' + (seats === 3 ? 'selected' : '') + '>三人</option></select>') + '</div><div class="ex-seats">' + cards + '</div><div class="ex-section-title">魔獸與入場道具</div><div class="ex-pet-grid">' + petButtons + '</div><div class="ex-items">' + itemButtons + '</div><div id="exError" role="status">' + e(errorText) + '</div><div class="ex-room-actions">' + (room ? '<button id="exLeave">離開房間</button><button id="exReady">' + (ready ? '取消準備' : '準備完成') + '</button>' + (room.mode === "invite" && room.host ? '<button id="exStart" class="primary" ' + (slots.length !== seats || slots.some(m => !m.ready) ? 'disabled' : '') + '>開始探索</button>' : room.mode === "queue" ? '<small>配對中 · ' + slots.length + '/' + seats + '</small>' : '') : '<button id="exCreate">建立邀請房</button><button id="exJoin">加入房間</button><button class="primary" id="exQueue">開始配對</button>') + '</div></div></div>';
         el.querySelectorAll(".ex-seat img").forEach(fallback);
         el.querySelectorAll(".ex-pet").forEach(b => b.onclick = () => { petChoice = b.dataset.pet; renderLobby(); });
-        el.querySelectorAll("[data-item]").forEach(b => b.onchange = () => { if (b.checked)
+        el.querySelectorAll("[data-item]").forEach(b => b.onchange = () => { if (b.checked && checked.size>=4){b.checked=false;toast("最多選4種入場道具");return;}if (b.checked)
             checked.add(b.dataset.item);
         else
             checked.delete(b.dataset.item); });
@@ -365,7 +367,7 @@
             b.onclick = f; };
         bind("exCreate", () => lobbyAction("create"));
         bind("exQueue", () => lobbyAction("queue"));
-        bind("exJoin", () => { const code = prompt("輸入 8 位房間碼")?.trim().toUpperCase(); if (code && /^[A-Z0-9]{8}$/.test(code))
+        bind("exJoin", async () => { const code = (await window.FCDialog.prompt("輸入 8 位房間碼","",{maxLength:8}))?.trim().toUpperCase(); if (code && /^[A-Z0-9]{8}$/.test(code))
             lobbyAction("join", { code }); });
         bind("exLeave", () => lobbyAction("leave"));
         bind("exReady", () => lobbyAction("ready", { ready: !ready }));
@@ -379,7 +381,7 @@
         hubModal("祕境行囊", "<p>正在讀取...</p>");
         try {
             const info = await readInfo(false);
-            hubModal("祕境行囊", '<p>每種入場道具可帶一個，開局才扣除庫存。</p>' + Object.entries(supply).map(([k, [label, price, desc]]) => '<div class="shopline"><div><strong>' + label + '</strong><small>' + desc + ' · 持有 ' + Number(info.items?.[k] || 0) + '</small></div><button data-buy="' + k + '" ' + (Number(info.funds) < price ? 'disabled' : '') + '>' + price + ' 絨幣</button></div>').join(""));
+            hubModal("祕境行囊", '<p>每種入場道具可帶一個，開局才扣除庫存。</p>' + Object.entries(supply).map(([k, [label, price, desc, icon]]) => '<div class="shopline fc178-shopline">' + itemIcon(icon) + '<div><strong>' + label + '</strong><small>' + desc + ' · 持有 ' + Number(info.items?.[k] || 0) + '</small></div><button data-buy="' + k + '" ' + (Number(info.funds) < price ? 'disabled' : '') + '>' + price + ' 絨幣</button></div>').join(""));
             document.querySelectorAll("[data-buy]").forEach(b => b.onclick = async () => { b.disabled = true; try {
                 await window.FCCloudFlush?.();
                 const x = await api("buy", { key: b.dataset.buy });
@@ -479,10 +481,10 @@
         hubModal("心契・理由技能樹", '<div id="fcReasonTreePage"><div class="fc-reason-summary"><div class="fc-reason-identity"><img src="assets/reason-' + e(k) + '.webp" alt="' + e(reasonNames[k]) + '"><div><h3>' + e(reasonNames[k]) + '・' + e(reasonBase[k][0]) + '</h3><p>' + e(reasonBase[k][1]) + '（每局一次）</p></div></div><div class="fc-reason-num"><strong>' + avail + '</strong><small>可分配點數</small></div><div class="fc-reason-num"><strong>' + t.points + '/4</strong><small>已取得</small></div><div class="fc-reason-num"><strong>' + t.nodes.length + '/4</strong><small>技能強化</small></div></div><div class="fc-reason-branches">' + nodes + '</div><div class="fc-reason-actions"><div class="fc-reason-cost"><b>怪物戰利品 ' + (ready ? mat : '—') + '</b><span>絨幣 ' + funds + '</span><small>' + (db() ? (ready ? '每點 60 絨幣＋1 件戰利品' : '請先執行新版心契樹 SQL，再重新讀取') : '訪客可分配原有點數；新戰利品來自連線排位') + '</small></div><button id="fcBuyReasonPoint" class="primary" ' + (canBuy ? '' : 'disabled') + '>' + (t.points >= 4 ? '點數已滿' : '兌換 1 點') + '</button><button id="fcResetReason" ' + (!t.nodes.length || treeBusy || db() && !ready ? 'disabled' : '') + '>重置分配</button><button id="fcChangeHeart">換心（' + Number(profile.potions || 0) + '）</button></div><p class="tiny fc-reason-note">五個分支可自由選擇。每個節點消耗1點，理由技能發動時生效；重置或換心返還全部已分配點數，不返還兌換材料。虛弱抵抗最多4次。</p></div>');
         document.querySelectorAll("[data-reason-node]").forEach(b => b.onclick = () => { if (treeBusy)
             return; const id = b.dataset.reasonNode; performTree("node:" + id); });
-        $("fcBuyReasonPoint").onclick = () => { if (!canBuy || treeBusy)
-            return; if (confirm("消耗60絨幣與1件怪物戰利品，兌換1點心契點數？"))
+        $("fcBuyReasonPoint").onclick = async () => { if (!canBuy || treeBusy)
+            return; if (await window.FCDialog.confirm("消耗60絨幣與1件怪物戰利品，兌換1點心契點數？"))
             performTree("point:" + t.points); };
-        $("fcResetReason").onclick = () => { if (!treeBusy && confirm("重置心契分配？原有點數全部保留。"))
+        $("fcResetReason").onclick = async () => { if (!treeBusy && await window.FCDialog.confirm("重置心契分配？原有點數全部保留。"))
             performTree("reset"); };
         $("fcChangeHeart").onclick = potionHub;
     }
@@ -522,9 +524,9 @@
             const k = b.dataset.newHeart;
             if (treeBusy || who !== activeAccount || profile.talent !== k0 || profile.potions < 1 || k === k0)
                 return;
-            if (!confirm("消耗1瓶換心藥水，改為" + reasonNames[k] + "？原有心契點數保留。"))
+            if (!await window.FCDialog.confirm("消耗1瓶換心藥水，改為" + reasonNames[k] + "？原有心契點數保留。"))
                 return;
-            treeBusy = true;
+            if(treeBusy||who!==activeAccount||profile.talent!==k0||profile.potions<1)return;treeBusy = true;
             try {
                 if (db()) {
                     if (await window.FCCloudFlush?.() === false)
@@ -559,7 +561,7 @@
         });
     }
     const legacyShop = shopHub;
-    shopHub = function (...args) { hubModal("森林商店", '<button class="hub-mode" id="exGoods"><strong>祕境入場道具</strong><small>指南針・藥水・卷軸・護符</small></button><button class="hub-mode" id="exOldGoods"><strong>原有商店</strong><small>心願碎片、換心藥水及外觀商品</small></button>'); $("exGoods").onclick = shopSupplies; $("exOldGoods").onclick = () => legacyShop(...args); };
+    shopHub = function (...args) { hubModal("森林商店", '<button class="hub-mode" id="exGoods"><strong>祕境入場道具</strong><small>戰前增益道具・每種可帶1個</small></button><button class="hub-mode" id="exOldGoods"><strong>原有商店</strong><small>心願碎片、換心藥水及外觀商品</small></button>'); $("exGoods").onclick = shopSupplies; $("exOldGoods").onclick = () => legacyShop(...args); };
     talentHub = reasonUpgrade;
     potionHub = changeHeart;
     if ($("hubTalentBtn"))
