@@ -139,17 +139,33 @@
         const tableArt = tableSkin === 'electronicTable' ? window.WISH_ART?.table : tableSkin === 'goddessTable' ? 'assets/goddess-table.gif' : null;
         return { mode: m, n, pet: r, adult: adult(r), reason: profile.talent || "free", reasonLevel: skillLevel(), reasonNodes: currentReasonTree().nodes, name: profile.name, avatar: profile.avatar, frame: profile.equippedDecor?.["頭像框"], tableSkin, tableArt };
     }
-    function launch(m, n, r, serverRoom = null) {
+    const saveKey=()=> "fc-practice188:"+String(activeAccount);
+    const rankKey=()=> "fc-ranked188:"+String(activeAccount);
+    function readPractice(){try{const x=JSON.parse(localStorage.getItem(saveKey())||"null");return x?.schema===1&&x.config?.mode==="practice"&&x.game?.players?.length===x.config.n&&Array.isArray(x.game.tiles)&&!x.game.finished?x:null;}catch{return null;}}
+    function removePractice(){try{localStorage.removeItem(saveKey());}catch{}updateResume();}
+    function updateResume(){const b=$("hubGame"),x=activeAccount&&readPractice();if(!b)return;
+        b.querySelector("strong").textContent=x?"接續戰鬥":"電腦探索";
+        b.querySelector("small").textContent=x?"電腦對局 · 第"+x.game.round+"大輪":"雙人／三人 · 祕境練習";
+        b.setAttribute("data-has-resume",x?"true":"false");
+    }
+    function storePractice(state){if(boot?.mode!=="practice"||boot.owner!==activeAccount||!state?.game)return false;
+        if(state.game.finished){removePractice();return true;}
+        const {resume,room,owner,...config}=boot;try{localStorage.setItem(saveKey(),JSON.stringify({schema:1,config,...state}));return true;}catch(err){console.warn("practice save",err);return false;}}
+    function rememberRank(id){try{id?localStorage.setItem(rankKey(),id):localStorage.removeItem(rankKey());}catch{}}
+    function rememberedRank(){try{return localStorage.getItem(rankKey());}catch{return null;}}
+    function launch(m, n, r, serverRoom = null, saved=null) {
         window.FCEnterLandscape?.();
         stopWatch();
         el.hidden = true;
         closeModal();
-        boot = { ...makeConfig(m, n, r), room: serverRoom };
+        boot = { ...(saved?.config||makeConfig(m,n,r)), room:serverRoom, resume:saved, owner:activeAccount };
+        if(m==="online"&&serverRoom?.id)rememberRank(serverRoom.id);
+        if(m==="practice"&&!saved)removePractice();
         frameWrap.hidden = false;
         window.FCLoad?.startMatch(m === "online");
         window.FluffyAudio?.setExploreScene?.('explore');
         frameWrap.innerHTML = '<iframe id="exFrame" title="絨語祕境・永夜祕境對局" src="explore.html?v=' + encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content || '0.18.2') + '" allow="fullscreen"></iframe>';
-        frameWrap.dataset.mode = m;
+        frameWrap.dataset.mode = m;boot.loading=true;
         try {
             window.FluffyAudio?.effect?.("click");
         }
@@ -157,15 +173,17 @@
     }
     window.FCExploreBridge = {
         boot: () => boot,
-        travelerFrameAssets: () => (window.WISH_ART?.avatars || []).filter(x=>typeof x==="string").map(x=>new URL(x,document.baseURI).href),
-        travelerInfo: async i=>{const c=db();if(!c)return null;const {data,error}=await c.rpc('fc_traveler184',{p_room:boot?.mode==='online'?(boot?.room?.id||room?.id):null,p_index:i});if(error)throw Error(error.message);return {...data,rank:rankReward(data.points||0).name};},
-        assetsReady: async () => { await window.FCLoad?.matchReady(); },
+        travelerFrameAssets: frame => frame==="goddessAvatar"?[new URL("assets/goddess-avatar.webp",document.baseURI).href]:frame==="electronicAvatar"?(window.WISH_ART?.avatars||[]).filter(x=>typeof x==="string").map(x=>new URL(x,document.baseURI).href):[],
+        savePractice: storePractice,
+        localTraveler: ()=>{const r=window.FCRankInfo?.();return {name:profile.name,avatar:profile.avatar,frame:profile.equippedDecor?.["頭像框"],travelerId:$("fcTravelerID")?.textContent?.match(/\b\d{6}\b/)?.[0],rank:db()?(r?rankReward(r.points||0).name:"段位同步中"):"訪客（不計排位）",matches:r?.matches??null,wins:r?.wins??null,favorites:[]};},
+        travelerInfo: async i=>{const c=db();if(!c)return i===0?window.FCExploreBridge.localTraveler():null;const {data,error}=await c.rpc('fc_traveler184',{p_room:boot?.mode==='online'?(boot?.room?.id||room?.id):null,p_index:i});if(error)throw Error(error.message);return {...data,rank:rankReward(data.points||0).name};},
+        assetsReady: async () => { if(boot)boot.loading=false;await window.FCLoad?.matchReady(); },
         assetProgress: (n,total)=>window.FCLoad?.progress(n,total),
         assetsFailed: msg=>window.FCLoad?.matchFailed?.("祕境載入失敗："+msg),
         reload: async ()=>{
             if(!boot)return;
-            window.FCLoad?.startMatch(false);
-            try{if(boot.mode==="online"&&room){const res=await api("view",{roomId:room.id});if(!res.ok||!res.room)throw Error(res.error||"無法重連對局");room=res.room;boot.room=room;}
+            window.FCLoad?.startMatch(false);boot.loading=true;
+            try{if(boot.mode==="practice"){boot.resume=readPractice();}if(boot.mode==="online"&&room){const res=await api("view",{roomId:room.id});if(!res.ok||!res.room)throw Error(res.error||"無法重連對局");room=res.room;boot.room=room;}
                 const frame=frameWrap.querySelector("iframe");if(frame)frame.src="explore.html?v="+encodeURIComponent(document.querySelector('meta[name="fc-version"]')?.content||"0.18.2")+"&retry="+Date.now();
             }catch(err){window.FCLoad?.matchFailed?.(niceError(err));}
         },
@@ -186,6 +204,7 @@
         scene: s => window.FluffyAudio?.setExploreScene?.(s),
         audioConfig: () => ({ ...window.FluffyAudio?.config }),
         audioSet: (k, v) => window.FluffyAudio?.setConfig?.(k, v),
+        tutorialComplete:()=>{if(boot?.mode==="tutorial")boot.tutorialCompleted=true;},
         tutorialStarted: () => { if (boot?.mode === "tutorial")
             boot.didPractice = true; },
         finished: async (award) => { if (boot?.mode === "online") {
@@ -198,30 +217,50 @@
             }
         }
         else if (boot?.mode === "practice" && award) {
-            addLocalMastery(boot.pet, Math.min(15, Math.max(0, Number(award.mastery) || 0)));
+            removePractice(); addLocalMastery(boot.pet, Math.min(15, Math.max(0, Number(award.mastery) || 0)));
         }
-        else if (boot?.mode === "tutorial") {
+        else if (boot?.mode === "tutorial" && boot.tutorialCompleted) {
             profile.forestIntro = "done";
             profile.exploreTutorial = true;
             saveProfile();
         } },
         exit: (receipt = null) => { if (boot?.mode === "online" && room?.status !== "finished" && !room?.selfQuit)
-            return; const completed = boot?.mode === "tutorial" && !!boot.didPractice; window.FCChat?.close(); frameWrap.innerHTML = ""; frameWrap.hidden = true; window.FluffyAudio?.setExploreScene?.(null); boot = null; window.FCLoad?.hide(); if (completed) {
+            return; const completed = boot?.mode === "tutorial" && !!boot.tutorialCompleted; window.FCChat?.close(); frameWrap.innerHTML = ""; frameWrap.hidden = true; window.FluffyAudio?.setExploreScene?.(null); boot = null; window.FCLoad?.hide(); if (completed) {
             profile.forestIntro = "done";
             profile.exploreTutorial = true;
             saveProfile();
-        } if (room?.status === "finished" || room?.selfQuit)
-            room = null; refreshHub(); showGrowthQueue(); if (db())
+        } if (room?.status === "finished" || room?.selfQuit){rememberRank(null);room = null;} refreshHub(); showGrowthQueue(); if (db())
             readInfo().catch(() => { }); if (receipt)
             toast("排位結算：第" + receipt.placement + "名 · 段位 " + (receipt.rank_delta >= 0 ? "+" : "") + receipt.rank_delta + " · 獲得 " + receipt.gross + " 絨幣 · 熟練度 " + (receipt.mastery >= 0 ? "+" : "") + receipt.mastery, 5000); }
     };
+    let reconnecting=false;
+    async function autoReconnect(){
+        if(reconnecting||window.FCLoad?.isReady?.()===false||!db()||!activeAccount||boot||active||cancelPending||rememberedCancel()||!document.getElementById("home")||$("home").classList.contains("hidden"))return;
+        const who=activeAccount;reconnecting=true;
+        try{
+            let x=null;const id=rememberedRank();
+            if(id){try{x=await api("view",{roomId:id});if(!x.ok)x=null;}catch(err){if(/房間不存在|不是房間成員/.test(String(err.message)))rememberRank(null);else throw err;}}
+            if(!x)x=await api("find");
+            if(who!==activeAccount||boot||active)return;
+            if(x?.room?.status==="playing"&&!x.room.selfQuit){acceptRoom(x.room);return;}
+            if(x?.room?.selfQuit||x?.room?.status==="finished"){rememberRank(null);if(x.room.receipt){toast("上場排位結算：第"+x.room.receipt.placement+"名",5000);readInfo().catch(()=>{});}}
+        }catch(err){console.warn("排位重連",err.message);}finally{reconnecting=false;}
+    }
+    window.addEventListener("online",autoReconnect);
+    window.addEventListener("focus",autoReconnect);
+    setInterval(()=>{if(!document.hidden)autoReconnect();},8000);
+    let loadingPulse=false;
+    setInterval(async()=>{if(loadingPulse||boot?.mode!=="online"||!boot.loading||!room?.id)return;loadingPulse=true;const id=room.id;
+      try{const r=await api("view",{roomId:id});if(room?.id!==id||!r?.room)return;if(r.room.revision>=room.revision){room=r.room;if(boot.loading)boot.room=room;}if(room.selfQuit&&room.receipt)window.FCExploreBridge.exit(room.receipt);}
+      catch(err){console.warn("排位載入重連",err.message);}finally{loadingPulse=false;}
+    },4000);
     function practice(tutorialMode = false) {
         if (!validProfile())
             return;
         closeModal();
         const beasts = (profile.ownedDecks || []).filter(k => species[k]);
         hubModal(tutorialMode ? "森林女神・探索實戰" : "電腦探索", '<p>' + (tutorialMode ? "由女神介紹探索、卡牌戰鬥與祭壇目標，進入實戰。" : "選擇魔獸及人數，與電腦旅人競爭碎片。練習不扣排位分與入場費。") + '</p><div class="ex-practice-select"><label>魔獸<select id="exPracticePet">' + beasts.map(k => '<option value="' + k + '" ' + (k === profile.equipped ? 'selected' : '') + '>' + species[k] + '・' + role[k] + '</option>').join("") + '</select></label><label>旅人數<select id="exPracticeN"><option value="2">雙人</option><option value="3" ' + (tutorialMode ? "" : "selected") + '>三人</option></select></label></div><button id="exPracticeStart" class="primary">開始祕境探索</button>');
-        $("exPracticeStart").onclick = () => { const r = $("exPracticePet").value, n = +$("exPracticeN").value; launch(tutorialMode ? "tutorial" : "practice", n, r); };
+        $("exPracticeStart").onclick = async () => { const r = $("exPracticePet").value, n = +$("exPracticeN").value; if(!tutorialMode&&readPractice()&&!await window.FCDialog.confirm("開始新電腦對局會取代未完成的戰鬥，確定嗎？"))return;launch(tutorialMode?"tutorial":"practice",n,r); };
     }
     function showOnboard() {
         if (!activeAccount)
@@ -283,7 +322,7 @@
     }
     function acceptRoom(r,preserve=false){
         if(!r){room=null;return;}
-        if(r.selfQuit){room=null;showErr("本場已退出並結算");readInfo().catch(()=>{});return;}
+        if(r.selfQuit){rememberRank(null);room=null;showErr("本場已退出並結算");if(r.receipt)toast("排位結算：第"+r.receipt.placement+"名",5000);readInfo().catch(()=>{});return;}
         const same=room?.id===r.id;
         room=r; seats=r.seats;
         const own=r.members.find(m=>m.self);
@@ -308,6 +347,7 @@
                     await window.FCRefreshRank?.();
                     const flushed=await window.FCCloudFlush?.();
                     if(flushed===false)throw Error("雲端存檔尚未同步，請稍後重試");
+                    await readInfo(false);
                 }
                 if(epoch!==serial||cancelPending)return;
                 const res=await api(op,{...(room?{roomId:room.id}:{}),pet:petChoice||profile.equipped,items:[...checked],seats,attempt:myAttempt,...extra});
@@ -381,7 +421,7 @@
             room?'<button id="exLeave">離開房間</button><button id="exReady" '+(busy?'disabled':'')+'>'+(ready?'取消準備':'準備完成')+'</button>'+(room.mode==="invite"&&room.host?'<button id="exStart" class="primary" '+(busy||slots.length!==seats||slots.some(m=>!m.ready)?'disabled':'')+'>開始探索</button>':''):
             busy?'<small class="ex-match-status"><img src="assets/forest-loading.gif" alt="">聯絡伺服器中…</small><button id="exCancel">取消操作</button>':
             '<button id="exCreate">建立邀請房</button><button id="exJoin">加入房間</button><button class="primary" id="exQueue">開始配對</button>';
-        el.innerHTML='<header class="ex-rank-header"><div><b>絨語祕境</b><small>S1 · 暖雪之約</small></div><button id="exBack" '+(cancelBusy?'disabled':'')+'>返回大廳</button></header><div class="ex-rank-body"><div class="ex-season-title"><span>S1 賽季</span><h1>暖雪之約</h1><p>永夜祕境・旅人集結</p><button type="button" class="fc-season-commission" onclick="window.FCChat?.announcement(true)">🏆 賽季前三名 · 專屬魔獸委託</button></div><div class="ex-room-panel"><div class="ex-room-title"><div><h2>排位探索</h2><small>'+rankReward(rank?.points??profile.rank).name+' · 入場 '+fee+' 絨幣</small></div>'+(room?'<span class="ex-code">'+(waiting?'隨機配對':e(room.code))+'</span>':'<button id="exSeats" '+(locked?'disabled':'')+'>'+(seats===2?'雙人':'三人優先')+' ⇄</button>')+'</div><div class="ex-deck-row"><img src="'+e(art(petChoice))+'" alt=""><div><strong>'+e(species[petChoice]||"請選擇魔獸")+'</strong><small>40 張專屬牌組</small></div><button id="exDeck" '+(locked?'disabled':'')+'>更換牌組</button></div><div class="ex-room-scroll">'+(deckOpen&&!locked?'<div class="ex-pet-grid">'+petButtons+'</div>':'')+'<div class="ex-seats">'+cards+'</div><div class="ex-section-title">入場道具（最多4種）</div><div class="ex-items">'+itemButtons+'</div></div><footer class="ex-room-footer"><div id="exError" role="status">'+e(errorText)+'</div><div class="ex-room-actions">'+actions+'</div></footer></div></div>';
+        el.innerHTML='<header class="ex-rank-header"><div><b>絨語祕境</b><small>S1 · 暖雪之約</small></div><button id="exBack" '+(cancelBusy?'disabled':'')+'>返回大廳</button></header><div class="ex-rank-body"><div class="ex-season-title"><span>S1 賽季</span><h1>暖雪之約</h1><p>永夜祕境・旅人集結</p><button type="button" class="fc-season-commission" onclick="window.FCChat?.announcement(true)">🏆 賽季前三名 · 專屬魔獸委託</button></div><div class="ex-room-panel"><div class="ex-room-title"><div><h2>排位探索</h2><small>'+rankReward(rank?.points??profile.rank).name+' · 入場 '+fee+' 絨幣'+(lastInfoOwner===activeAccount&&lastInfo?.funds!=null?' · 可用 '+Number(lastInfo.funds):'')+'</small></div>'+(room?'<span class="ex-code">'+(waiting?'隨機配對':e(room.code))+'</span>':'<button id="exSeats" '+(locked?'disabled':'')+'>'+(seats===2?'雙人':'三人優先')+' ⇄</button>')+'</div><div class="ex-deck-row"><img src="'+e(art(petChoice))+'" alt=""><div><strong>'+e(species[petChoice]||"請選擇魔獸")+'</strong><small>40 張專屬牌組</small></div><button id="exDeck" '+(locked?'disabled':'')+'>更換牌組</button></div><div class="ex-room-scroll">'+(deckOpen&&!locked?'<div class="ex-pet-grid">'+petButtons+'</div>':'')+'<div class="ex-seats">'+cards+'</div><div class="ex-section-title">入場道具（最多4種）</div><div class="ex-items">'+itemButtons+'</div></div><footer class="ex-room-footer"><div id="exError" role="status">'+e(errorText)+'</div><div class="ex-room-actions">'+actions+'</div></footer></div></div>';
         const scroller=el.querySelector(".ex-room-scroll");if(scroller)scroller.scrollTop=previousScroll;
         el.querySelectorAll(".ex-seat img").forEach(fallback);
         el.querySelectorAll(".ex-pet").forEach(b=>b.onclick=()=>{if(locked||!owned.includes(b.dataset.pet))return;petChoice=b.dataset.pet;deckOpen=false;renderLobby();});
@@ -589,7 +629,7 @@
     if ($("hubTalentBtn"))
         $("hubTalentBtn").onclick = reasonUpgrade;
     $("hubShop").onclick = () => shopHub();
-    $("hubGame").onclick = () => practice(false);
+    $("hubGame").onclick = () => {const saved=readPractice();if(!saved)return practice(false);hubModal("未完成的電腦對局",'<p>第 '+saved.game.round+' 大輪 · '+e(species[saved.config.pet]||"魔獸")+'</p><button class="hub-mode primary" id="fcResume188">接續戰鬥</button><button class="hub-mode" id="fcNew188">開始新電腦對局</button>');$("fcResume188").onclick=()=>{const x=readPractice();if(x)launch("practice",x.config.n,x.config.pet,null,x);else practice(false);};$("fcNew188").onclick=()=>practice(false);};
     $("hubOnline").onclick = () => { window.FCEnterLandscape?.(); openRank(); };
     $("hubGame").querySelector("strong").textContent = "電腦探索";
     $("hubGame").querySelector("small").textContent = "雙人／三人 · 祕境練習";
@@ -616,6 +656,7 @@
         const b = $("hubOnline");
         if (b)
             b.querySelector("small").textContent = db() ? "永夜祕境・雙人／三人" : "Google 登入後開放";
+        updateResume();
         const note = $("hubNotice");
         if (note && saveOK)
             note.textContent = "電腦練習不發絨幣 · 排位戰利品可強化心契";
@@ -637,7 +678,7 @@
         reasonNav.onclick = reasonUpgrade;
     const oldActivate = activateAccount;
     activateAccount = async function (...args) { const v = await oldActivate(...args); setTimeout(() => { if (db() && activeAccount)
-        dailyBlessing().then(()=>readInfo()).catch(err=>console.warn("每日祝福",err)); }, 1200); return v; };
+        {autoReconnect();dailyBlessing().then(()=>readInfo()).catch(err=>console.warn("每日祝福",err));} }, 1200); return v; };
     const oldLogin = showLogin;
     showLogin = function () { stopWatch(); active = false; serial++; cancelPending=false;cancelBusy=false;room = null; lastInfo = null; lastInfoOwner = null; treeEpoch++; growthQueue = []; el.hidden = true; window.FCChat?.close(); frameWrap.hidden = true; frameWrap.innerHTML = ""; boot = null; window.FluffyAudio?.setExploreScene?.(null); return oldLogin(); };
     document.querySelectorAll(".lobby-brand small,.login-art small").forEach(x => x.textContent = "永夜祕境 · V" + (document.querySelector('meta[name="fc-version"]')?.content || "0.18.2"));
@@ -646,6 +687,7 @@
         b.hidden = true; });
     window.addEventListener("focus", () => { if (db() && activeAccount && !boot)
         dailyBlessing().then(()=>readInfo()).catch(err=>console.warn("每日祝福",err)); });
+    if (activeAccount && db()){autoReconnect();}
     if (activeAccount && db())
         dailyBlessing().then(()=>readInfo()).catch(err=>console.warn("每日祝福",err));
 })();
