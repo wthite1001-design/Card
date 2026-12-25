@@ -259,8 +259,8 @@
             return;
         closeModal();
         const beasts = (profile.ownedDecks || []).filter(k => species[k]);
-        hubModal(tutorialMode ? "森林女神・探索實戰" : "電腦探索", '<p>' + (tutorialMode ? "由女神介紹探索、卡牌戰鬥與祭壇目標，進入實戰。" : "選擇魔獸及人數，與電腦旅人競爭碎片。練習不扣排位分與入場費。") + '</p><div class="ex-practice-select"><label>魔獸<select id="exPracticePet">' + beasts.map(k => '<option value="' + k + '" ' + (k === profile.equipped ? 'selected' : '') + '>' + species[k] + '・' + role[k] + '</option>').join("") + '</select></label><label>旅人數<select id="exPracticeN"><option value="2">雙人</option><option value="3" ' + (tutorialMode ? "" : "selected") + '>三人</option></select></label></div><button id="exPracticeStart" class="primary">開始祕境探索</button>');
-        $("exPracticeStart").onclick = async () => { const r = $("exPracticePet").value, n = +$("exPracticeN").value; if(!tutorialMode&&readPractice()&&!await window.FCDialog.confirm("開始新電腦對局會取代未完成的戰鬥，確定嗎？"))return;launch(tutorialMode?"tutorial":"practice",n,r); };
+        hubModal(tutorialMode ? "森林女神・探索實戰" : "電腦探索", '<p>' + (tutorialMode ? "在森林女神引導下完成兩大輪指定操作，不影響排位、絨幣或電腦存檔。" : "選擇魔獸及人數，與電腦旅人競爭碎片。練習不扣排位分與入場費。") + '</p><div class="ex-practice-select"><label>魔獸<select id="exPracticePet">' + beasts.map(k => '<option value="' + k + '" ' + (k === profile.equipped ? 'selected' : '') + '>' + species[k] + '・' + role[k] + '</option>').join("") + '</select></label>' + (tutorialMode?'':'<label>旅人數<select id="exPracticeN"><option value="2">雙人</option><option value="3" selected>三人</option></select></label>') + '</div><button id="exPracticeStart" class="primary">開始祕境探索</button>');
+        $("exPracticeStart").onclick = async () => { const r = $("exPracticePet").value, n = tutorialMode?2:+$("exPracticeN").value; if(!tutorialMode&&readPractice()&&!await window.FCDialog.confirm("開始新電腦對局會取代未完成的戰鬥，確定嗎？"))return;launch(tutorialMode?"tutorial":"practice",n,r); };
     }
     function showOnboard() {
         if (!activeAccount)
