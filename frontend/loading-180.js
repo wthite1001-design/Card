@@ -69,12 +69,12 @@
         return list;
     }
     async function pageAssets(){
-        if(document.readyState!=="complete")await Promise.race([new Promise(r=>window.addEventListener("load",r,{once:true})),sleep(35000).then(()=>{throw Error("頁面資源載入逾時，請重試。");})]);
+        if(document.readyState!=="complete")await Promise.race([new Promise(r=>window.addEventListener("load",r,{once:true})),sleep(2500)]);
         if(criticalFailures.size)throw Error("程式或樣式載入失敗："+[...criticalFailures].slice(0,3).join("、"));
         await document.fonts?.ready;
         // Wait a frame after the final layout rules and authentication state apply.
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-        await preload(visibleResources(),(n,total)=>{if(phase==="startup"||phase==="auth")status().textContent="正在準備畫面 "+n+"/"+total;});
+        try{await Promise.race([preload(visibleResources(),(n,total)=>{if(phase==="startup"||phase==="auth")status().textContent="正在準備畫面 "+n+"/"+total;}),sleep(3000)]);}catch(e){console.warn("非必要圖資尚未載入，保留大廳操作",e.message);}
     }
     async function pageReady(){
         if(startupTask)return startupTask;
@@ -83,7 +83,7 @@
                 await Promise.race([authPromise,sleep(40000).then(()=>{throw Error("Google 登入服務仍未完成連線，請重試。");})]);
                 while(authActive>0)await sleep(100);
                 if(typeof window.FCOnlineDB!=="function"||typeof window.FC178DeckMount!=="function"||typeof window.FCExploreBridge!=="object")throw Error("遊戲程式尚未完整載入，請確認 GitHub 更新檔案。");
-                await pageAssets();initial=false;phase="idle";hide();
+                await pageAssets();initial=false;if(phase==="startup"||phase==="auth"){phase="idle";hide();}
             }catch(e){error(e.message);}
         })();
         return startupTask;
@@ -112,5 +112,5 @@
         matchTimer=setTimeout(()=>{if(token===matchToken&&phase==="match")matchFailed("對局載入沒有進展，請重新載入。");},30000);
     }
     function progress(n,total){if(phase==="match"){armMatchWatchdog();if(Date.now()>=matchUntil)status().textContent="正在載入本場資源 "+n+"/"+total;}}
-    window.FCLoad={show,hide,error,preload,asset:loadOne,pageReady,authReady,beginAuth,endAuth,startMatch,matchReady,matchFailed,progress};
+    window.FCLoad={isReady:()=>!initial&&!authActive,show,hide,error,preload,asset:loadOne,pageReady,authReady,beginAuth,endAuth,startMatch,matchReady,matchFailed,progress};
 })();

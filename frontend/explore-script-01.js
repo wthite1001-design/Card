@@ -571,11 +571,28 @@ if (chatBtn) {
     chatBtn.hidden = !online;
     chatBtn.onclick = () => bridge?.openChat?.();
 }
+let presence188=boot?.room?.presence||[],connectionLost188=false;
 let remoteDeadline = Date.parse(boot?.room?.deadline || ""), serverOffset = Number.isFinite(boot?.room?.serverNow) ? boot.room.serverNow - Date.now() : 0;
 let localClockKey = null, localDeadline = 0;
 let remoteRev = boot?.room?.revision ?? -1, remoteBusy = false, remoteTimer = null, resultSent = false;
 let countdownActive = true, countdownTimer = null, sceneLoading = true;
-let g = online ? restoreGame(boot.room.game) : createGame(boot?.n || 3, boot?.pet || 'fox', Math.random, boot?.reason || 'free', boot ? [{ pet: boot.pet, reason: boot.reason, adult: boot.adult, reasonLevel: boot.reasonLevel, reasonNodes: boot.reasonNodes, name: boot.name }] : null), session = 0, autoTimer = null, selected = null, hovered = null, modalName = null, lastNotice = 0, lastPub = 0, diceBusy = false, diceTimer = null, toastTimer = null, lastFx = -1, settingsN = boot?.n || g.n, settingsPet = boot?.pet || me(g).pet, settingsReason = boot?.reason || me(g).reason, theme = boot?.tableSkin === 'electronicTable' ? 'rabbit' : boot?.tableSkin === 'goddessTable' ? 'goddess' : 'wood', annQueue = [], annTimer = null;
+let practiceSeed=(boot?.resume?.seed??(crypto.getRandomValues(new Uint32Array(1))[0]))>>>0;
+function practiceRng(){practiceSeed=(practiceSeed+0x6D2B79F5)>>>0;let t=practiceSeed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}
+const isPractice=boot?.mode==="practice";
+const savedPractice=isPractice?boot?.resume:null;
+let g = online ? restoreGame(boot.room.game) : savedPractice ? restoreGame(savedPractice.game,practiceRng) : createGame(boot?.n || 3, boot?.pet || 'fox', isPractice?practiceRng:Math.random, boot?.reason || 'free', boot ? [{ pet: boot.pet, reason: boot.reason, adult: boot.adult, reasonLevel: boot.reasonLevel, reasonNodes: boot.reasonNodes, name: boot.name }] : null), session = 0, autoTimer = null, selected = null, hovered = null, modalName = null, lastNotice = 0, lastPub = 0, diceBusy = false, diceTimer = null, toastTimer = null, lastFx = -1, settingsN = boot?.n || g.n, settingsPet = boot?.pet || me(g).pet, settingsReason = boot?.reason || me(g).reason, theme = boot?.tableSkin === 'electronicTable' ? 'rabbit' : boot?.tableSkin === 'goddessTable' ? 'goddess' : 'wood', annQueue = [], annTimer = null;
+function savePracticeNow(){
+ if(!isPractice)return true;
+ const remaining=localClockKey===session+":"+clockKey(g)?Math.max(0,localDeadline-Date.now()):TURN_LIMIT_MS;
+ const ok=bridge?.savePractice?.({game:snapshotGame(g),seed:practiceSeed,clockKey:clockKey(g),remaining})!==false;
+ if(g.finished&&!resultSent){resultSent=true;void bridge?.finished?.(matchAwards(g).find(x=>x.seat===0));}
+ const warning=document.getElementById('fcLocalSave188');if(warning)warning.hidden=ok;
+ return ok;
+}
+if(savedPractice?.clockKey===clockKey(g)&&Number.isFinite(savedPractice.remaining)){localClockKey=session+':'+clockKey(g);localDeadline=Date.now()+Math.min(TURN_LIMIT_MS,Math.max(0,savedPractice.remaining));}
+savePracticeNow();
+window.addEventListener("pagehide",savePracticeNow);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)savePracticeNow();});
 const world = $('world'), mini = $('minimap'), ctx = world.getContext('2d'), mctx = mini.getContext('2d'), images = {}, S = 33, ISO = .63;
 let pawnTouchRect = null, petTouch = null, petSpeechTimer = null, petLast = 0, petPulseUntil = 0, petLineLast = '';
 let W = 800, H = 500, D = 1, zoom = 1, camera = { x: 0, y: 0 }, hit = [], needsDraw = false, drag = null, pointers = new Map(), pinch = null, handSig = '', pawnMotion = null, riseStarts = new Map(), raisedTiles = new Set();
@@ -1162,16 +1179,17 @@ function tapDice() {
     cube.classList.remove('tumbling');
     void cube.offsetHeight;
     cube.classList.add('tumbling');
-    diceTimer = setTimeout(() => {
-        if (token !== session)
-            return;
-        let value = 0;
+    let value = 0;
         if (d.kind === 'move' && g.actor === 0 && g.phase === 'roll')
             value = rollMove(g);
         else if (d.kind === 'battle' && g.battle === d.battle && myBattleTurn() && g.battle.stage === d.stage) {
             if (battleAction(g, 'roll'))
                 value = d.stage === 'attack' ? d.battle.attackRoll : d.battle.defenseRoll;
         }
+    savePracticeNow();
+    diceTimer = setTimeout(() => {
+        if (token !== session)
+            return;
         cube.classList.remove('tumbling');
         stage.classList.add('result');
         if (value > 0) {
@@ -1234,7 +1252,18 @@ function renderControls() {
 }
 function notice() { if (g.noticeSeq === lastNotice)
     return; lastNotice = g.noticeSeq; $('toast').textContent = g.notice; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2400); }
+function paintPresence(){
+ if(!online)return;
+ for(const chip of $('order')?.querySelectorAll('[data-traveler]')||[]){
+   const state=presence188[Number(chip.dataset.traveler)],small=chip.querySelector('small');if(!chip.classList.contains("fcDisconnected"))chip.dataset.status=small.textContent;
+   if(state?.offline&&!g.players[Number(chip.dataset.traveler)]?.quitRank){small.textContent='斷線重連中';chip.classList.add('fcDisconnected');}else if(chip.classList.contains('fcDisconnected')){chip.classList.remove('fcDisconnected');small.textContent=chip.dataset.status||'等待中';}
+ }
+ const el=$('fcReconnect188');if(el)el.hidden=!connectionLost188;
+}
 function syncClock(room) {
+    connectionLost188=false;
+    if(Array.isArray(room?.presence))presence188=room.presence;
+    paintPresence();
     if (!room)
         return;
     if (Number.isFinite(room.serverNow))
@@ -1285,16 +1314,17 @@ function renderTurnClock() {
 
 const travelerProfiles=new Map();
 let travelerRefreshBusy=false, travelerRefreshAt=0;
-const travelerFrameAssets=bridge?.travelerFrameAssets?.()||[];
+const travelerFrameAssets=bridge?.travelerFrameAssets?.("electronicAvatar")||[];
+const goddessFrameAssets=bridge?.travelerFrameAssets?.("goddessAvatar")||[];
 function travelerAvatar(q,info){
  info=info||travelerProfiles.get(q.i);
  const src=info?.avatar ?? (q.i===0?boot?.avatar:null) ?? q.avatar;
  const valid=typeof src==='string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src);
  const frame=info?.frame ?? (q.i===0?boot?.frame:null);
- const assets=frame==='electronicAvatar'?travelerFrameAssets:[];
- return '<span class="fcTravelerAvatar '+(assets.length?'fcTravelerEquipped':'')+'">'+(assets.length?'<img class="fcTravelerArt" src="'+esc(assets[Math.floor(Date.now()/120)%assets.length])+'" alt="" aria-hidden="true">':'')+'<span class="fcTravelerFace">'+(valid?'<img src="'+esc(src)+'" alt="個人頭像">':'<span aria-hidden="true">'+(!online&&q.i!==0?'🤖':'👤')+'</span>')+'</span></span>';
+ const assets=frame==='electronicAvatar'?travelerFrameAssets:frame==='goddessAvatar'?goddessFrameAssets:[];
+ return '<span class="fcTravelerAvatar '+(assets.length?'fcTravelerEquipped '+(frame==='electronicAvatar'?'fcElectronic':'fcGoddess'):'')+'"><span class="fcTravelerFace">'+(valid?'<img src="'+esc(src)+'" alt="個人頭像">':'<span class="fcTravelerInitial" aria-hidden="true">'+esc((q.name||'旅').slice(0,1))+'</span>')+'</span>'+(assets.length?'<img class="fcTravelerArt" src="'+esc(assets[0])+'" alt="" aria-hidden="true">':'')+'</span>';
 }
-if(travelerFrameAssets.length>1)setInterval(()=>{const url=travelerFrameAssets[Math.floor(Date.now()/120)%travelerFrameAssets.length];for(const img of document.querySelectorAll('.fcTravelerArt'))if(img.getAttribute('src')!==url)img.src=url;},120);
+if(travelerFrameAssets.length>1)setInterval(()=>{const url=travelerFrameAssets[Math.floor(Date.now()/120)%travelerFrameAssets.length];for(const img of document.querySelectorAll('.fcElectronic .fcTravelerArt'))if(img.getAttribute('src')!==url)img.src=url;},120);
 async function refreshTravelerProfiles(){
  if(!online||!bridge?.travelerInfo||travelerRefreshBusy||Date.now()-travelerRefreshAt<30000)return;
  travelerRefreshBusy=true;travelerRefreshAt=Date.now();
@@ -1308,18 +1338,25 @@ async function showTraveler(i){
  let panel=document.getElementById('fcTravelerPanel');if(!panel){panel=document.createElement('section');panel.id='fcTravelerPanel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','旅人資訊');document.body.append(panel);}
  const ticket=++travelerRequest;panel.hidden=false;
  const draw=(info,msg='')=>{if(ticket!==travelerRequest)return;const cpu=!online&&i!==0;const n=info?.matches,w=info?.wins;
- panel.innerHTML='<button type="button" class="fcTravelerClose" aria-label="關閉">×</button><header>'+travelerAvatar(q,info)+'<div><b>'+esc(cpu?'電腦旅人 '+i:info?.name||q.name||'旅人')+'</b><small>旅人 ID：'+esc(info?.travelerId||'—')+'</small><small>'+esc(cpu?'練習對手':info?.rank||'段位未取得')+'</small></div></header><div class="fcTravelerStats"><span>總場次<b>'+esc(n??'—')+'</b></span><span>勝場<b>'+esc(w??'—')+'</b></span><span>勝率<b>'+(n!=null&&w!=null?(n?Math.round(w/n*100):0)+'%':'—')+'</b></span></div><b>愛用魔獸</b><div class="fcTravelerPets">'+(info?.favorites?.length?info.favorites.map(x=>'<div>'+esc(PETS[x.pet]?.species||x.pet)+' · '+esc(x.games)+' 場 · 熟練度 '+esc(x.mastery??'—')+'</div>').join(''):'<small>'+esc(cpu?'不計入正式排位':msg||'尚無可用紀錄')+'</small>')+'</div>';
+ panel.innerHTML='<button type="button" class="fcTravelerClose" aria-label="關閉">×</button><header>'+travelerAvatar(q,info)+'<div><b>'+esc(cpu?'電腦旅人 '+i:info?.name||q.name||'旅人')+'</b><small>旅人 ID：'+esc(info?.travelerId||'—')+'</small><small>'+esc(cpu?'練習對手':info?.rank||'段位未取得')+'</small><small>本場魔獸：'+esc(PETS[q.pet]?.species||q.pet)+'</small></div></header><div class="fcTravelerStats"><span>總場次<b>'+esc(n??'—')+'</b></span><span>勝場<b>'+esc(w??'—')+'</b></span><span>勝率<b>'+(n!=null&&w!=null?(n?Math.round(w/n*100):0)+'%':'—')+'</b></span></div><b>愛用魔獸</b><div class="fcTravelerPets">'+(info?.favorites?.length?info.favorites.map(x=>'<div>'+esc(PETS[x.pet]?.species||x.pet)+' · '+esc(x.games)+' 場 · 熟練度 '+esc(x.mastery??'—')+'</div>').join(''):'<small>'+esc(cpu?'不計入正式排位':msg||'尚無可用紀錄')+'</small>')+'</div>';
  panel.querySelector('.fcTravelerClose').onclick=()=>{++travelerRequest;panel.hidden=true;};};
- draw(travelerProfiles.get(i)||null,'讀取中…');if(!online&&i!==0){draw(null);return;}
- try{const info=await bridge?.travelerInfo?.(i);if(info)travelerProfiles.set(i,info);draw(info,info?'':'無法取得資料');}catch(e){draw(null,'資料讀取失敗，請稍後重試');}
+ draw(travelerProfiles.get(i)||(i===0?bridge?.localTraveler?.():null),'讀取中…');if(!online&&i!==0){draw(null);return;}
+ try{const info=await bridge?.travelerInfo?.(i);if(info)travelerProfiles.set(i,info);draw(info,info?'':'無法取得資料');}catch(e){draw(travelerProfiles.get(i)||(i===0?bridge?.localTraveler?.():null),'資料讀取失敗，請稍後重試');}
 }
 $('order').addEventListener('click',e=>{const b=e.target.closest('[data-traveler]');if(b)showTraveler(Number(b.dataset.traveler));});
 
 function render() {
+    if(boot?.mode==="tutorial"&&g.training187&&g.round>=3&&!g.finished){
+      g.tutorialComplete=true;g.finished=true;g.phase="finished";g.battle=null;g.event=null;
+      bridge?.tutorialComplete?.();
+    }
+    savePracticeNow();
     const p = me(g), turnPlayer = g.finished ? null : humanBattle() ? (battleActor(g).npc ? null : battleActor(g).i) : g.privateView ? g.publicActor ?? g.actor : g.actor;
     $('roundLabel').textContent = '第 ' + g.round + ' 大輪';
     renderTurnClock();
-    $('order').innerHTML = g.players.map(q => '<button type="button" data-traveler="'+q.i+'" class="orderChip fcTravelerChip '+(turnPlayer===q.i?'active':'')+'">'+travelerAvatar(q)+'<small>'+(q.quitRank?'已退出':g.finished?'結束':q.sleepUntil?'沉睡中':turnPlayer===q.i?'行動中':'等待中')+'</small><span class="fragCount">'+iconImg('ui-fragment','碎片')+(q.seal?'聖印':q.fragments.length)+'</span></button>').join('');
+    const orderHTML = g.players.map(q => '<button type="button" data-traveler="'+q.i+'" aria-label="查看旅人資訊：'+esc(q.name||"旅人")+'" class="orderChip fcTravelerChip '+(turnPlayer===q.i?'active':'')+'">'+travelerAvatar(q)+'<small>'+(q.quitRank?'已退出':g.finished?'結束':q.sleepUntil?'沉睡中':turnPlayer===q.i?'行動中':'等待中')+'</small><span class="fragCount">'+iconImg('ui-fragment','碎片')+(q.seal?'聖印':q.fragments.length)+'</span></button>').join('');
+    if($('order').dataset.signature!==orderHTML){$('order').dataset.signature=orderHTML;$('order').innerHTML=orderHTML;}
+    paintPresence();
     void refreshTravelerProfiles();
     $('fieldLabel').innerHTML = iconImg('ann-field', '', 'barIcon') + ' ' + esc(g.field ? g.field.name : '永夜無風');
     $('fieldLabel').title = g.field?.desc || '每5個完整大輪有新場地事件';
@@ -1362,7 +1399,7 @@ function render() {
     if (modalName === 'surrender' && $('surrenderRank'))
         $('surrenderRank').textContent = '第' + g.players.filter(q => !q.quitRank).length + '名';
     if (g.finished && modalName !== 'result') {
-        showResult();
+        if(boot?.mode==='tutorial'&&g.tutorialComplete)showTutorialComplete();else showResult();
         if (!resultSent && bridge) {
             resultSent = true;
             bridge.finished?.(online ? null : matchAwards(g).find(x => x.seat === 0));
@@ -1516,6 +1553,10 @@ function showLevel() { const p = me(g); if (!p.pendingLevels.length)
 function supplyIcon(i){return '<span aria-hidden="true" class="fc178-sprite battle" style="--sx:'+((i%4)*100/3)+'%;--sy:'+(Math.floor(i/4)*50)+'%"></span>';}
 function showRelics(){const p=me(g);openModal('relics','<h2>'+iconImg('ui-bag','')+' 旅人背包</h2>'+(p.seal?'<div class="sealNotice">祭壇聖印</div>':'')+'<h3>祭壇碎片 '+p.fragments.length+'/'+FRAGMENTS+'</h3><div class="fragmentSlots">'+range(FRAGMENTS).map(i=>'<span class="'+(i<p.fragments.length?'filled':'')+'">'+iconImg('ui-fragment','')+'</span>').join('')+'</div><h3>補給道具</h3><small>每大輪可使用1件補給，自己的探索或戰鬥行動時使用。</small><div class="fc178-supply-grid">'+Object.entries(SUPPLIES).filter(([k])=>p.items[k]>0).map(([k,x])=>'<button class="choice fc178-item" data-use-item="'+k+'" '+(!canUseItem(g,p,k)?'disabled':'')+'>'+supplyIcon(x.icon)+'<span><b>'+esc(x.name)+' ×'+p.items[k]+'</b><small>'+esc(x.desc)+'</small></span></button>').join('')+'</div><h3>負面狀態</h3><p>'+ (Object.entries(p.ailments||{}).filter(([k,v])=>v>=g.round).map(([k,v])=>AILMENTS[k]+' · 剩'+(v-g.round+1)+'輪').join('、')||'無')+'</p><h3>珍寶 '+p.relics.length+'/30</h3>'+p.relics.map(i=>{const r=relicInfo(i);return '<div class="relicRow"><img src="'+relicArt(i)+'" alt=""><div><b>'+esc(r.name)+'</b><small>'+esc(r.desc)+'</small></div></div>';}).join('')+'<p>局內絨幣 '+p.coins+'</p>');document.querySelectorAll('[data-use-item]').forEach(b=>b.onclick=()=>{if(online){closeModal();useItem(g,p,b.dataset.useItem);}else if(useItem(g,p,b.dataset.useItem)){render();showRelics();}});}
 function showHistory() { openModal('history', '<h2>我的旅行紀錄</h2>' + g.logs.filter(x => x.mine).map(x => '<div class="log"><small>第' + x.r + '輪</small> ' + esc(x.text) + '</div>').join('')); }
+function showTutorialComplete(){
+    openModal("result",'<div class="tutTalk"><img src="assets/890b75928da028f2821f.webp" alt="森林女神"><div><small>森林女神</small><h2>實戰教學完成</h2><p>你已完成兩個完整大輪。接下來，就帶著魔獸展開自己的祕境旅程吧。</p><button id="tutComplete188" class="choice gold">返回森林大廳</button></div></div>',false);
+    $("tutComplete188").onclick=()=>bridge?.exit?.();
+}
 function showTutorialIntro() {
     g.training187=true;
     const pages = [['旅人介面','點上方任何旅人頭像查看資料；右上愛心專門發動理由技能。齒輪可切換全螢幕。'],['理由技能','輪到自己時點愛心，閱讀效果並發動；每局一次。'],['森林女神', '旅人，歡迎來到暖雪森林。跟著魔獸探索吧，我會在旅途中提醒你。'], ['行動與探索', '觸碰黑金骰子，點亮的相鄰六角格就是能前進的地方。踩到事件會自動觸發。'], ['魔獸的戰鬥', '遇到怪物，攻擊與防禦輪流擲骰。先點卡牌查看技能，再消耗魔力和能量出牌；固定增益在擲骰後完整加入，骰到1也不會損失增益。每次攻擊至少造成1點傷害。'], ['最後的旅程', '找齊所需碎片才會出現祭壇。擊敗守護獸後供奉碎片、取得聖印。下一大輪終點大門才現世，再跟著距離線索找到它。聖印可以被搶走喔。']];
@@ -1567,6 +1608,7 @@ function showExitConfirm() {
         return;
     }
     if (!online) {
+        if(!savePracticeNow()){alert("未能保存對局，請確認裝置儲存空間。");return;}
         bridge.exit();
         return;
     }
@@ -1830,17 +1872,14 @@ if (online) {
     useItem = (g, p, id) => { remoteSend('item',{key:id}); return false; };
     chooseLevel = (g, p, index) => { remoteSend('level', { index }); return false; };
     openGate = g => { remoteSend('gate'); return false; };
-    remoteTimer = setInterval(async () => { if (remoteBusy || diceBusy || countdownActive || g.finished)
-        return; try {
-        const r = await bridge.view(remoteRev);
-        if (!remoteBusy) {
-            if (r?.room)
-                applyRemote(r.room);
-            else if (r?.unchanged)
-                syncClock(r);
-        }
-    }
-    catch { } }, 1800);
+    let viewPending=false;
+    const poll=async()=>{if(viewPending||g.finished)return;viewPending=true;
+      try{const r=await bridge.view(remoteRev);if(!r?.ok)throw Error(r?.error||"同步失敗");if(!remoteBusy&&!diceBusy&&!sceneLoading){if(r.room)applyRemote(r.room);else if(r.unchanged)syncClock(r);}else if(r.room?.selfQuit&&r.room.receipt)bridge.exit(r.room.receipt);}
+      catch{connectionLost188=true;paintPresence();}finally{viewPending=false;}
+    };
+    remoteTimer=setInterval(poll,1800);
+    window.addEventListener("online",poll);window.addEventListener("focus",poll);
+
 }
 // Load only the assets required by this scene, not every deck, relic and adult form.
 setInterval(renderTurnClock, 250);
@@ -1909,7 +1948,9 @@ async function prepareScene181(){
         sceneLoading=false;render();
         if(online){try{const res=await Promise.race([bridge.view(remoteRev),new Promise(r=>setTimeout(()=>r(null),3500))]);if(res?.room)applyRemote(res.room);else if(res?.unchanged)syncClock(res);}catch{}}
         if(bridge?.assetsReady)await bridge.assetsReady();
-        startCountdown();
+        if(savedPractice||(online&&g.turnSerial>1)){
+            countdownActive=false;$('startCountdown').hidden=true;document.body.classList.remove('starting');render();schedule();
+        }else startCountdown();
         window.FCScene?.ready();
     }catch(e){sceneLoading=true;console.error('祕境初始化',e);window.FCScene?.fail(e.message);if(!window.FCScene)bridge?.assetsFailed?.(e.message);}
     finally{preparing181=false;}

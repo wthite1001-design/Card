@@ -1,0 +1,49 @@
+/* Exact openings used by the original lobby frame artwork. The frame is
+   rendered on top of the cropped portrait, so transparent trim is preserved. */
+/* Retain frame-by-frame centers from the original art. Portrait sits behind the ring. */
+#home #profileBtn > .wish-avatar-wrap:has(>img.wish-avatar-art):not(:has(>img.fc-goddess-frame-preview)),
+#dialog .wish-sample-avatar:has(>img.wish-animate-avatar){--portrait-w:58%;--portrait-h:50%}
+#home #profileBtn > .wish-avatar-wrap:has(>img.fc-goddess-frame-preview),
+#dialog .wish-sample-avatar:has(>img.fc-goddess-frame-preview){--portrait-w:68%;--portrait-h:65%}
+#home #profileBtn > .wish-avatar-wrap:has(>img:is(.wish-avatar-art,.fc-goddess-frame-preview)) > #playerAvatar,
+#dialog .wish-sample-avatar:has(>img:is(.wish-animate-avatar,.fc-goddess-frame-preview)) > img:first-child{
+  left:var(--portrait-x)!important;top:var(--portrait-y)!important;
+  width:var(--portrait-w)!important;height:var(--portrait-h)!important;
+  transform:translate(-50%,-50%)!important;clip-path:ellipse(50% 50%);border:0!important;z-index:1!important;
+}
+#home #profileBtn > .wish-avatar-wrap > img:is(.wish-avatar-art,.fc-goddess-frame-preview),
+#dialog .wish-sample-avatar > img:is(.wish-animate-avatar,.fc-goddess-frame-preview){
+ inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;z-index:3!important;pointer-events:none!important;
+}
+#app #mapTop {z-index:2140!important;pointer-events:none!important}
+#app #order {position:relative;z-index:2141!important;pointer-events:auto!important}
+#app #order .fcTravelerChip {position:relative;pointer-events:auto!important;cursor:pointer;touch-action:manipulation;min-width:0;padding-inline:3px;gap:4px}
+#app #order .fcTravelerChip *{pointer-events:none!important}
+#app #diceStage {pointer-events:none!important}
+#app #diceStage .dicePosition,#app #diceStage .dicePanel {pointer-events:none!important}
+#app #diceStage #diceButton{pointer-events:auto!important;touch-action:manipulation}
+#app #modalBackdrop{z-index:4000!important}
+#app #startCountdown{z-index:6000!important}
+.fcTravelerAvatar {position:relative!important;display:block!important;isolation:isolate!important;flex:none!important;width:40px!important;height:40px!important;overflow:hidden!important;border:0!important;box-shadow:none!important;background:transparent!important}
+.fcTravelerAvatar .fcTravelerArt{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;border:0!important;border-radius:0!important;transform:none!important;z-index:3!important;pointer-events:none!important}
+.fcTravelerAvatar .fcTravelerFace,.fcTravelerAvatar.fcTravelerEquipped .fcTravelerFace{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;z-index:1!important;overflow:hidden!important;border-radius:50%!important;background:#354258!important;clip-path:ellipse(50% 50%)}
+.fcTravelerAvatar.fcElectronic .fcTravelerFace{inset:auto!important;left:var(--x188,50.8%)!important;top:var(--y188,60%)!important;width:58%!important;height:50%!important;transform:translate(-50%,-50%)!important}
+.fcTravelerAvatar.fcGoddess .fcTravelerFace{inset:auto!important;left:50%!important;top:52%!important;width:68%!important;height:65%!important;transform:translate(-50%,-50%)!important}
+.fcTravelerAvatar .fcTravelerFace img{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border:0!important;border-radius:0!important;transform:none!important}
+.fcTravelerInitial{font-size:13px;font-weight:700;color:#f4e8c7}
+#fcTravelerPanel{position:absolute!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;width:min(360px,calc(var(--fc-w,100vw) - 24px))!important;max-height:calc(var(--fc-h,100vh) - 20px)!important;max-width:none!important;box-sizing:border-box!important;z-index:2147482000!important;pointer-events:auto!important;overscroll-behavior:contain!important}
+#fcTravelerPanel .fcTravelerAvatar{width:72px!important;height:72px!important}
+#fcTravelerPanel .fcTravelerClose{position:relative;z-index:4;min-width:36px;min-height:36px}
+#fcReconnect188,#fcLocalSave188{position:absolute;top:calc(var(--top-h,40px) + 3px);right:8px;z-index:5000;background:#342a20;border:1px solid #d0a56d;color:#ffdba5;border-radius:6px;font-size:12px;padding:5px 9px;pointer-events:none}
+#fcReconnect188[hidden],#fcLocalSave188[hidden]{display:none!important}
+.fcDisconnected{opacity:.82;outline:1px dashed #f2b27d}
+.fcCoinFallback{display:inline-grid!important;place-items:center!important;width:1.35em!important;height:1.35em!important;min-width:1.35em!important;vertical-align:middle;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle at 32% 24%,#fff1b3,#e4b347 45%,#ad6b17 85%);border:1px solid #7d501b;box-shadow:inset 0 0 0 2px #f5cf77;color:#704515;font-weight:700;line-height:1}
+.fcCoinFallback:after{content:"";width:42%;height:42%;border:1.5px solid currentColor;border-radius:50%}
+
+.fcElectronic:has(.fcTravelerArt[src*="89ea5b6e60518dd80185"]){--x188:51.6%;--y188:60%}
+.fcElectronic:has(.fcTravelerArt[src*="826aa47fe27ea08a04ea"]){--x188:50.6%;--y188:60.2%}
+.fcElectronic:has(.fcTravelerArt[src*="ac65833d2bbebe96c39b"]){--x188:49.5%;--y188:59.2%}
+.fcElectronic:has(.fcTravelerArt[src*="4af2f17b987b4ab0fbf4"]){--x188:50.5%;--y188:60%}
+.fcElectronic:has(.fcTravelerArt[src*="e557002288199b86cfbe"]){--x188:52.2%;--y188:60.8%}
+.fcElectronic:has(.fcTravelerArt[src*="0f476f83fa3d3677768f"]){--x188:51.4%;--y188:60.5%}
+.fcElectronic:has(.fcTravelerArt[src*="9f4a95541f4a419a7263"]){--x188:50.3%;--y188:60.3%}

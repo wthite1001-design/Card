@@ -46,7 +46,7 @@
             const result = root.requestFullscreen ? root.requestFullscreen() : root.webkitRequestFullscreen();
             if (result && typeof result.then === 'function')
                 await result;
-            if(media('(pointer:coarse)')){try{await screen.orientation?.lock?.('landscape')}catch{}}
+            // CSS landscape layout: never request a device orientation lock.
             tell('');
             return true;
         }
