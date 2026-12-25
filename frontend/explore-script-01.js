@@ -364,9 +364,9 @@ const MONSTER_ROSTER={
 };
 function monsterEntry(type,t){const roster=MONSTER_ROSTER[type]||MONSTER_ROSTER.mob,seed=Number.isFinite(t?.seed)?t.seed:0;return roster[Math.min(roster.length-1,Math.max(0,Math.floor(seed*roster.length)))];}
 function makeMonster(g,p,type,t){const level=type==='boss'?Math.max(2,p.level):Math.max(1,p.level-1),stats={mob:[17,6,3],elite:[28,9,4],fragment:[30,10,4],altar:[65,16,7],boss:[45,12,5]}[type]||[17,6,3],entry=monsterEntry(type,t),hp=stats[0]+(type==='altar'?0:level*2);return {name:entry[0],art:entry[1],atk:stats[1],def:stats[2],npc:true,type,hp,maxHp:hp,mp:0,maxMp:0,shield:0,weak:0,turns:0,level};}
-const die=(g,n)=>g.training187?Math.min(4,Math.max(1,Math.round(n))):1+Math.floor(g.rng()*Math.max(1,Math.round(n)));
+const die=(g,n)=>g.tutorial189?(g.tutorial189.step==='finalAtk'?Math.max(1,Math.round(n)):g.tutorial189.step==='enemyAtk'?Math.min(6,Math.max(1,Math.round(n))):1):g.training187?Math.min(4,Math.max(1,Math.round(n))):1+Math.floor(g.rng()*Math.max(1,Math.round(n)));
 const budget=()=>({atk:3,def:3,act:3});
-function startBattle(g,a,b,type,t=null){g.event=null;const x=roll(g),y=roll(g),boost=type==='pvp'?1:0;let first=x+boost>y?0:x+boost<y?1:g.rng()<.5?0:1;
+function startBattle(g,a,b,type,t=null){g.event=null;const x=roll(g),y=roll(g),boost=type==='pvp'?1:0;let first=g.tutorial189?0:x+boost>y?0:x+boost<y?1:g.rng()<.5?0:1;
  for(const p of [a,b]){p.shield=0;p.weak=0;}
  g.battle={fighters:[a,b],type,tile:t?.id??null,turn:first,first,initiative:[x+boost,y],round:1,strikes:0,stage:'attack',attacker:first,energy:[budget(),budget()],buff:[0,0],attackRoll:0,attackMax:0,defenseRoll:0,actions:0,history:[],resumeActor:g.actor,last:'',effectId:0};g.phase='battle';log(g,a.name+' 遭遇 '+b.name+'｜先攻 '+(first===0?a.name:b.name));return g.battle;}
 const battleActor=g=>g.battle?.fighters[g.battle.turn];
@@ -396,8 +396,8 @@ function battleAction(g,action,c=null){const b=g.battle,p=battleActor(g);if(!b||
  if(action==='card')return cardPlay(g,p,c);
  if(action==='flee'){if(p.npc||b.stage!=='attack'||b.type!=='pvp')return false;if(roll(g)>=4){finishBattle(g,null,p,'flee');return true;}combatText(g,p.name+' 撤退失敗，必須擲攻擊骰');}
  else if(action!=='roll'&&action!=='npc'&&action!=='attack'&&action!=='defend')return false;
- if(b.stage==='attack'){const max=rollMax(g,p,'atk');b.attackMax=max;b.attackRoll=die(g,max)+postRollBonus(g,p,'atk');p.itemAtk=0;p.weak=0;p.reasonAttack=0;b.buff[b.turn]=0;b.stage='defense';b.turn=1-b.attacker;combatText(g,p.name+' 攻擊力 '+max+'，擲出 '+b.attackRoll+'，等待防禦');return true;}
- const a=b.fighters[b.attacker],max=rollMax(g,p,'def'),d=die(g,max)+postRollBonus(g,p,'def');b.defenseRoll=d;p.itemDef=0;const damage=Math.max(1,b.attackRoll-d);b.lastDamage=damage;p.hp=Math.max(0,p.hp-damage);if(a.npc&&!p.npc)b.npcHit=true;b.buff[b.turn]=0;b.actions++;b.strikes++;combatText(g,a.name+' 攻擊 '+b.attackRoll+' − '+p.name+' 防禦 '+d+' → '+damage+' 傷害'+(b.attackRoll-d<1?'（最低1）':''));
+ if(b.stage==='attack'){const max=rollMax(g,p,'atk');b.attackMax=max;const raw=die(g,max),bonus=postRollBonus(g,p,'atk');b.attackRoll=raw+bonus;if(g.tutorial189){b.rawAttack=raw;b.attackBonus=bonus;}p.itemAtk=0;p.weak=0;p.reasonAttack=0;b.buff[b.turn]=0;b.stage='defense';b.turn=1-b.attacker;combatText(g,p.name+' 攻擊力 '+max+'，'+(g.tutorial189?'骰面 '+raw+' + 固定 '+bonus+' = '+b.attackRoll:'擲出 '+b.attackRoll)+'，等待防禦');return true;}
+ const a=b.fighters[b.attacker],max=rollMax(g,p,'def'),raw=die(g,max),bonus=postRollBonus(g,p,'def'),d=raw+bonus;b.defenseRoll=d;if(g.tutorial189){b.rawDefense=raw;b.defenseBonus=bonus;}p.itemDef=0;const damage=Math.max(1,b.attackRoll-d);b.lastDamage=damage;p.hp=Math.max(0,p.hp-damage);if(a.npc&&!p.npc)b.npcHit=true;b.buff[b.turn]=0;b.actions++;b.strikes++;combatText(g,a.name+' 攻擊 '+b.attackRoll+' − '+p.name+' 防禦 '+(g.tutorial189?'（骰面 '+raw+' + 固定 '+bonus+'） '+d:d)+' → '+damage+' 傷害'+(b.attackRoll-d<1?'（最低1）':''));
  if(p.hp<=0){finishBattle(g,a,p,'defeat');return true;}
  if(b.strikes>=44){finishBattle(g,null,null,'timeout');return true;}
  b.attacker=1-b.attacker;b.turn=b.attacker;b.stage='attack';if(b.strikes%2===0){b.round++;b.energy=[budget(),budget()];}return true;
@@ -555,6 +555,95 @@ function surrender(g,seat){
  return true;
 }
 
+
+// V0.18.9: a two-round, action-gated tutorial using the real exploration/combat engine.
+const LESSON189={
+ roll1:[1,'點中央黑金骰子，親自擲出探索步數。'],
+ move1:[2,'點唯一金色發光的相鄰地塊，尋找祭壇碎片。'],
+ attackCard:[3,'先點手牌中發光的攻擊卡，再按「施放增益」。'],
+ attackRoll:[4,'點攻擊骰。這次故意擲出1，觀察卡牌的固定加成仍完整加入。'],
+ enemyDef:[4,'怪物正在擲防禦骰，請觀察傷害結算。'],
+ enemyAtk:[4,'怪物反擊，接下來由你防禦。'],
+ defCard:[5,'點發光的防禦卡，再按「施放增益」。'],
+ defRoll:[6,'點防禦骰，觀察防禦增益與最低1點傷害。'],
+ finalAtk:[7,'再擲一次攻擊骰，擊倒碎片守衛。'],
+ finalDef:[7,'等待守衛防禦，確認戰鬥結算。'],
+ level1:[8,'取得碎片並升級！親自選擇一項永久增益。'],
+ end1:[9,'碎片已收入背包。按「結束回合」進入第二大輪。'],
+ merge2:[10,'點一張發光的同名行動卡，再按「合成 2階」，或點另一張同名卡。'],
+ act2:[11,'選中合成後的2階行動卡，按「使用行動卡」，增加探索步數。'],
+ reason2:[12,'點右上愛心，再按「發動理由技能」；每局只能使用一次。'],
+ roll2:[13,'再次擲探索骰，觀察行動卡增加的步數。'],
+ move2:[14,'前往唯一金色發光的營地地塊。'],
+ camp2:[15,'選擇營地休憩或修習，實際取得回復或經驗、手牌。'],
+ end2:[16,'按「結束回合」，完成兩輪實戰。']
+};
+function initTutorial189(g){
+ const p=me(g),t=tileAt(g,'1,0'),camp=tileAt(g,'2,0'),home=tileAt(g,'0,0');
+ g.training187=true;g.tutorial189={step:'roll1',target:t.id,camp:camp.id};
+ // Fixed conditions are limited to the lesson, not normal computer/ranked play.
+ for(const z of g.tiles){if(z.event==='fragment'){z.event='plain';delete z.fragment;delete z.claimed;}}g.fragmentTotal=1;
+ for(const z of [home,t,camp]){z.terrain=0;delete z.fragment;delete z.claimed;}
+ home.event='plain';t.event='fragment';t.fragment='tutorial-fragment';t.claimed=false;t.seed=0;camp.event='camp';
+ p.pos=p.start=home.id;p.seen=new Set();p.visited=new Set([home.id]);p.sites=new Set();p.hints=[];p.clue=null;p.clueDir=null;reveal(g,p);grantClue(g,p,1,'森林女神的練習線索');
+ g.players.slice(1).forEach(q=>{q.sleepUntil=99999;});g.order=[0];g.actor=0;g.turnIndex=0;g.phase='roll';g.round=1;g.logs=[];
+ const cheapest=type=>KINDS.filter(k=>cardType(p,{kind:k})===type).sort((a,b)=>cardCost(p,{kind:a,lv:1})-cardCost(p,{kind:b,lv:1}))[0];
+ const a=cheapest('atk'),d=cheapest('def'),m=cheapest('act');
+ g.tutorial189.actKind=m;
+ p.hand=[freshCard(p,a,100),freshCard(p,d,101),freshCard(p,m,102),freshCard(p,m,103)];
+ log(g,'森林女神：第一輪，尋找祭壇碎片並練習攻防。',true);
+}
+const trainingStep189=g=>g.tutorial189?.step;
+function trainingCard189(g,p,c){
+ if(!g.tutorial189)return true;
+ if(p!==me(g)||!c)return false;
+ switch(trainingStep189(g)){
+ case 'attackCard':return cardType(p,c)==='atk';
+ case 'defCard':return cardType(p,c)==='def';
+ case 'act2':return c.kind===g.tutorial189.actKind&&c.lv===2;
+ default:return false;
+ }
+}
+function trainingMerge189(g,p,a,b){
+ return !g.tutorial189||(trainingStep189(g)==='merge2'&&p===me(g)&&a?.kind===g.tutorial189.actKind&&a.lv===1&&same(a,b));
+}
+function trainingDice189(g){return !g.tutorial189||['roll1','roll2','attackRoll','defRoll','finalAtk'].includes(trainingStep189(g));}
+function trainingEnd189(g){return !g.tutorial189||['end1','end2'].includes(trainingStep189(g));}
+const lessonCore189={rollMove,canStep,step,canPlay,cardPlay,battleAction,advance,merge,useReason,resolveEvent,chooseLevel,canTrait,canUseItem,startBattle};
+rollMove=function(g){if(g.tutorial189&&!['roll1','roll2'].includes(trainingStep189(g)))return 0;const r=lessonCore189.rollMove(g);if(r&&g.tutorial189)g.tutorial189.step=trainingStep189(g)==='roll1'?'move1':'move2';return r;};
+canStep=function(g,k){if(g.tutorial189){const t=g.tutorial189;if(!((t.step==='move1'&&k===t.target)||(t.step==='move2'&&k===t.camp)))return false;}return lessonCore189.canStep(g,k);};
+startBattle=function(g,a,b,type,t=null){const r=lessonCore189.startBattle(g,a,b,type,t);if(g.tutorial189&&trainingStep189(g)==='move1'&&a===me(g)&&b.npc){
+ // First strike is nonlethal even with the guaranteed attack card. The next finishes.
+ b.hp=b.maxHp=12;b.atk=6;b.def=1; r.first=r.turn=r.attacker=0;r.initiative=[6,1];
+ }return r;};
+step=function(g,k){const r=lessonCore189.step(g,k);if(r&&g.tutorial189){if(trainingStep189(g)==='move1'&&g.battle)g.tutorial189.step='attackCard';else if(trainingStep189(g)==='move2'&&g.event?.type==='camp')g.tutorial189.step='camp2';}return r;};
+canPlay=function(g,p,c){return trainingCard189(g,p,c)&&lessonCore189.canPlay(g,p,c);};
+cardPlay=function(g,p,c){const stage=trainingStep189(g);const r=lessonCore189.cardPlay(g,p,c);if(r&&g.tutorial189)g.tutorial189.step={attackCard:'attackRoll',defCard:'defRoll',act2:'reason2'}[stage];return r;};
+battleAction=function(g,action,c=null){
+ if(!g.tutorial189)return lessonCore189.battleAction(g,action,c);
+ const p=battleActor(g),stage=trainingStep189(g);
+ if(action==='card')return cardPlay(g,p,c);
+ if(!p||(!p.npc&&!['attackRoll','defRoll','finalAtk'].includes(stage))||(p.npc&&!['enemyDef','enemyAtk','finalDef'].includes(stage))||!['roll','npc','attack','defend'].includes(action))return false;
+ const r=lessonCore189.battleAction(g,action,c);
+ if(r)g.tutorial189.step=!g.battle?'level1':({attackRoll:'enemyDef',enemyDef:'enemyAtk',enemyAtk:'defCard',defRoll:'finalAtk',finalAtk:'finalDef',finalDef:'finalAtk'}[stage]);
+ return r;
+};
+chooseLevel=function(g,p,i){if(g.tutorial189&&trainingStep189(g)!=='level1')return false;const r=lessonCore189.chooseLevel(g,p,i);if(r&&g.tutorial189&&!p.pendingLevels.length)g.tutorial189.step='end1';return r;};
+advance=function(g){
+ if(!g.tutorial189)return lessonCore189.advance(g);
+ if(!trainingEnd189(g))return false;
+ if(trainingStep189(g)==='end2'&&g.round===2&&me(g).fragments.length===1&&me(g).reasonUsed&&!g.battle&&!g.event&&!me(g).pendingLevels.length){
+   me(g).steps=0;g.tutorial189.step='done';g.tutorialComplete=true;g.finished=true;g.phase='finished';return true;
+ }
+ if(trainingStep189(g)!=='end1')return false;
+ const r=lessonCore189.advance(g);if(r&&g.round===2)g.tutorial189.step='merge2';return r;
+};
+merge=function(g,p,a,b){if(!trainingMerge189(g,p,a,b))return false;const r=lessonCore189.merge(g,p,a,b);if(r&&g.tutorial189)g.tutorial189.step='act2';return r;};
+useReason=function(g,p){if(g.tutorial189&&trainingStep189(g)!=='reason2')return false;const r=lessonCore189.useReason(g,p);if(r&&g.tutorial189)g.tutorial189.step='roll2';return r;};
+resolveEvent=function(g,c){if(g.tutorial189&&(trainingStep189(g)!=='camp2'||!['heal','train'].includes(c)))return false;const r=lessonCore189.resolveEvent(g,c);if(r&&g.tutorial189)g.tutorial189.step='end2';return r;};
+canTrait=function(g,p,k,c){return !g.tutorial189&&lessonCore189.canTrait(g,p,k,c);};
+canUseItem=function(g,p,k){return !g.tutorial189&&lessonCore189.canUseItem(g,p,k);};
+
 const ART = {"fox":"assets/assets/exploration/beasts/fox.webp","fox-0":"assets/assets/exploration/cards/fox-0.webp","fox-1":"assets/assets/exploration/cards/fox-1.webp","fox-2":"assets/assets/exploration/cards/fox-2.webp","fox-3":"assets/assets/exploration/cards/fox-3.webp","fox-4":"assets/assets/exploration/cards/fox-4.webp","fox-5":"assets/assets/exploration/cards/fox-5.webp","fox-6":"assets/assets/exploration/cards/fox-6.webp","fox-7":"assets/assets/exploration/cards/fox-7.webp","fox-8":"assets/assets/exploration/cards/fox-8.webp","fox-9":"assets/assets/exploration/cards/fox-9.webp","cat":"assets/assets/exploration/beasts/cat.webp","cat-0":"assets/assets/exploration/cards/cat-0.webp","cat-1":"assets/assets/exploration/cards/cat-1.webp","cat-2":"assets/assets/exploration/cards/cat-2.webp","cat-3":"assets/assets/exploration/cards/cat-3.webp","cat-4":"assets/assets/exploration/cards/cat-4.webp","cat-5":"assets/assets/exploration/cards/cat-5.webp","cat-6":"assets/assets/exploration/cards/cat-6.webp","cat-7":"assets/assets/exploration/cards/cat-7.webp","cat-8":"assets/assets/exploration/cards/cat-8.webp","cat-9":"assets/assets/exploration/cards/cat-9.webp","slime":"assets/assets/exploration/beasts/slime.webp","slime-0":"assets/assets/exploration/cards/slime-0.webp","slime-1":"assets/assets/exploration/cards/slime-1.webp","slime-2":"assets/assets/exploration/cards/slime-2.webp","slime-3":"assets/assets/exploration/cards/slime-3.webp","slime-4":"assets/assets/exploration/cards/slime-4.webp","slime-5":"assets/assets/exploration/cards/slime-5.webp","slime-6":"assets/assets/exploration/cards/slime-6.webp","slime-7":"assets/assets/exploration/cards/slime-7.webp","slime-8":"assets/assets/exploration/cards/slime-8.webp","slime-9":"assets/assets/exploration/cards/slime-9.webp","rabbit":"assets/assets/exploration/beasts/rabbit.webp","rabbit-0":"assets/assets/exploration/cards/rabbit-0.webp","rabbit-1":"assets/assets/exploration/cards/rabbit-1.webp","rabbit-2":"assets/assets/exploration/cards/rabbit-2.webp","rabbit-3":"assets/assets/exploration/cards/rabbit-3.webp","rabbit-4":"assets/assets/exploration/cards/rabbit-4.webp","rabbit-5":"assets/assets/exploration/cards/rabbit-5.webp","rabbit-6":"assets/assets/exploration/cards/rabbit-6.webp","rabbit-7":"assets/assets/exploration/cards/rabbit-7.webp","rabbit-8":"assets/assets/exploration/cards/rabbit-8.webp","rabbit-9":"assets/assets/exploration/cards/rabbit-9.webp","deer":"assets/assets/exploration/beasts/deer.webp","deer-0":"assets/assets/exploration/cards/deer-0.webp","deer-1":"assets/assets/exploration/cards/deer-1.webp","deer-2":"assets/assets/exploration/cards/deer-2.webp","deer-3":"assets/assets/exploration/cards/deer-3.webp","deer-4":"assets/assets/exploration/cards/deer-4.webp","deer-5":"assets/assets/exploration/cards/deer-5.webp","deer-6":"assets/assets/exploration/cards/deer-6.webp","deer-7":"assets/assets/exploration/cards/deer-7.webp","deer-8":"assets/assets/exploration/cards/deer-8.webp","deer-9":"assets/assets/exploration/cards/deer-9.webp","treasure-0":"assets/assets/exploration/treasures/treasure-0.webp","treasure-1":"assets/assets/exploration/treasures/treasure-1.webp","treasure-2":"assets/assets/exploration/treasures/treasure-2.webp","treasure-3":"assets/assets/exploration/treasures/treasure-3.webp","treasure-4":"assets/assets/exploration/treasures/treasure-4.webp","treasure-5":"assets/assets/exploration/treasures/treasure-5.webp","treasure-6":"assets/assets/exploration/treasures/treasure-6.webp","treasure-7":"assets/assets/exploration/treasures/treasure-7.webp","treasure-8":"assets/assets/exploration/treasures/treasure-8.webp","treasure-9":"assets/assets/exploration/treasures/treasure-9.webp","treasure-10":"assets/assets/exploration/treasures/treasure-10.webp","treasure-11":"assets/assets/exploration/treasures/treasure-11.webp","treasure-12":"assets/assets/exploration/treasures/treasure-12.webp","treasure-13":"assets/assets/exploration/treasures/treasure-13.webp","treasure-14":"assets/assets/exploration/treasures/treasure-14.webp","treasure-15":"assets/assets/exploration/treasures/treasure-15.webp","treasure-16":"assets/assets/exploration/treasures/treasure-16.webp","treasure-17":"assets/assets/exploration/treasures/treasure-17.webp","treasure-18":"assets/assets/exploration/treasures/treasure-18.webp","treasure-19":"assets/assets/exploration/treasures/treasure-19.webp","treasure-20":"assets/assets/exploration/treasures/treasure-20.webp","treasure-21":"assets/assets/exploration/treasures/treasure-21.webp","treasure-22":"assets/assets/exploration/treasures/treasure-22.webp","treasure-23":"assets/assets/exploration/treasures/treasure-23.webp","treasure-24":"assets/assets/exploration/treasures/treasure-24.webp","treasure-25":"assets/assets/exploration/treasures/treasure-25.webp","treasure-26":"assets/assets/exploration/treasures/treasure-26.webp","treasure-27":"assets/assets/exploration/treasures/treasure-27.webp","treasure-28":"assets/assets/exploration/treasures/treasure-28.webp","treasure-29":"assets/assets/exploration/treasures/treasure-29.webp","building-0-1":"assets/assets/exploration/scenes/building-0-1.webp","building-6-1":"assets/assets/exploration/scenes/building-6-1.webp","terrain":"assets/assets/exploration/scenes/terrain.png","bg-snow":"assets/assets/exploration/scenes/bg-snow.png","bg-goddess":"assets/assets/exploration/scenes/bg-goddess.gif"};
 Object.assign(ART, { "en-atk": "assets/assets/exploration/icon/en-atk.webp", "en-def": "assets/assets/exploration/icon/en-def.webp", "en-act": "assets/assets/exploration/icon/en-act.webp", "stat-hp": "assets/assets/exploration/icon/stat-hp.webp", "stat-mp": "assets/assets/exploration/icon/stat-mp.webp", "stat-atk": "assets/assets/exploration/icon/stat-atk.webp", "stat-def": "assets/assets/exploration/icon/stat-def.webp", "stat-xp": "assets/assets/exploration/icon/stat-xp.webp", "stat-awake": "assets/assets/exploration/icon/stat-awake.webp", "ui-move": "assets/assets/exploration/icon/ui-move.webp", "ui-clue": "assets/assets/exploration/icon/ui-clue.webp", "ui-fragment": "assets/assets/exploration/icon/ui-fragment.webp", "ui-bag": "assets/assets/exploration/icon/ui-bag.webp", "monster-0": "assets/assets/exploration/monsters/monster-0.webp", "monster-1": "assets/assets/exploration/monsters/monster-1.webp", "monster-2": "assets/assets/exploration/monsters/monster-2.webp", "monster-3": "assets/assets/exploration/monsters/monster-3.webp", "monster-4": "assets/assets/exploration/monsters/monster-4.webp", "monster-5": "assets/assets/exploration/monsters/monster-5.webp", "monster-6": "assets/assets/exploration/monsters/monster-6.webp", "monster-7": "assets/assets/exploration/monsters/monster-7.webp", "boss-0": "assets/assets/exploration/monsters/boss-0.webp", "boss-1": "assets/assets/exploration/monsters/boss-1.webp", "boss-2": "assets/assets/exploration/monsters/boss-2.webp", "boss-3": "assets/assets/exploration/monsters/boss-3.webp", "boss-4": "assets/assets/exploration/monsters/boss-4.webp", "boss-5": "assets/assets/exploration/monsters/boss-5.webp", "boss-6": "assets/assets/exploration/monsters/boss-6.webp", "boss-7": "assets/assets/exploration/monsters/boss-7.webp", "site-shop": "assets/assets/exploration/icon/site-shop.webp", "site-camp": "assets/assets/exploration/icon/site-camp.webp", "site-relic": "assets/assets/exploration/icon/site-relic.webp", "site-portal": "assets/assets/exploration/icon/site-portal.webp", "site-special": "assets/assets/exploration/icon/site-special.webp", "site-altar": "assets/assets/exploration/icon/site-altar.webp", "ann-fragment": "assets/assets/exploration/icon/ann-fragment.webp", "ann-field": "assets/assets/exploration/icon/ann-field.webp", "ann-altar": "assets/assets/exploration/icon/ann-altar.webp", "ann-gate": "assets/assets/exploration/icon/ann-gate.webp", "table-rabbit": "assets/assets/exploration/scenes/table-rabbit.webp" });
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -581,6 +670,7 @@ function practiceRng(){practiceSeed=(practiceSeed+0x6D2B79F5)>>>0;let t=practice
 const isPractice=boot?.mode==="practice";
 const savedPractice=isPractice?boot?.resume:null;
 let g = online ? restoreGame(boot.room.game) : savedPractice ? restoreGame(savedPractice.game,practiceRng) : createGame(boot?.n || 3, boot?.pet || 'fox', isPractice?practiceRng:Math.random, boot?.reason || 'free', boot ? [{ pet: boot.pet, reason: boot.reason, adult: boot.adult, reasonLevel: boot.reasonLevel, reasonNodes: boot.reasonNodes, name: boot.name }] : null), session = 0, autoTimer = null, selected = null, hovered = null, modalName = null, lastNotice = 0, lastPub = 0, diceBusy = false, diceTimer = null, toastTimer = null, lastFx = -1, settingsN = boot?.n || g.n, settingsPet = boot?.pet || me(g).pet, settingsReason = boot?.reason || me(g).reason, theme = boot?.tableSkin === 'electronicTable' ? 'rabbit' : boot?.tableSkin === 'goddessTable' ? 'goddess' : 'wood', annQueue = [], annTimer = null;
+if(boot?.mode==="tutorial"){initTutorial189(g);document.body.classList.add("tutorial189");}
 function savePracticeNow(){
  if(!isPractice)return true;
  const remaining=localClockKey===session+":"+clockKey(g)?Math.max(0,localDeadline-Date.now()):TURN_LIMIT_MS;
@@ -624,8 +714,20 @@ function setWallpaper() {
     document.body.dataset.theme = theme;
 }
 function applyDiceSkin(id = 'obsidian') { $('diceStage').dataset.skin = id === 'obsidian' ? id : 'obsidian'; }
+function fitAnnouncement190(){
+ const el=$('announcement'),txt=$('announceText');
+ if(!el||el.hidden||!txt)return;
+ txt.style.removeProperty('font-size');el.classList.remove('scrollText190');el.style.removeProperty('--announce-shift190');
+ // Keep the message readable in the dedicated lane; shrink only if very long.
+ const content=txt.parentElement,maxH=el.clientHeight-6;
+ const base=parseFloat(getComputedStyle(txt).fontSize)||14;
+ if(content&&maxH>0){
+  for(let size=base;content.scrollHeight>maxH&&size>10;){size=Math.max(10,size-1);txt.style.fontSize=size+'px';}
+  const extra=Math.max(0,content.scrollHeight-maxH);if(extra>1){el.style.setProperty('--announce-shift190',extra+'px');el.classList.add('scrollText190');}
+ }
+}
 function showNextAnnouncement() { if (annTimer || !annQueue.length)
-    return; const a = annQueue.shift(), el = $('announcement'); $('announceSymbol').innerHTML = iconImg(announcementArt(a.text), '', 'announceAsset'); $('announceText').textContent = a.text; el.hidden = false; el.classList.remove('burst'); void el.offsetHeight; el.classList.add('burst'); annTimer = setTimeout(() => { annTimer = null; el.hidden = true; showNextAnnouncement(); }, 3300); }
+    return; const a = annQueue.shift(), el = $('announcement'); $('announceSymbol').innerHTML = iconImg(announcementArt(a.text), '', 'announceAsset'); $('announceText').textContent = a.text; el.hidden = false; el.classList.remove('burst'); void el.offsetHeight; fitAnnouncement190(); el.classList.add('burst'); annTimer = setTimeout(() => { annTimer = null; el.hidden = true; showNextAnnouncement(); }, Math.max(el.classList.contains('scrollText190')?5700:3600,clamp(3000+a.text.length*42,3600,6700))); }
 function queueAnnouncements() { if (g.pubSeq !== lastPub) {
     annQueue.push(...g.broadcasts.slice(0, Math.min(g.pubSeq - lastPub, g.broadcasts.length)).reverse());
     lastPub = g.pubSeq;
@@ -637,18 +739,28 @@ function picture(c, k, x, y, w, h) { if (!images[k])
     loadArt(k); const im = images[k]; if (!im?.complete || !im.naturalWidth)
     return; const r = Math.min(w / im.naturalWidth, h / im.naturalHeight); const iw = im.naturalWidth * r, ih = im.naturalHeight * r; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); }
 const pos = t => ({ x: Math.sqrt(3) * S * (t.q + t.r / 2), y: 1.5 * S * t.r * ISO });
-function layoutRails(w=W,h=H){return h<=390?{left:clamp(w*.13,90,145),right:clamp(w*.10,70,112)}:{left:clamp(w*.15,118,205),right:clamp(w*.12,100,166)};}
-function fitMapZoom(){const rails=layoutRails();return clamp(Math.min((W-rails.left-rails.right)/350,(H*.65)/260),.68,1.65);}
-function mapCenter() { const rails=layoutRails(),left=rails.left+12,right=rails.right+12; return { x: (left + W - right) / 2, y: Math.max(H * .36, H * .44) }; }
+// The desktop class uses the measured game viewport, not the physical screen.
+let desktop190=false,playTop190=102,handPeek190=70;
+function isDesktop190(w,h,fine=window.matchMedia?.('(any-hover: hover) and (any-pointer: fine)').matches){return !!fine&&w>=960&&h>=500;}
+function layoutRails(w=W,h=H,desktop=desktop190){return desktop?{left:clamp(w*.15,190,265),right:clamp(w*.14,185,245)}:h<=390?{left:clamp(w*.13,90,145),right:clamp(w*.10,70,112)}:{left:clamp(w*.15,118,205),right:clamp(w*.12,100,166)};}
+function fitMapZoom(){const rails=layoutRails(),height=Math.max(80,H-playTop190-handPeek190-14);return clamp(Math.min((W-rails.left-rails.right-24)/350,height/225),.48,1.85);}
+function mapCenter(){const rails=layoutRails(),left=rails.left+12,right=rails.right+12,bottom=Math.max(playTop190+44,H-handPeek190-10);return {x:(left+W-right)/2,y:(playTop190+bottom)/2};}
 function screen(t) { const p = pos(t), c = mapCenter(); return { x: (p.x - camera.x) * zoom + c.x, y: (p.y - camera.y) * zoom + c.y }; }
 function focusMe() { const p = pos(tileAt(g, me(g).pos)); camera = { x: p.x, y: p.y }; redraw(); }
 function sizeCanvas() {
+    const previousFit=fitMapZoom(),oldW=W,oldH=H,oldDesktop=desktop190;
     window.FCLandscape?.measure?.();
     const rect = world.getBoundingClientRect(), rotated = !!window.FCLandscape?.rotated;
     const vh = window.visualViewport?.height || innerHeight, vw = window.visualViewport?.width || innerWidth;
     document.documentElement.style.setProperty('--app-h', Math.round(rotated ? vw : vh) + 'px');
     W = world.clientWidth || (rotated ? rect.height : rect.width) || innerWidth;
     H = world.clientHeight || (rotated ? rect.width : rect.height) || innerHeight;
+    desktop190=isDesktop190(W,H);document.documentElement.classList.toggle('fc-desktop190',desktop190);
+    // offsetTop/offsetHeight are logical coordinates even in rotated mobile mode.
+    const order=$('mapTop');playTop190=order.offsetTop+order.offsetHeight+4;
+    handPeek190=handLayout(me(g).hand.length,W,H).peek;
+    if(!sceneLoading&&(oldW!==W||oldH!==H||oldDesktop!==desktop190))zoom=clamp(zoom*fitMapZoom()/Math.max(.38,previousFit),.38,2.1);
+    fitAnnouncement190();
     D = Math.min((W*H>650000 || window.matchMedia?.('(pointer: coarse)').matches)?1.5:2, window.devicePixelRatio || 1);
     const bw=Math.round(W*D),bh=Math.round(H*D);
     if(world.width!==bw)world.width=bw;
@@ -791,6 +903,7 @@ function drawWorld() {
             ellipse(ctx, x - r * .47, y + r * .28, 2 * zoom, 1.6 * zoom, '#a7eaca');
         if (g.actor === 0 && g.phase === 'move' && canStep(g, t.id)) {
             polygon(ctx, poly, '#ffebae26', '#ffe5a0', Math.max(1.6, 2.2 * zoom));
+            if(g.tutorial189)textCanvas(ctx, '前往', x, y-r*.25, Math.max(12,14*zoom), '#fff3bf');
             textCanvas(ctx, String(TERRAIN[t.terrain].cost), x + r * .57, y + r * .35, Math.max(9, 11 * zoom), '#795a31');
         }
         if (p.pos === t.id)
@@ -1020,12 +1133,15 @@ const humanBattle = () => !!g.battle?.fighters.some(x => !x.npc && x.i === 0), m
 const canPrepare = () => !remoteBusy && !countdownActive && !diceBusy && !g.finished && !modalName && (myBattleTurn() || !g.battle && g.actor === 0 && ['roll', 'move'].includes(g.phase));
 function closeCard() { selected = null; hovered = null; $('cardDetail').hidden = true; for (const b of $('hand').querySelectorAll('.cardBtn'))
     b.classList.remove('raised', 'selected', 'match'); }
-function handLayout(n, w, h) {
-    const height = h<=390?clamp(Math.round(h*.25),h<=275?64:76,100):clamp(Math.round(h*.255),90,168), width = Math.round(height * .63), peek = Math.round(height * .8);
-    const rails=layoutRails(w,h),left=rails.left+12,right=rails.right+12;
-    const available = Math.max(width, w - left - right), stride = n > 1 ? Math.max(0, Math.min(width + 6, (available - width) / (n - 1))) : 0;
-    const total = n ? width + stride * (n - 1) : 0, anchor = Math.max(0, (available - total) / 2);
-    return { height, width, peek, stride, anchor };
+function handLayout(n,w,h,desktop=desktop190){
+ const rails=layoutRails(w,h,desktop),left=rails.left+12,right=rails.right+12,available=Math.max(64,w-left-right);
+ // Desktop uses larger intact cards and more spacing, while limiting excess overlap in smaller windows.
+ const desired=desktop?clamp(Math.round(h*.255),136,226):h<=390?clamp(Math.round(h*.25),h<=275?64:76,100):clamp(Math.round(h*.255),90,168);
+ const height=desktop&&n>1?Math.min(desired,Math.max(126,Math.floor((available-7*(n-1))/(n*.63)*1.13))):desired;
+ const width=Math.round(height*.63),peek=Math.round(height*(desktop?.84:.8)),gap=desktop?9:6;
+ const stride=n>1?Math.max(0,Math.min(width+gap,(available-width)/(n-1))):0;
+ const total=n?width+stride*(n-1):0,anchor=Math.max(0,(available-total)/2);
+ return {height,width,peek,stride,anchor};
 }
 function handRender() {
     const p = me(g);
@@ -1033,7 +1149,7 @@ function handRender() {
         selected = null;
     if (!p.hand.includes(hovered))
         hovered = null;
-    const sig = session + '|' + p.pet + '|' + p.hand.map(c => [c.kind, c.lv, c.copy, c.ids.join('.')].join(':')).join(',') + '|' + p.hand.indexOf(selected) + '|' + p.mp + '|' + myBattleTurn() + '|' + (g.battle ? g.battle.stage + JSON.stringify(g.battle.energy) : p.exploreEnergy) + '|' + p.deck.length + '|' + W + '|' + H;
+    const sig = session + '|' + p.pet + '|' + p.hand.map(c => [c.kind, c.lv, c.copy, c.ids.join('.')].join(':')).join(',') + '|' + p.hand.indexOf(selected) + '|' + p.mp + '|' + myBattleTurn() + '|' + (g.battle ? g.battle.stage + JSON.stringify(g.battle.energy) : p.exploreEnergy) + '|' + p.deck.length + '|' + W + '|' + H + '|' + desktop190 + '|' + (trainingStep189(g)||'');
     if (sig === handSig) {
         if (selected)
             showCard(selected);
@@ -1041,11 +1157,13 @@ function handRender() {
     }
     handSig = sig;
     const layout = handLayout(p.hand.length, W, H), root = document.documentElement.style;
+    handPeek190=layout.peek;
     root.setProperty('--card-w', layout.width + 'px');
     root.setProperty('--card-h', layout.height + 'px');
     root.setProperty('--peek', layout.peek + 'px');
     root.setProperty('--card-hidden', (layout.height - layout.peek) + 'px');
-    $('hand').innerHTML = p.hand.map((c, i) => '<button class="cardBtn ' + (selected === c ? 'selected ' : '') + (same(selected, c) ? 'match ' : '') + (!canPlay(g, p, c) ? 'unusable' : '') + '" data-i="' + i + '" style="right:' + (layout.anchor + i * layout.stride) + 'px;z-index:' + (p.hand.length - i) + ';background-image:url(' + cardArt(p, c) + ')" aria-label="' + esc(cardName(p, c) + '，' + cardDesc(p, c)) + '"><span class="cardCost ' + cardType(p, c) + '">' + iconImg(ICONS[cardType(p, c)], DICE_NAMES[cardType(p, c)], 'costIcon') + (c.kind === 7 ? ' <strong>免費</strong>' : ' <strong>' + cardCost(p, c) + '</strong><small>MP</small>') + '</span><span class="cardTier">' + (c.kind === 7 ? '覺醒' : '★'.repeat(c.lv)) + (c.copy ? '複' : '') + '</span><span class="cardLabel">' + esc(cardName(p, c)) + '</span></button>').join('');
+    root.setProperty('--card-overlap190',(p.hand.length>1?Math.max(0,layout.width-layout.stride):0)+'px');
+    $('hand').innerHTML = p.hand.map((c, i) => '<button class="cardBtn ' + (selected === c ? 'selected ' : '') + (same(selected, c) ? 'match ' : '') + (!canPlay(g, p, c) ? 'unusable ' : '') + (g.tutorial189&&(canPlay(g,p,c)||(trainingStep189(g)==='merge2'&&c.kind===g.tutorial189.actKind&&c.lv===1))?'lessonGlow ':'') + '" data-i="' + i + '" style="right:' + (layout.anchor + (desktop190?p.hand.length-1-i:i) * layout.stride) + 'px;z-index:' + (desktop190?i+1:p.hand.length-i) + ';background-image:url(' + cardArt(p, c) + ')" aria-label="' + esc(cardName(p, c) + '，' + cardDesc(p, c)) + '"><span class="cardCost ' + cardType(p, c) + '">' + iconImg(ICONS[cardType(p, c)], DICE_NAMES[cardType(p, c)], 'costIcon') + (c.kind === 7 ? ' <strong>免費</strong>' : ' <strong>' + cardCost(p, c) + '</strong><small>MP</small>') + '</span><span class="cardTier">' + (c.kind === 7 ? '覺醒' : '★'.repeat(c.lv)) + (c.copy ? '複' : '') + '</span><span class="cardLabel">' + esc(cardName(p, c)) + '</span><kbd class="cardKey190" aria-hidden="true">'+(i+1)+'</kbd></button>').join('');
     $('hand').querySelectorAll('.cardBtn').forEach(b => { const c = p.hand[+b.dataset.i]; b.onpointerenter = e => { if (e.pointerType === 'mouse' && !diceBusy) {
         hovered = c;
         b.classList.add('raised');
@@ -1071,7 +1189,7 @@ function handRender() {
         closeCard();
         return;
     } selected = c; hovered = null; handRender(); showCard(c); }; });
-    $('handCount').textContent = '🃏' + p.hand.length + '/8';
+    $('handCount').textContent = '手牌 ' + p.hand.length + '/8';
     $('handCount').title = '手牌 ' + p.hand.length + '/8 · 牌庫 ' + p.deck.length + ' · 棄牌 ' + p.discard.length;
     if (selected)
         showCard(selected);
@@ -1086,7 +1204,7 @@ function showCard(c) {
     $('previewArt').src = cardArt(p, c);
     $('previewName').textContent = cardName(p, c) + (c.kind === 7 ? ' · 覺醒' : ' · ' + c.lv + '階');
     $('previewDesc').textContent = cardDesc(p, c) + (c.kind === 7 ? '' : '｜消耗 ' + cardCost(p, c) + ' MP');
-    const match = p.hand.find(b => same(c, b)), can = canPrepare(), usable = canPlay(g, p, c);
+    const match = p.hand.find(b => same(c, b)), can = canPrepare()&&trainingMerge189(g,p,c,match), usable = canPlay(g, p, c);
     $('cardActions').innerHTML = '<button id="useCard" class="use" ' + (!usable ? 'disabled' : '') + '>' + (c.kind === 7 ? '免費覺醒' : g.battle ? '施放增益' : '使用行動卡') + '</button>' + (match ? '<button id="mergeCard" ' + (!can ? 'disabled' : '') + '>合成 ' + (c.lv + 1) + '階</button>' : '');
     if (p.pet === 'slime' || p.pet === 'cat') {
         $('cardActions').innerHTML += '<button id="useTrait" ' + (!canPrepare() || !canTrait(g, p, p.pet === 'slime' ? 'copy' : 'discard', c) ? 'disabled' : '') + '>' + (p.pet === 'slime' ? '複製這張' : '捨棄換牌') + '</button>';
@@ -1116,14 +1234,14 @@ function showCard(c) {
 }
 $('closeCard').onclick = closeCard;
 function fighterHtml(p, active) { return '<div class="fightStats"><b>' + (p.i === 0 && !p.npc ? '' : esc(p.name) + ' · ') + 'Lv.' + p.level + (active ? ' <span class="fightAct">行動中</span>' : '') + '</b><div class="meters" style="grid-template-columns:' + (p.npc ? '1fr' : '1fr 1fr') + '">' + meter(p, 'hp') + (p.npc ? '' : meter(p, 'mp')) + '</div><small class="battleAttributes">' + '<span>' + iconImg('stat-atk', '攻擊力') + ' 攻擊力 ' + p.atk + '</span><span>' + iconImg('stat-def', '防禦力') + ' 防禦力 ' + p.def + '</span>' + (p.awake ? ' ' + iconImg('stat-awake', '已覺醒') : '') + '</small></div><div class="base"></div><img class="fighterArt ' + (p.npc ? 'monsterArt' : p.i === 0 ? 'petTarget' : '') + '" src="' + (p.npc ? art(p.art) : petArt(p)) + '" alt="' + esc(p.name) + '">'; }
-function energyLine(p) { const e = g.battle && g.battle.fighters.includes(p) ? g.battle.energy[g.battle.fighters.indexOf(p)] : { act: p.exploreEnergy }; return Object.keys(e).map(k => '<span class="energy ' + k + '" title="' + DICE_NAMES[k] + '能量 ' + e[k] + '/3" aria-label="' + DICE_NAMES[k] + '能量 ' + e[k] + '/3">' + range(3).map(i => iconImg(ICONS[k], '', 'energyGem ' + (i < e[k] ? 'ready' : 'spent'))).join('') + '</span>').join(''); }
+function energyLine(p) { const e = g.battle && g.battle.fighters.includes(p) ? g.battle.energy[g.battle.fighters.indexOf(p)] : { act: p.exploreEnergy }; return Object.keys(e).map(k => '<span class="energy ' + k + '" title="' + DICE_NAMES[k] + '能量 ' + e[k] + '/3" aria-label="' + DICE_NAMES[k] + '能量 ' + e[k] + '/3"><span class="energyLabel190">'+DICE_NAMES[k]+'</span>' + range(3).map(i => iconImg(ICONS[k], '', 'energyGem ' + (i < e[k] ? 'ready' : 'spent'))).join('') + '</span>').join(''); }
 function battleRender() {
     const show = humanBattle();
     $('battleLayer').hidden = !show;
     world.style.opacity = show ? '0' : '1';
     world.style.pointerEvents = show ? 'none' : 'auto';
     document.body.classList.toggle('inBattle', show);
-    $('mapTop').hidden = show;
+    $('mapTop').hidden = false;
     $('minimap').hidden = show;
     document.querySelector('.mapTools').hidden = show;
     $('tileHint').hidden = show;
@@ -1151,7 +1269,7 @@ function battleRender() {
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 function dieFace(value, sides) { return sides === 6 ? '<span class="pipGrid">' + range(9).map(i => '<i class="' + ((PIPS[value] || []).includes(i) ? 'pipOn' : '') + '"></i>').join('') + '</span>' : '<strong>' + value + '</strong>'; }
 function setDiceFaces(sides, front) { const figures = sides === 6 ? [front, 7 - front, ...range(6).map(i => i + 1).filter(i => i !== front && i !== 7 - front)] : [front, ...range(5).map(() => 1 + Math.floor(Math.random() * sides))]; $('diceCube').innerHTML = figures.map((v, i) => '<span class="dieFace face' + i + '">' + dieFace(v, sides) + '</span>').join(''); }
-function diceContext() { if (remoteBusy || countdownActive || g.finished || modalName || me(g).sleepUntil)
+function diceContext() { if (!trainingDice189(g)||remoteBusy || countdownActive || g.finished || modalName || me(g).sleepUntil)
     return null; if (myBattleTurn()) {
     const b = g.battle, k = b.stage === 'attack' ? 'atk' : 'def';
     return { kind: 'battle', stage: b.stage, battle: b, sides: rollMax(g, me(g), k), label: DICE_NAMES[k] + '骰' };
@@ -1194,7 +1312,7 @@ function tapDice() {
         stage.classList.add('result');
         if (value > 0) {
             setDiceFaces(Math.max(d.sides,value), value);
-            $('dicePrompt').textContent = '結算 ' + value + ' 點';
+            $('dicePrompt').textContent = g.tutorial189&&d.kind==='battle'?'骰面 '+(d.stage==='attack'?d.battle.rawAttack:d.battle.rawDefense)+' + 增益 '+(d.stage==='attack'?d.battle.attackBonus:d.battle.defenseBonus)+' = '+value:'結算 ' + value + ' 點';
         }
         else
             $('dicePrompt').textContent = '擲骰結束';
@@ -1204,6 +1322,16 @@ function tapDice() {
     return true;
 }
 $('diceButton').onclick = tapDice;
+document.addEventListener('keydown',e=>{
+ if(!desktop190||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.defaultPrevented||countdownActive||diceBusy||remoteBusy||g.finished||modalName||sceneLoading)return;
+ if(e.target?.closest?.('input,textarea,select,[contenteditable=true]')||document.getElementById('fcTravelerPanel')&&!document.getElementById('fcTravelerPanel').hidden)return;
+ const key=e.key.toLowerCase();
+ if(key===' '&&diceContext()){e.preventDefault();tapDice();}
+ else if(key==='e'){const b=$('passButton');if(b&&!b.disabled){e.preventDefault();b.click();}}
+ else if(/^[1-8]$/.test(key)){const b=$('hand').querySelector('[data-i="'+(Number(key)-1)+'"]');if(b){e.preventDefault();b.click();}}
+ else if(key==='f'&&!g.battle){e.preventDefault();focusMe();}
+ else if(key==='escape'&&(selected||hovered)){e.preventDefault();closeCard();handSig='';handRender();}
+});
 function renderControls() {
     const p = me(g), control = $('controls');
     $('energyPips').innerHTML = energyLine(p);
@@ -1220,7 +1348,7 @@ function renderControls() {
     }
     if (g.finished) {
         control.innerHTML = '<button id="viewResult" class="primary">查看結算</button>';
-        $('viewResult').onclick = showResult;
+        $('viewResult').onclick = g.tutorialComplete?showTutorialComplete:showResult;
         return;
     }
     if (p.sleepUntil) {
@@ -1232,7 +1360,7 @@ function renderControls() {
         return;
     }
     if (g.phase === 'roll') {
-        control.innerHTML = '<button id="passButton" class="secondary">結束回合</button>';
+        control.innerHTML = '<button id="passButton" class="secondary" '+(!trainingEnd189(g)?'disabled':'')+'>結束回合</button>';
         $('passButton').onclick = () => { if (!diceBusy && advance(g)) {
             closeCard();
             render();
@@ -1240,7 +1368,7 @@ function renderControls() {
         } };
     }
     else if (g.phase === 'move') {
-        control.innerHTML = '<button id="passButton" class="primary">結束回合</button>';
+        control.innerHTML = '<button id="passButton" class="primary" '+(!trainingEnd189(g)?'disabled':'')+'>結束回合</button>';
         $('passButton').onclick = () => { if (!diceBusy && !countdownActive && advance(g)) {
             closeCard();
             render();
@@ -1346,15 +1474,12 @@ async function showTraveler(i){
 $('order').addEventListener('click',e=>{const b=e.target.closest('[data-traveler]');if(b)showTraveler(Number(b.dataset.traveler));});
 
 function render() {
-    if(boot?.mode==="tutorial"&&g.training187&&g.round>=3&&!g.finished){
-      g.tutorialComplete=true;g.finished=true;g.phase="finished";g.battle=null;g.event=null;
-      bridge?.tutorialComplete?.();
-    }
+    if(g.tutorial189?.step==="done"&&g.tutorialComplete&&!resultSent)bridge?.tutorialComplete?.();
     savePracticeNow();
     const p = me(g), turnPlayer = g.finished ? null : humanBattle() ? (battleActor(g).npc ? null : battleActor(g).i) : g.privateView ? g.publicActor ?? g.actor : g.actor;
     $('roundLabel').textContent = '第 ' + g.round + ' 大輪';
     renderTurnClock();
-    const orderHTML = g.players.map(q => '<button type="button" data-traveler="'+q.i+'" aria-label="查看旅人資訊：'+esc(q.name||"旅人")+'" class="orderChip fcTravelerChip '+(turnPlayer===q.i?'active':'')+'">'+travelerAvatar(q)+'<small>'+(q.quitRank?'已退出':g.finished?'結束':q.sleepUntil?'沉睡中':turnPlayer===q.i?'行動中':'等待中')+'</small><span class="fragCount">'+iconImg('ui-fragment','碎片')+(q.seal?'聖印':q.fragments.length)+'</span></button>').join('');
+    const orderHTML = g.players.filter(q=>!g.tutorial189||q.i===0).map(q => '<button type="button" data-traveler="'+q.i+'" aria-label="查看旅人資訊：'+esc(q.name||"旅人")+'" class="orderChip fcTravelerChip '+(turnPlayer===q.i?'active':'')+'">'+travelerAvatar(q)+'<small>'+(q.quitRank?'已退出':g.finished?'結束':q.sleepUntil?'沉睡中':turnPlayer===q.i?'行動中':'等待中')+'</small><span class="fragCount">'+iconImg('ui-fragment','碎片')+(q.seal?'聖印':q.fragments.length)+'</span></button>').join('');
     if($('order').dataset.signature!==orderHTML){$('order').dataset.signature=orderHTML;$('order').innerHTML=orderHTML;}
     paintPresence();
     void refreshTravelerProfiles();
@@ -1410,7 +1535,7 @@ function openModal(name, html, closable = true) { if (countdownActive || diceBus
     return; modalName = name; $('modal').innerHTML = (closable ? '<button class="close" id="closeModal" aria-label="關閉">×</button>' : '') + html; $('modalBackdrop').hidden = false; const c = $('closeModal'); if (c)
     c.onclick = () => { closeModal(); schedule(); }; }
 function closeModal() { modalName = null; $('modalBackdrop').hidden = true; if (!diceBusy)
-    renderDice(); }
+    renderDice(); if(g.tutorial189)tutorialHint(); }
 function choice(k, b, s, disabled = false) { return '<button class="choice" data-choice="' + k + '" ' + (disabled ? 'disabled' : '') + '>' + esc(b) + (s ? '<small>' + esc(s) + '</small>' : '') + '</button>'; }
 let eventShown = null;
 function showEvent() {
@@ -1452,7 +1577,7 @@ function showEvent() {
     }
     else if (ev === 'camp') {
         hero = '<div class="eventHero">' + iconImg('site-camp', '營地', 'eventAsset') + '</div>';
-        desc = '雪林中的暖火營地。';
+        desc = g.tutorial189?'森林女神：請親自選擇休憩或修習，這是探索事件的實際效果。':'雪林中的暖火營地。';
         options = choice('heal', '休憩', '回復45%生命及35%魔力') + choice('train', '修習', '獲6經驗，抽2張卡牌');
     }
     else if (ev === 'card') {
@@ -1514,7 +1639,7 @@ function traitSummary(p) {
 }
 function showReason187(){
  const p=me(g),r=REASONS[p.reason];if(!r||diceBusy||countdownActive)return;
- const why=p.reasonUsed?'本局已使用':!ownAction(g,p)?'請等待自己的行動輪':remoteBusy?'同步中':'';
+ const why=g.tutorial189&&trainingStep189(g)!=='reason2'?'請先完成目前的實戰操作':p.reasonUsed?'本局已使用':!ownAction(g,p)?'請等待自己的行動輪':remoteBusy?'同步中':'';
  openModal('reason187','<h2>理由技能・'+esc(r.skill)+'</h2><p>'+esc(r.desc)+'</p><p>每局一次 · Lv.'+(p.reasonLevel||0)+'</p><button id="reason187Use" class="choice gold" '+(why?'disabled':'')+'>'+esc(why||'發動理由技能')+'</button>');
  const btn=$('reason187Use');if(btn)btn.onclick=()=>{if(useReason(g,p)){closeModal();render();schedule();}};
 }
@@ -1525,7 +1650,7 @@ function showSelf() {
         traits = '<button class="choice" id="switchMode" ' + (!canTrait(g, p, 'switch') || diceBusy ? 'disabled' : '') + '>切換' + (p.mode === 'eco' ? '超頻' : '節能') + '模式</button>';
     if (p.pet === 'deer')
         traits = '<button class="choice" id="switchForm" ' + (!canTrait(g, p, 'form') || diceBusy ? 'disabled' : '') + '>切換' + (p.deerForm === 'grove' ? '聖冠' : '綠林') + '形態</button><div class="vowButtons">' + Object.entries(VOWS).map(([k, n]) => '<button data-vow="' + k + '" ' + (!canTrait(g, p, 'vow', k) || diceBusy ? 'disabled' : '') + '>' + n + '</button>').join('') + '</div>';
-    openModal('self', '<h2>' + PETS[p.pet].species + ' · ' + ROLES[p.pet] + '</h2><div class="eventHero petSocial"><img id="socialPet" src="' + petArt(p) + '" alt="魔獸"></div><div class="socialLine" id="socialLine">摸摸我，或者跟我聊聊天吧！</div><div class="socialActions"><button id="petPat">摸摸</button><button id="petTalk">聊天</button></div><div class="infoRow"><span>' + iconImg('stat-xp', '') + ' 等級／經驗</span><b>' + p.level + ' · ' + p.xp + '/' + (p.level * 18) + '</b></div><div class="infoRow"><span>' + iconImg('stat-hp', 'HP') + iconImg('stat-mp', 'MP') + '</span><b>' + p.hp + '/' + p.maxHp + ' · ' + p.mp + '/' + p.maxMp + '</b></div><div class="infoRow"><span>' + iconImg('stat-atk', '攻擊') + iconImg('stat-def', '防禦') + ' 攻擊力／防禦力</span><b>' + p.atk + ' / ' + p.def + '</b></div><h3>專屬機制・' + PETS[p.pet].trait + '</h3><p>' + traitSummary(p) + '</p>' + traits + '<h3>心契・' + r.name + '</h3><p>' + r.skill + ' · ' + r.desc + '（每局一次）</p><p>已點亮：' + (normalizeReasonNodes(p.reason, p.reasonNodes).map(id => REASON_NODE_NAMES[id]).join('、') || '尚未分配') + '</p><button id="reasonUse" class="choice gold" ' + (!ownAction(g, p) || p.reasonUsed || diceBusy ? 'disabled' : '') + '>' + (p.reasonUsed ? '本局已使用' : r.skill + ' · 發動') + '</button><h3>' + iconImg('stat-awake', '') + ' ' + (p.awake ? '已覺醒' : p.awakeGranted ? '覺醒卡已入手' : 'Lv.5 獲得覺醒卡') + '</h3><p>' + PETS[p.pet].awake + '</p><p>永久增益：' + (p.levelBuffs.join('、') || '尚未獲得') + '</p>');
+    openModal('self', '<h2>' + PETS[p.pet].species + ' · ' + ROLES[p.pet] + '</h2><div class="eventHero petSocial"><img id="socialPet" src="' + petArt(p) + '" alt="魔獸"></div><div class="socialLine" id="socialLine">摸摸我，或者跟我聊聊天吧！</div><div class="socialActions"><button id="petPat">摸摸</button><button id="petTalk">聊天</button></div><div class="infoRow"><span>' + iconImg('stat-xp', '') + ' 等級／經驗</span><b>' + p.level + ' · ' + p.xp + '/' + (p.level * 18) + '</b></div><div class="infoRow"><span>' + iconImg('stat-hp', 'HP') + iconImg('stat-mp', 'MP') + '</span><b>' + p.hp + '/' + p.maxHp + ' · ' + p.mp + '/' + p.maxMp + '</b></div><div class="infoRow"><span>' + iconImg('stat-atk', '攻擊') + iconImg('stat-def', '防禦') + ' 攻擊力／防禦力</span><b>' + p.atk + ' / ' + p.def + '</b></div><h3>專屬機制・' + PETS[p.pet].trait + '</h3><p>' + traitSummary(p) + '</p>' + traits + '<h3>心契・' + r.name + '</h3><p>' + r.skill + ' · ' + r.desc + '（每局一次）</p><p>已點亮：' + (normalizeReasonNodes(p.reason, p.reasonNodes).map(id => REASON_NODE_NAMES[id]).join('、') || '尚未分配') + '</p><button id="reasonUse" class="choice gold" ' + (!ownAction(g, p) || p.reasonUsed || diceBusy || (g.tutorial189&&trainingStep189(g)!=='reason2') ? 'disabled' : '') + '>' + (p.reasonUsed ? '本局已使用' : r.skill + ' · 發動') + '</button><h3>' + iconImg('stat-awake', '') + ' ' + (p.awake ? '已覺醒' : p.awakeGranted ? '覺醒卡已入手' : 'Lv.5 獲得覺醒卡') + '</h3><p>' + PETS[p.pet].awake + '</p><p>永久增益：' + (p.levelBuffs.join('、') || '尚未獲得') + '</p>');
     $('petPat').onclick = () => petReact('pat', true);
     $('petTalk').onclick = () => petReact('talk', true);
     $('socialPet').onpointerdown = () => petReact('pat', true);
@@ -1545,7 +1670,7 @@ function showSelf() {
     }
 }
 function showLevel() { const p = me(g); if (!p.pendingLevels.length)
-    return; openModal('level', '<h2>' + iconImg('stat-xp', '') + ' 魔獸升級' + (p.awake ? '・覺醒' : '') + '</h2><p>選擇一項永久增益。</p>' + p.pendingLevels[0].map(i => choice(String(i), LEVEL_BOONS[i].name, LEVEL_BOONS[i].desc)).join(''), false); $('modal').querySelectorAll('[data-choice]').forEach(b => b.onclick = () => { if (chooseLevel(g, p, +b.dataset.choice)) {
+    return; openModal('level', '<h2>' + iconImg('stat-xp', '') + ' 魔獸升級' + (p.awake ? '・覺醒' : '') + '</h2>' + (g.tutorial189?'<p>森林女神：你已取得第一枚祭壇碎片！請選一項永久增益。</p>':'<p>選擇一項永久增益。</p>') + p.pendingLevels[0].map(i => choice(String(i), LEVEL_BOONS[i].name, LEVEL_BOONS[i].desc)).join(''), false); $('modal').querySelectorAll('[data-choice]').forEach(b => b.onclick = () => { if (chooseLevel(g, p, +b.dataset.choice)) {
     closeModal();
     render();
     schedule();
@@ -1554,45 +1679,26 @@ function supplyIcon(i){return '<span aria-hidden="true" class="fc178-sprite batt
 function showRelics(){const p=me(g);openModal('relics','<h2>'+iconImg('ui-bag','')+' 旅人背包</h2>'+(p.seal?'<div class="sealNotice">祭壇聖印</div>':'')+'<h3>祭壇碎片 '+p.fragments.length+'/'+FRAGMENTS+'</h3><div class="fragmentSlots">'+range(FRAGMENTS).map(i=>'<span class="'+(i<p.fragments.length?'filled':'')+'">'+iconImg('ui-fragment','')+'</span>').join('')+'</div><h3>補給道具</h3><small>每大輪可使用1件補給，自己的探索或戰鬥行動時使用。</small><div class="fc178-supply-grid">'+Object.entries(SUPPLIES).filter(([k])=>p.items[k]>0).map(([k,x])=>'<button class="choice fc178-item" data-use-item="'+k+'" '+(!canUseItem(g,p,k)?'disabled':'')+'>'+supplyIcon(x.icon)+'<span><b>'+esc(x.name)+' ×'+p.items[k]+'</b><small>'+esc(x.desc)+'</small></span></button>').join('')+'</div><h3>負面狀態</h3><p>'+ (Object.entries(p.ailments||{}).filter(([k,v])=>v>=g.round).map(([k,v])=>AILMENTS[k]+' · 剩'+(v-g.round+1)+'輪').join('、')||'無')+'</p><h3>珍寶 '+p.relics.length+'/30</h3>'+p.relics.map(i=>{const r=relicInfo(i);return '<div class="relicRow"><img src="'+relicArt(i)+'" alt=""><div><b>'+esc(r.name)+'</b><small>'+esc(r.desc)+'</small></div></div>';}).join('')+'<p>局內絨幣 '+p.coins+'</p>');document.querySelectorAll('[data-use-item]').forEach(b=>b.onclick=()=>{if(online){closeModal();useItem(g,p,b.dataset.useItem);}else if(useItem(g,p,b.dataset.useItem)){render();showRelics();}});}
 function showHistory() { openModal('history', '<h2>我的旅行紀錄</h2>' + g.logs.filter(x => x.mine).map(x => '<div class="log"><small>第' + x.r + '輪</small> ' + esc(x.text) + '</div>').join('')); }
 function showTutorialComplete(){
-    openModal("result",'<div class="tutTalk"><img src="assets/890b75928da028f2821f.webp" alt="森林女神"><div><small>森林女神</small><h2>實戰教學完成</h2><p>你已完成兩個完整大輪。接下來，就帶著魔獸展開自己的祕境旅程吧。</p><button id="tutComplete188" class="choice gold">返回森林大廳</button></div></div>',false);
-    $("tutComplete188").onclick=()=>bridge?.exit?.();
+ openModal("result",'<div class="tutTalk"><img src="assets/890b75928da028f2821f.webp" alt="森林女神"><div><small>森林女神 · 16 / 16</small><h2>實戰教學完成</h2><p>兩大輪操作皆已完成：移動、出牌、攻防骰、取得碎片、升級、合成、理由技能及營地。</p><p>正式探索中再收集至3枚祭壇碎片，挑戰守護獸、供奉碎片，取得聖印後尋找下一輪出現的終點大門。</p><button id="tutComplete188" class="choice gold">返回森林大廳</button></div></div>',false);
+ $("tutComplete188").onclick=()=>bridge?.exit?.();
 }
-function showTutorialIntro() {
-    g.training187=true;
-    const pages = [['旅人介面','點上方任何旅人頭像查看資料；右上愛心專門發動理由技能。齒輪可切換全螢幕。'],['理由技能','輪到自己時點愛心，閱讀效果並發動；每局一次。'],['森林女神', '旅人，歡迎來到暖雪森林。跟著魔獸探索吧，我會在旅途中提醒你。'], ['行動與探索', '觸碰黑金骰子，點亮的相鄰六角格就是能前進的地方。踩到事件會自動觸發。'], ['魔獸的戰鬥', '遇到怪物，攻擊與防禦輪流擲骰。先點卡牌查看技能，再消耗魔力和能量出牌；固定增益在擲骰後完整加入，骰到1也不會損失增益。每次攻擊至少造成1點傷害。'], ['最後的旅程', '找齊所需碎片才會出現祭壇。擊敗守護獸後供奉碎片、取得聖印。下一大輪終點大門才現世，再跟著距離線索找到它。聖印可以被搶走喔。']];
-    let i = 0;
-    function page() { openModal('tutorial', '<div class="tutTalk"><img src="assets/890b75928da028f2821f.webp" onerror="this.hidden=true" alt="森林女神"><div><small>森林女神 · ' + (i + 1) + ' / ' + pages.length + '</small><h2>' + pages[i][0] + '</h2><p>' + pages[i][1] + '</p><button class="choice gold" id="tutNext">' + (i === pages.length - 1 ? '開始實戰' : '繼續') + '</button></div></div>', false); $('tutNext').onclick = () => { if (++i < pages.length)
-        page();
-    else {
-        bridge?.tutorialStarted?.();
-        closeModal();
-        render();
-        schedule();
-    } }; }
-    page();
+function showTutorialIntro(){
+ openModal('tutorial','<div class="tutTalk"><img src="assets/890b75928da028f2821f.webp" alt="森林女神"><div><small>森林女神</small><h2>旅人的兩輪實戰</h2><p>我會陪你親自擲骰、探索、使用卡牌、擊敗碎片守衛。跟著發光的操作提示前進，沒有時間限制。</p><button class="choice gold" id="tutNext">開始實戰</button></div></div>',false);
+ $('tutNext').onclick=()=>{bridge?.tutorialStarted?.();closeModal();render();schedule();};
 }
-function tutorialHint() {
-    const el = $('tutorialHint');
-    if (!el)
-        return;
-    el.hidden = boot?.mode !== 'tutorial' || countdownActive || !!modalName || g.finished;
-    if (el.hidden)
-        return;
-    const p = me(g);
-    let msg = p.seal ? (g.gateRound > g.round ? '聖印已取得！結束回合，等待大門現世。' : '沿線索簿尋找終點大門。') : g.battle ? (myBattleTurn() ? '先出對應卡牌，再擲骰；固定增益會在骰後加入。' : '等待對手行動。') : g.actor !== 0 ? '等待其他旅人行動。' : g.phase === 'roll' ? '點中央骰子決定可以走幾步。' : g.phase === 'move' ? (p.steps > 0 ? '點相鄰亮起的地塊。注意左下線索距離。' : '移動力用完，按結束回合。') : '處理眼前的事件。';
-    if (humanBattle()) {
-        el.hidden = true;
-        const info = $('fightLog');
-        if (info) {
-            const small = info.querySelector?.('small');
-            if (small)
-                small.textContent = msg;
-        }
-    }
-    else {
-        $('tileHint').hidden = true;
-        el.textContent = msg;
-    }
+function tutorialHint(){
+ const el=$('tutorialHint');if(!el)return;
+ const step=trainingStep189(g),lesson=LESSON189[step];
+ el.hidden=!lesson||countdownActive||!!modalName||g.finished;
+ if(!lesson||countdownActive||g.finished)return;
+ const [n,msg]=lesson,label='森林女神 · '+n+'/16';
+ if(!el.hidden){
+  $('tileHint').hidden=true;
+  el.innerHTML='<div class="lessonTop"><img src="assets/890b75928da028f2821f.webp" alt=""><b>'+label+'</b></div><div>'+esc(msg)+'</div>';
+ }
+ for(const id of ['diceButton','skills','reasonShortcut','passButton']){
+  const e=$(id);if(e)e.classList.toggle('lessonGlow',(id==='diceButton'&&trainingDice189(g))||((id==='skills'||id==='reasonShortcut')&&step==='reason2')||(id==='passButton'&&trainingEnd189(g)));
+ }
 }
 function showHelp() { openModal('help', '<h2>永夜探索手冊</h2><p><b>探索：</b>每大輪順序骰，輪到你擲移動骰。未知地塊浮起；點相鄰格前進。踏入尚未完成的事件地塊必須立即觸發事件：魔物直接開戰，其他事件必須選擇處理方式。碎片隱藏到踩中才揭露，集齊3枚後才生成祭壇；未集齊者無法看見或挑戰祭壇。左下角線索簿常駐顯示與目標相隔的格數，初始旅記提供約略距離；事件與商店才會提供精確位置。三枚碎片持有者會全圖發光。全圖公告碎片數。</p><p><b>戰鬥：</b>攻擊方可先配置攻擊牌、行動牌，再從最低1點至當前攻擊力擲骰；防禦方配置防禦牌、行動牌，從最低1點至當前防禦力擲骰。固定增益在骰後加入；傷害＝max(1,最終攻擊−最終防禦)。雙方各攻一次後算一個戰鬥輪，三種能量各恢復3格。擊敗小怪獲12經驗，精英20、碎片守衛24、首領36、旅人25；戰鬥也獲絨幣及可能的珍寶。</p><p><b>卡牌：</b>出牌消耗MP及對應能量；1/2/3階消耗1/2/3格，同名同階兩張合成，最高3階。行動牌也可在探索使用，每大輪3格。新卡僅來自每大輪+1、事件及商店；上限8張。</p><p><b>成長：</b>50種特殊事件輪流抽取。每5大輪後更換全場效果。升級三選一永久增益，Lv.5 自動取得免費覺醒卡，使用後開啟專屬機制。勝利：集齊3枚碎片後尋找現世祭壇，打倒守護獸、供奉3枚碎片取得聖印。下一大輪遠方出現終點大門，持聖印抵達才獲勝；擊敗聖印持有者可搶走聖印。</p><p>所有模式均不使用語音播報。</p>'); }
 function showExitConfirm() {
@@ -1608,6 +1714,7 @@ function showExitConfirm() {
         return;
     }
     if (!online) {
+        if(g.tutorial189){openModal('tutorialExit','<h2>離開新手實戰？</h2><p>尚未完成的教學不會記錄通關，下次從第一輪開始。</p><button id="tutorialContinue189" class="choice gold">繼續實戰</button><button id="tutorialExit189" class="choice">返回大廳</button>',false);$('tutorialContinue189').onclick=()=>{closeModal();render();schedule();};$('tutorialExit189').onclick=()=>bridge.exit();return;}
         if(!savePracticeNow()){alert("未能保存對局，請確認裝置儲存空間。");return;}
         bridge.exit();
         return;

@@ -1,0 +1,30 @@
+/* Only the dedicated tutorial changes its visual flow. */
+body.tutorial189 #rightRail #minimap{display:none!important}
+body.tutorial189.inBattle #rightRail #mapNav{display:flex!important}
+body.tutorial189.inBattle #rightRail .mapTools{display:none!important}
+body.tutorial189 #tutorialHint{
+  position:static!important;box-sizing:border-box;max-width:100%;width:100%;
+  flex:none!important;padding:6px 5px!important;color:#fff6dd;
+  background:linear-gradient(150deg,#3c3449,#1b2940)!important;
+  border:1px solid #e6c480!important;box-shadow:0 3px 10px #0005;
+  line-height:1.43;font-size:clamp(11px,calc(var(--fc-h)*.028),15px);
+  text-align:left;white-space:normal;overflow-wrap:anywhere;pointer-events:none;
+}
+body.tutorial189 #tutorialHint[hidden]{display:none!important}
+body.tutorial189 #tutorialHint .lessonTop{
+  display:flex;align-items:center;gap:4px;color:#ffe9b1;border-bottom:1px solid #ac906b77;
+  padding-bottom:3px;margin-bottom:4px;font-size:.96em;line-height:1.25;
+}
+body.tutorial189 #tutorialHint .lessonTop img{
+  width:clamp(21px,calc(var(--fc-h)*.085),36px);height:clamp(27px,calc(var(--fc-h)*.10),45px);
+  flex:none;object-fit:cover;object-position:center top;border-radius:5px;
+}
+body.tutorial189 .lessonGlow{
+  outline:2px solid #ffe6a0!important;outline-offset:1px;
+  box-shadow:0 0 9px 3px #ffdc87bb,0 0 18px #fecf6288!important;
+}
+body.tutorial189 .cardBtn.lessonGlow{border-color:#ffdc87!important}
+body.tutorial189 #passButton:disabled{opacity:.45;cursor:not-allowed}
+body.tutorial189 #tileHint{display:none!important}
+html.fc-short body.tutorial189 #tutorialHint{font-size:11px;line-height:1.32;padding:4px!important}
+html.fc-short body.tutorial189 #tutorialHint .lessonTop img{width:23px;height:25px}

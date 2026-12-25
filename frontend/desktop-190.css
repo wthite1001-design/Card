@@ -1,0 +1,252 @@
+/* V0.18.10 — separate broadcast / action lanes and a measured desktop layout. */
+:root {
+  --public-h:38px;
+  --order-h:48px;
+  --play-top190:calc(var(--top-h) + var(--public-h) + var(--order-h) + 7px);
+}
+html.fc-compact { --public-h:36px; --order-h:39px; }
+html.fc-short { --public-h:34px; --order-h:35px; }
+html.fc-ultrashort { --public-h:30px; --order-h:31px; }
+
+/* An announcement lives in the public feed's dedicated, above-map lane.
+   Neither the avatar row nor the dice/hand layers can cover it. */
+#app #publicBar {
+  box-sizing:border-box; display:flex!important; align-items:center!important;
+  gap:6px!important; height:var(--public-h)!important; min-height:var(--public-h);
+  padding:2px 8px!important; z-index:2150!important; overflow:hidden!important;
+  background:linear-gradient(100deg,#24394c,#182638 57%,#233246)!important;
+}
+#app #publicBar #fieldLabel {
+  flex:0 1 auto!important; min-width:0; max-width:24%; height:100%;
+  display:flex; align-items:center; justify-content:flex-start; gap:4px;
+  overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  border-right:1px solid #b8a47459; padding-right:8px!important;
+}
+#app #publicBar .broadcastLane {
+  position:relative; flex:1 1 0; height:100%; min-width:0; min-height:0;
+  overflow:hidden; border-radius:8px;
+}
+#app #publicBar #publicFeed {
+  display:flex; align-items:center; width:100%; height:100%; gap:5px;
+  box-sizing:border-box; overflow:hidden; padding:2px 6px!important;
+}
+#app #publicBar #publicFeed span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#app #publicBar .barIcon { flex:none; width:clamp(17px,calc(var(--public-h)*.55),30px); height:clamp(17px,calc(var(--public-h)*.55),30px); }
+#app #publicBar #announcement {
+  position:absolute!important; inset:0!important; z-index:1!important;
+  transform:none!important; width:100%!important; height:100%!important;
+  min-width:0!important; max-width:none!important; max-height:none!important;
+  margin:0!important; padding:2px 8px!important; gap:6px!important;
+  box-sizing:border-box; border-radius:7px!important; border:1px solid #ffe5a0!important;
+  background:linear-gradient(105deg,#ffeeb6,#f6d28d 60%,#e4b778)!important;
+  color:#33243a!important; text-shadow:none!important;
+  display:flex; align-items:center; justify-content:flex-start; text-align:left;
+  box-shadow:inset 0 0 0 1px #aa794a4d!important; pointer-events:none!important;
+  overflow:hidden!important;
+}
+#app #publicBar #announcement[hidden] {display:none!important}
+#app #publicBar #announcement #announceSymbol {
+  flex:0 0 auto!important; min-width:0!important; width:clamp(21px,calc(var(--public-h)*.72),38px)!important;
+  height:clamp(21px,calc(var(--public-h)*.72),38px)!important;
+}
+#app #publicBar #announcement .announceAsset {width:100%!important;height:100%!important;object-fit:contain}
+#app #publicBar #announcement>div { min-width:0; flex:1; line-height:1.15; overflow-wrap:anywhere; }
+#app #publicBar #announcement small {
+  display:inline!important; color:#73502a!important; font-size:clamp(10px,calc(var(--public-h)*.23),12px);
+  letter-spacing:.02em; margin-right:6px; font-weight:800; white-space:nowrap;
+}
+#app #publicBar #announceText {
+  display:inline!important; font-size:clamp(11px,calc(var(--public-h)*.34),18px);
+  line-height:1.15; font-weight:800; white-space:normal!important;
+  overflow-wrap:anywhere; color:#34223b!important;
+}
+#app #publicBar #announcement.burst { animation:fcBroadcast190 .32s ease-out both!important; }
+@keyframes fcBroadcast190{from{opacity:.1;filter:brightness(1.5)}to{opacity:1;filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){#app #publicBar #announcement.burst{animation:none!important}}
+html.fc-short #app #publicBar #announcement {padding:1px 5px!important;gap:4px!important}
+html.fc-ultrashort #app #publicBar #announcement small{display:none!important}
+html.fc-ultrashort #app #publicBar{padding:1px 5px!important}
+
+/* Dedicated action row, still clickable during combat. */
+#app #mapTop {
+  position:absolute!important; top:calc(var(--top-h) + var(--public-h) + 3px)!important;
+  left:calc(var(--left-rail) + 12px)!important; right:calc(var(--right-rail) + 12px)!important;
+  height:var(--order-h)!important; min-height:0; display:flex; align-items:center!important;
+  justify-content:center!important; padding:0; box-sizing:border-box; z-index:2140!important;
+  overflow:visible!important; pointer-events:none!important;
+}
+#app #mapTop[hidden]{display:none!important}
+#app #order {
+  display:flex!important; flex-wrap:nowrap!important; align-items:center!important;
+  justify-content:center!important; gap:clamp(3px,calc(var(--fc-w)*.008),10px)!important;
+  width:auto!important; max-width:100%!important; min-width:0; height:100%;
+  pointer-events:auto!important;
+}
+#app #order .fcTravelerChip {
+  height:calc(var(--order-h) - 4px)!important; box-sizing:border-box; flex:0 1 auto;
+  min-width:0; max-width:100%; padding:2px 6px!important; gap:5px!important;
+  border-radius:11px!important; overflow:visible!important;
+  align-items:center!important; justify-content:center!important;
+}
+#app #order .fcTravelerChip .fcTravelerAvatar { width:clamp(24px,calc(var(--order-h) - 9px),48px)!important; height:clamp(24px,calc(var(--order-h) - 9px),48px)!important; }
+#app #order .fcTravelerChip small {font-size:clamp(10px,calc(var(--order-h)*.26),15px);min-width:0;max-width:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#app #order .fcTravelerChip .fragCount{font-size:clamp(10px,calc(var(--order-h)*.26),15px);white-space:nowrap}
+#app #order .fcTravelerChip .fragCount img{width:clamp(13px,calc(var(--order-h)*.37),21px)!important;height:clamp(13px,calc(var(--order-h)*.37),21px)!important;object-fit:contain}
+html.fc-short #app #order .fcTravelerChip {padding:1px 4px!important;gap:3px!important}
+html.fc-tiny #app #order .fcTravelerChip:not(.active) small{display:none!important}
+#app #order .fcTravelerChip.active small{display:inline-block!important}
+
+/* All active content starts below the reserved action lane; no battle overlap.
+   Side rails may begin one row higher because they never intersect the middle. */
+body.inBattle #app #battleLayer:not([hidden]){
+ inset:var(--play-top190) calc(var(--right-rail) + 12px) var(--battle-bottom) calc(var(--left-rail) + 12px)!important;
+}
+body.inBattle #app #diceStage .dicePosition{
+ top:calc(var(--play-top190) + var(--fight-head-h))!important;
+ bottom:calc(var(--battle-bottom) + var(--fight-log-h))!important;
+}
+#app #diceStage.moveMode .dicePosition{
+ top:var(--play-top190)!important; bottom:calc(var(--peek) + 10px)!important;
+}
+#app #fcReconnect188,#app #fcLocalSave188{
+ top:calc(var(--top-h) + var(--public-h) + 2px)!important;
+ right:6px!important; max-width:var(--right-rail); font-size:11px!important; text-align:center;
+}
+#app #fcReconnect188:not([hidden])~#mapTop{z-index:2140!important}
+#app #toast{z-index:2250!important;pointer-events:none!important}
+#app #desktopKeys,#app .cardKey190,#app .energyLabel190{display:none}
+
+/* Fine-pointer desktops use a genuine large-window layout. The original
+   proportional mobile hand + rotated layout stay intact. */
+html.fc-desktop190 {
+  --left-rail:clamp(190px,calc(var(--fc-w)*.15),265px);
+  --right-rail:clamp(185px,calc(var(--fc-w)*.14),245px);
+  --rail-gap:10px; --top-h:64px; --public-h:48px; --order-h:58px;
+  --orb-size:clamp(44px,calc(var(--fc-h)*.076),58px);
+  --rad:clamp(106px,min(calc(var(--fc-h)*.21),calc(var(--left-rail) - var(--orb-size) - 12px)),174px);
+  --fight-head-h:44px; --fight-log-h:58px; --fight-center:clamp(130px,calc(var(--fc-w)*.14),210px);
+  --battle-bottom:calc(var(--peek) + 10px); --battle-gap:10px;
+}
+html.fc-desktop190 #app .header {
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr)!important;
+  padding:6px 16px!important;gap:12px!important;border-bottom:1px solid #b89b6d;
+}
+html.fc-desktop190 #app .header .brand b{font-size:25px!important}
+html.fc-desktop190 #app .header .brand small{display:block!important;font-size:11px;color:#e4cda6}
+html.fc-desktop190 #app .header .logo img{width:38px!important;height:38px!important}
+html.fc-desktop190 #app .header .badge{font-size:17px!important;padding:7px 13px!important}
+html.fc-desktop190 #app .header .tools{gap:8px!important}
+html.fc-desktop190 #app .header .tools .icon{height:43px!important;width:43px!important;font-size:22px!important;border-radius:10px!important}
+html.fc-desktop190 #app .header .exit-match{min-height:42px!important;font-size:15px!important;padding:7px 13px!important}
+html.fc-desktop190 #app #publicBar{padding:4px 16px!important}
+html.fc-desktop190 #app #publicBar #fieldLabel{font-size:15px!important;max-width:20%;padding:4px 12px!important}
+html.fc-desktop190 #app #publicBar #publicFeed{font-size:16px!important;padding:4px 12px!important}
+html.fc-desktop190 #app #publicBar #announcement{padding:4px 13px!important;gap:11px!important}
+html.fc-desktop190 #app #order .fcTravelerChip{padding:3px 12px!important;gap:9px!important;border-radius:13px!important}
+html.fc-desktop190 #app #leftRail,html.fc-desktop190 #app #rightRail{top:calc(var(--top-h) + var(--public-h) + 10px)!important;bottom:10px!important;gap:var(--rail-gap)}
+html.fc-desktop190 #app #leftRail{left:9px!important}
+html.fc-desktop190 #app #rightRail{right:9px!important}
+html.fc-desktop190 #app #leftRail #shardSupply{font-size:15px!important;padding:9px!important}
+html.fc-desktop190 #app #leftRail #quest.clueDock{padding:10px 11px!important;flex:0 1 auto;min-height:0}
+html.fc-desktop190 #app #leftRail .clueTitle{font-size:17px!important;margin-bottom:7px!important}
+html.fc-desktop190 #app #leftRail .clueRow{font-size:14px!important;padding:5px 2px!important}
+html.fc-desktop190 #app #leftRail .clueRow b{font-size:17px!important}
+html.fc-desktop190 #app #leftRail #traitDock{gap:7px!important}
+html.fc-desktop190 #app #leftRail #traitDock button{font-size:14px!important;padding:7px 8px!important;min-height:36px}
+html.fc-desktop190 #app #leftRail #traitDock .assetIcon,html.fc-desktop190 #app #leftRail #traitDock .reasonHeart{width:21px!important;height:21px!important}
+html.fc-desktop190 #app #leftRail .radialMain .hpText,html.fc-desktop190 #app #leftRail .radialMain .mpText{font-size:15px!important}
+html.fc-desktop190 #app #leftRail .radialName,html.fc-desktop190 #app #leftRail .orb b{font-size:15px!important}
+html.fc-desktop190 #app #leftRail .hudCoin{font-size:16px!important}
+html.fc-desktop190 #app #leftRail .talkQuick{width:43px!important;height:25px!important;line-height:20px!important}
+html.fc-desktop190 #app #rightRail #mapNav{flex:0 1 auto;min-height:0;gap:8px}
+html.fc-desktop190 #app #rightRail #minimap{height:clamp(100px,calc(var(--fc-h)*.23),205px)!important;border-radius:12px}
+html.fc-desktop190 #app #rightRail .mapTools{gap:7px!important}
+html.fc-desktop190 #app #rightRail .mapTools button{height:40px!important;font-size:23px!important}
+html.fc-desktop190 #app #rightRail #tileHint{font-size:14px!important;padding:9px 7px!important;line-height:1.4}
+html.fc-desktop190 #app #rightRail #tutorialHint{font-size:14px!important;line-height:1.5}
+html.fc-desktop190 #app #rightRail #energyPips{display:flex!important;flex-direction:column;gap:6px!important;align-items:stretch}
+html.fc-desktop190 #app #rightRail .energy{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;padding:7px 9px!important;min-height:35px!important;border-radius:9px}
+html.fc-desktop190 #app #rightRail .energyLabel190{display:inline-block!important;margin-right:auto;color:#f4e0b9;white-space:nowrap;font-size:14px;font-weight:700}
+html.fc-desktop190 #app #rightRail .energy .energyGem{height:22px!important;width:22px!important}
+html.fc-desktop190 #app #rightRail #controls button{min-height:47px!important;font-size:17px!important;padding:8px!important}
+html.fc-desktop190 #app #rightRail #handCount{width:100%;text-align:center;font-size:15px!important;padding:5px 7px!important;box-sizing:border-box}
+html.fc-desktop190 #app #desktopKeys{
+ display:grid!important;grid-template-columns:1fr 1fr;gap:5px 3px;color:#e9d5b0;
+ font-size:11px;line-height:1.4;background:#182437e6;border:1px solid #ad987059;border-radius:9px;
+ padding:6px;box-sizing:border-box;pointer-events:none;
+}
+#desktopKeys span{min-width:0;white-space:nowrap}
+#desktopKeys kbd,.cardKey190{font:inherit;border:1px solid #b59d72;border-radius:4px;background:#24354a;color:#fff2d0;padding:1px 3px}
+html.fc-desktop190 #app #hand .cardKey190{display:block!important;position:absolute;right:5px;top:6px;z-index:2;line-height:1;font-weight:800;font-size:13px}
+html.fc-desktop190 #app #hand .cardBtn{border-radius:9px!important}
+html.fc-desktop190 #app #hand .cardBtn:not(.raised):not(.selected):not(:focus-visible){filter:brightness(.98)}
+html.fc-desktop190 #app #hand .cardBtn.unusable:not(.lessonGlow){filter:saturate(.6) brightness(.88)}
+html.fc-desktop190 #app #hand .cardBtn:focus-visible,html.fc-desktop190 #app button:focus-visible{outline:3px solid #ffe8ac!important;outline-offset:2px}
+html.fc-desktop190 #app #hand .cardCost{top:5px!important;left:5px!important;max-width:none!important;font-size:12px!important;padding:5px!important}
+html.fc-desktop190 #app #hand .cardCost strong{font-size:16px!important}
+html.fc-desktop190 #app #hand .cardTier{top:40px!important;left:5px!important;font-size:13px!important}
+html.fc-desktop190 #app #hand .cardLabel{font-size:14px!important;line-height:1.2!important;padding:5px 3px!important}
+html.fc-desktop190 #app #cardDetail{
+ left:calc((var(--fc-w) + var(--left-rail) - var(--right-rail))/2)!important;
+ bottom:calc(var(--card-h) + 12px)!important;
+ width:min(580px,calc(var(--fc-w) - var(--left-rail) - var(--right-rail) - 30px))!important;
+ max-height:calc(var(--fc-h) - var(--play-top190) - var(--card-h) - 20px)!important;
+ padding:12px!important;gap:13px!important;box-sizing:border-box;
+}
+html.fc-desktop190 #app #previewArt{width:78px!important;height:118px!important;object-fit:contain}
+html.fc-desktop190 #app #cardDetail h3{font-size:20px!important}
+html.fc-desktop190 #app #cardDetail p{font-size:16px!important;line-height:1.5}
+html.fc-desktop190 #app #cardDetail .cardActions button{font-size:15px!important;min-height:39px!important;padding:6px 12px!important}
+html.fc-desktop190 body.inBattle #app #battleLayer .battleHead span{font-size:15px!important;padding:5px 10px!important}
+html.fc-desktop190 body.inBattle #app #battleLayer .fightStats{max-width:320px!important;padding:7px 10px!important}
+html.fc-desktop190 body.inBattle #app #battleLayer .fightStats>b{font-size:15px!important}
+html.fc-desktop190 body.inBattle #app #battleLayer .meter{height:22px!important}
+html.fc-desktop190 body.inBattle #app #battleLayer .meter b{font-size:14px!important}
+html.fc-desktop190 body.inBattle #app #battleLayer .battleAttributes{font-size:14px!important}
+html.fc-desktop190 body.inBattle #app #battleLayer #fightLog{padding:6px 10px!important;gap:4px!important;font-size:14px!important}
+html.fc-desktop190 body.inBattle #app #battleLayer #fightLog b{font-size:16px!important;line-height:1.2}
+html.fc-desktop190 #app #diceStage{--die-size:clamp(100px,calc(var(--fc-h)*.21),170px)!important}
+html.fc-desktop190 body.inBattle #app #diceStage{--die-size:clamp(72px,calc(var(--fc-h)*.135),120px)!important}
+html.fc-desktop190 #app #diceStage #dicePrompt,html.fc-desktop190 #app #diceStage .diceType{font-size:16px!important;padding:4px 8px!important}
+html.fc-desktop190 #app .modal{width:min(650px,calc(var(--fc-w) - 40px))!important;max-height:calc(var(--fc-h) - 30px)!important;font-size:16px!important;padding:20px!important}
+html.fc-desktop190 #app .modal .choice{font-size:16px!important;min-height:42px!important}
+html.fc-desktop190 #fcTravelerPanel{width:min(440px,calc(var(--fc-w) - 32px))!important;font-size:16px!important}
+
+/* A normal desktop browser can be maximized vertically or kept in a short
+   window. Preserve the lanes in shallow desktop windows without tiny text. */
+@media(max-height:635px){
+ html.fc-desktop190{--top-h:49px;--public-h:39px;--order-h:45px;--rail-gap:6px;--fight-head-h:32px;--fight-log-h:40px;--orb-size:43px;--rad:108px;--fight-center:145px}
+ html.fc-desktop190 #app .header{padding:3px 10px!important}
+ html.fc-desktop190 #app .header .brand b{font-size:20px!important}
+ html.fc-desktop190 #app .header .brand small{display:none!important}
+ html.fc-desktop190 #app .header .tools .icon{width:35px!important;height:35px!important}
+ html.fc-desktop190 #app .header .exit-match{min-height:35px!important}
+ html.fc-desktop190 #app #rightRail #minimap{height:112px!important}
+ html.fc-desktop190 #app #rightRail #tileHint{font-size:12px!important;padding:5px!important}
+ html.fc-desktop190 #app #rightRail #tutorialHint{font-size:12px!important;padding:5px!important}
+ html.fc-desktop190 #app #rightRail .energy{padding:4px 7px!important;min-height:26px!important}
+ html.fc-desktop190 #app #rightRail .energy .energyGem{width:18px!important;height:18px!important}
+ html.fc-desktop190 #app #rightRail #controls button{min-height:38px!important;font-size:15px!important}
+ html.fc-desktop190 #app #desktopKeys{font-size:10px;gap:3px;padding:4px}
+ html.fc-desktop190 body.inBattle #app #battleLayer .fightStats{padding:3px 5px!important}
+ html.fc-desktop190 body.inBattle #app #battleLayer .meter{height:17px!important}
+ html.fc-desktop190 body.inBattle #app #battleLayer .fightStats>b,html.fc-desktop190 body.inBattle #app #battleLayer .battleAttributes{font-size:12px!important}
+ html.fc-desktop190 body.inBattle #app #battleLayer #fightLog b{font-size:13px!important}
+ html.fc-desktop190 body.inBattle #app #diceStage{--die-size:clamp(56px,calc(var(--fc-h)*.12),78px)!important}
+ html.fc-desktop190 #app #diceStage #dicePrompt,html.fc-desktop190 #app #diceStage .diceType{font-size:13px!important}
+}
+/* Long broadcasts automatically reveal the remaining line(s), while the
+   history button stays clickable. Local feedback also stays below the action row. */
+#app #publicBar #announcement.scrollText190>div{
+ align-self:flex-start;animation:fcBroadcastRead190 5.2s ease-in-out both;
+}
+@keyframes fcBroadcastRead190{
+ 0%,23%{transform:translateY(0)}
+ 65%,100%{transform:translateY(calc(-1 * var(--announce-shift190,0px)))}
+}
+@media(prefers-reduced-motion:reduce){
+ #app #publicBar #announcement.scrollText190>div{animation:fcBroadcastRead190 5.2s steps(1,end) both}
+}
+#app #toast{top:calc(var(--play-top190) + 5px)!important;max-width:min(560px,calc(var(--fc-w) - var(--left-rail) - var(--right-rail) - 30px))!important;left:calc((var(--fc-w) + var(--left-rail) - var(--right-rail))/2)!important}
+html.fc-desktop190 #app #hand .cardKey190{top:40px;right:calc(var(--card-overlap190,0px) + 5px)}
+html.fc-desktop190 #app #hand .cardBtn:last-child .cardKey190{right:5px}
