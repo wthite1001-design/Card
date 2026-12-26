@@ -253,7 +253,7 @@ function createGame(n=3,pet='fox',rng=Math.random,reason='free',members=null){
  for(const a of starts){const options=shuffle(g.tiles.filter(t=>dist(a,t)>=6&&dist(a,t)<=10&&t.event!=='fragment'&&t.event!=='altar'&&starts.every(b=>dist(b,t)>=5)),rng);for(const d of [7]){const t=options.find(t=>t.event!=='fragment'&&dist(a,t)===d&&g.tiles.filter(z=>z.event==='fragment').every(z=>dist(z,t)>=4))||options.find(t=>t.event!=='fragment'&&g.tiles.filter(z=>z.event==='fragment').every(z=>dist(z,t)>=3))||options.find(t=>t.event!=='fragment');if(t)place(t);}}
  const extras=shuffle(g.tiles.filter(t=>t.event!=='fragment'&&t.event!=='altar'&&starts.every(a=>dist(a,t)>=5)),rng);while(f<g.fragmentTotal)place(extras.pop());
  g.players.forEach(p=>{const m=members?.[p.i];p.reason=m?.reason&&REASONS[m.reason]?m.reason:p.i===0?(REASONS[reason]?reason:'free'):Object.keys(REASONS)[Math.floor(g.rng()*6)];p.name=m?.name||p.name;p.travelerId=m?.travelerId||null;p.avatar=typeof m?.avatar==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.avatar)&&m.avatar.length<=50000?m.avatar:null;p.avatarPet=m?.avatarPet&&Object.hasOwn(PETS,m.avatarPet)?m.avatarPet:p.pet;p.adultForm=!!m?.adult;p.reasonNodes=Array.isArray(m?.reasonNodes)?normalizeReasonNodes(p.reason,m.reasonNodes):null;p.reasonLevel=p.reasonNodes?p.reasonNodes.length:Math.min(3,Math.max(0,Number(m?.reasonLevel)||0));p.loot=0;p.lootCoins=0;p.role=ROLES[p.pet];if(p.pet==='fox')p.atk+=1;if(p.pet==='cat')p.moveBonus+=1;if(p.pet==='rabbit')p.regenBonus+=2;if(p.pet==='slime')p.maxHp+=3;if(p.pet==='deer')p.def+=1;p.hp=p.maxHp;
- reveal(g,p);grantClue(g,p,1,'初始旅記');for(const item of new Set(m?.items||[])){if(item==='compass')grantClue(g,p,1,'暖雪指南針');if(item==='potion')p.items.potion++;if(item==='scroll')draw(g,p,1);if(item==='charm'){p.maxHp+=5;gainHp(p,5);}if(item==='attack')p.atk++;if(item==='defense')p.def++;if(item==='moon'){p.maxMp+=10;gainMp(p,10);}if(item==='barrier')p.lifeGuard=1;if(item==='spark')p.startEnergy=1;if(item==='deckpack')draw(g,p,1);if(item==='boots')p.firstSteps=2;if(item==='wreath')p.wreath=2;if(item==='luck')p.coins+=10;}});startRound(g);return g;
+ reveal(g,p);grantClue(g,p,2,'初始旅記・最近碎片');grantClue(g,p,1,'初始旅記・第二線索');for(const item of new Set(m?.items||[])){if(item==='compass')grantClue(g,p,1,'暖雪指南針');if(item==='potion')p.items.potion++;if(item==='scroll')draw(g,p,1);if(item==='charm'){p.maxHp+=5;gainHp(p,5);}if(item==='attack')p.atk++;if(item==='defense')p.def++;if(item==='moon'){p.maxMp+=10;gainMp(p,10);}if(item==='barrier')p.lifeGuard=1;if(item==='spark')p.startEnergy=1;if(item==='deckpack')draw(g,p,1);if(item==='boots')p.firstSteps=2;if(item==='wreath')p.wreath=2;if(item==='luck')p.coins+=10;}});startRound(g);return g;
 }
 const me=g=>g.players[0],actor=g=>g.players[g.actor],qualified=p=>p.fragments.length>=FRAGMENTS;
 const carrying=p=>qualified(p)||!!p.seal;
@@ -270,7 +270,7 @@ function spawnAltar(g,p){if(g.gateRound||g.altar!==null||!qualified(p))return g.
  const t=(unseen.length?unseen:pool)[Math.floor(g.rng()*(unseen.length||pool.length))];
  t.event='altar';g.altar=t.id;announce(g,p.name+' 集齊碎片，隱藏祭壇現世！');return t.id;
 }
-function claimFragment(g,p,t){if(!t||t.event!=='fragment'||t.claimed||qualified(p))return false;t.claimed=true;p.fragments.push(t.fragment);refreshClue(g,p);announce(g,p.name+' 取得祭壇碎片！持有 '+p.fragments.length+'/'+FRAGMENTS);return true;}
+function claimFragment(g,p,t){if(!t||t.event!=='fragment'||t.claimed||qualified(p))return false;t.claimed=true;p.fragments.push(t.fragment);refreshClue(g,p);if(!qualified(p))grantClue(g,p,2,'碎片共鳴');announce(g,p.name+' 取得祭壇碎片！持有 '+p.fragments.length+'/'+FRAGMENTS);return true;}
 function canUseItem(g,p,id){const x=SUPPLIES[id];return !!x&&Object.hasOwn(SUPPLIES,id)&&Number(p.items?.[id])>0&&!p.sleepUntil&&!g.finished&&p.itemRound!==g.round&&(g.battle?battleActor(g)===p:g.actor===p.i&&['roll','move'].includes(g.phase))&&!(x.effect==='energy'&&g.battle);}
 function useItem(g,p,id){if(!canUseItem(g,p,id))return false;const x=SUPPLIES[id],v=x.value;p.items[id]--;p.itemRound=g.round;switch(x.effect){case 'hp':gainHp(p,v);break;case 'mp':gainMp(p,v);break;case 'potion':gainHp(p,30);gainMp(p,20);break;case 'food':gainHp(p,v);gainMp(p,v);break;case 'clean':p.ailments={};break;case 'feather':p.ailments={};gainHp(p,v);break;case 'energy':p.exploreEnergy=Math.min(4,p.exploreEnergy+1);break;case 'atk':p.itemAtk=3;break;case 'def':p.itemDef=3;break;case 'steps':p.extraSteps+=v;break;}outcome(g,p.name+' 使用'+x.name+'：'+x.desc);return true;}
 // The altar creates a transferable seal, not an immediate victory. The gate manifests at dawn.
@@ -300,7 +300,7 @@ function openGate(g){
  g.winner=p.i;g.event=null;g.finished=true;g.phase='finished';announce(g,p.name+' 持聖印抵達終點大門！');return true;
 }
 function initiative(g,ps){const groups=new Map();for(const p of ps){const v=roll(g);p.roll=v;if(!groups.has(v))groups.set(v,[]);groups.get(v).push(p);}const sort=(a,depth=0)=>{if(a.length<2||depth>20)return shuffle(a,g.rng);const m=new Map();for(const p of a){const v=roll(g);if(!m.has(v))m.set(v,[]);m.get(v).push(p);}return [...m.keys()].sort((a,b)=>b-a).flatMap(v=>sort(m.get(v),depth+1));};return [...groups.keys()].sort((a,b)=>b-a).flatMap(v=>sort(groups.get(v))).map(p=>p.i);}
-function startRound(g){if(g.round>=MAX_ROUNDS){g.finished=true;g.phase='finished';g.timeout=true;g.winner=null;announce(g,'永夜封門：依碎片與等級結算');return;}g.round++;spawnGate(g);if(g.round>1&&(g.round-1)%5===0){if(!g.fieldDeck.length)g.fieldDeck=shuffle(range(FIELDS.length),g.rng);g.field=FIELDS[g.fieldDeck.pop()];announce(g,'場地事件・'+g.field.name+'：'+g.field.desc);}g.players.forEach(p=>{if(p.quitRank)return;if(p.sleepUntil&&g.round>=p.sleepUntil){p.sleepUntil=0;p.hp=p.maxHp;p.mp=p.maxMp;reveal(g,p);log(g,p.name+' 從沉睡中復甦！',p.i===0);}if(!p.sleepUntil&&g.round>1){p.hand=p.hand.filter(c=>!c.copy);gainMp(p,Math.ceil(p.maxMp*.1)+relicMod(p,4)+p.regenBonus+(g.field?.mp||0)+(p.wreath&&g.round<=2?5:0));p.ailments=p.ailments||{};for(const [k,until] of Object.entries(p.ailments)){if(until<g.round){delete p.ailments[k];continue;}if(k==='poison'||k==='burn')gainHp(p,-Math.min(Math.max(0,p.hp-1),k==='burn'?4:3));if(k==='curse')gainMp(p,-6);}gainHp(p,g.field?.hp||0);p.coins+=g.field?.coins||0;draw(g,p,1);}p.steps=0;p.exploreEnergy=3+(g.round===1&&p.startEnergy?1:0);p.extraSteps=0;p.manualUsed=false;p.copyUsed=false;p.switchUsed=0;p.vowDone=false;p.vowLocked=false;});
+function startRound(g){if(g.round>=MAX_ROUNDS){g.finished=true;g.phase='finished';g.timeout=true;g.winner=null;announce(g,'永夜封門：依碎片與等級結算');return;}g.round++;spawnGate(g);if(g.round>1&&(g.round-1)%5===0){if(!g.fieldDeck.length)g.fieldDeck=shuffle(range(FIELDS.length),g.rng);g.field=FIELDS[g.fieldDeck.pop()];announce(g,'場地事件・'+g.field.name+'：'+g.field.desc);}g.players.forEach(p=>{if(p.quitRank)return;if(p.sleepUntil&&g.round>=p.sleepUntil){p.sleepUntil=0;p.hp=p.maxHp;p.mp=p.maxMp;reveal(g,p);log(g,p.name+' 從沉睡中復甦！',p.i===0);}if(!p.sleepUntil&&g.round>1){p.hand=p.hand.filter(c=>!c.copy);gainMp(p,Math.ceil(p.maxMp*.1)+relicMod(p,4)+p.regenBonus+(g.field?.mp||0)+(p.wreath&&g.round<=2?5:0));p.ailments=p.ailments||{};for(const [k,until] of Object.entries(p.ailments)){if(until<g.round){delete p.ailments[k];continue;}if(k==='poison'||k==='burn')gainHp(p,-Math.min(Math.max(0,p.hp-1),k==='burn'?4:3));if(k==='curse')gainMp(p,-6);}gainHp(p,g.field?.hp||0);p.coins+=g.field?.coins||0;draw(g,p,1);}if(!p.sleepUntil&&!g.tutorial189&&g.round>1){refreshClue(g,p);if(!activeHints(g,p).length||g.round%3===0)grantClue(g,p,2,'森林探索指引');}p.steps=0;p.exploreEnergy=3+(g.round===1&&p.startEnergy?1:0);p.extraSteps=0;p.manualUsed=false;p.copyUsed=false;p.switchUsed=0;p.vowDone=false;p.vowLocked=false;});
  g.order=initiative(g,g.players.filter(p=>!p.quitRank&&!p.sleepUntil));g.turnIndex=0;g.turnSerial++;log(g,'第 '+g.round+' 大輪開始'+(me(g).sleepUntil?' · 沉睡中':' · 你的順序骰 '+me(g).roll),true);
  if(!g.order.length){startRound(g);return;}g.actor=g.order[0];g.phase='roll';}
 function advance(g){if(g.finished||g.battle||g.event||g.phase==='gate')return false;const p=actor(g);p.steps=0;g.turnIndex++;while(g.turnIndex<g.order.length&&g.players[g.order[g.turnIndex]].sleepUntil)g.turnIndex++;if(g.turnIndex>=g.order.length)startRound(g);else{g.actor=g.order[g.turnIndex];g.phase='roll';g.turnSerial++;}return true;}
@@ -320,7 +320,7 @@ function hintCandidates(g,p,h){const obs=h.obs||[];return g.tiles.filter(t=>!p.v
 function grantClue(g,p,quality=1,source='祕境事件'){const hs=activeHints(g,p),cur=tileAt(g,p.pos),targets=hintTargets(g,p);let options=targets.filter(t=>!hs.some(h=>h.target===t.id&&h.quality>=quality));if(!options.length)return null;
  options.sort((a,b)=>(quality===2?Number(hs.some(h=>h.target===b.id))-Number(hs.some(h=>h.target===a.id)):0)||dist(cur,a)-dist(cur,b));const t=options[0],kind=p.seal?'gate':qualified(p)?'altar':'fragment';
  const h={target:t.id,kind,quality,source,round:g.round,obs:[]};p.hints=p.hints.filter(o=>o.target!==t.id);p.hints.push(h);recordHints(g,p);return h;}
-function refreshClue(g,p){if(p.seal){if(g.gate&&!activeHints(g,p).some(h=>h.kind==='gate'))grantClue(g,p,1,'聖印共鳴');}else if(qualified(p)&&!g.gateRound){spawnAltar(g,p);if(!activeHints(g,p).some(h=>h.kind==='altar'))grantClue(g,p,1,'祭壇共鳴');}p.signal=null;recordHints(g,p);return activeHints(g,p);}
+function refreshClue(g,p){if(p.seal){if(g.gate&&!activeHints(g,p).some(h=>h.kind==='gate'))grantClue(g,p,2,'聖印共鳴');}else if(qualified(p)&&!g.gateRound){spawnAltar(g,p);if(!activeHints(g,p).some(h=>h.kind==='altar'))grantClue(g,p,2,'祭壇共鳴');}p.signal=null;recordHints(g,p);return activeHints(g,p);}
 function hintQuality(g,p,k){return activeHints(g,p).some(h=>h.quality===2&&h.target===k)?2:0;}
 function clueText(g,p){const n=activeHints(g,p).length;return n?'線索簿：'+n+'條有效線索':'尚無有效線索，請探索事件或向商店購買。';}
 function markSite(g,p,t){p.sites.add(t.event==='camp'||t.event==='shop'?t.id+'@'+g.round:t.id);}
@@ -658,7 +658,7 @@ if (exitBtn) {
 const chatBtn = $('matchChat');
 if (chatBtn) {
     chatBtn.hidden = !online;
-    chatBtn.onclick = () => bridge?.openChat?.();
+    chatBtn.onclick = () => bridge?.openChat?.();if(online)setInterval(()=>chatBtn.classList.toggle('fcUnread191',!!bridge?.chatUnread?.()),700);
 }
 let presence188=boot?.room?.presence||[],connectionLost188=false;
 let remoteDeadline = Date.parse(boot?.room?.deadline || ""), serverOffset = Number.isFinite(boot?.room?.serverNow) ? boot.room.serverNow - Date.now() : 0;
@@ -669,7 +669,7 @@ let practiceSeed=(boot?.resume?.seed??(crypto.getRandomValues(new Uint32Array(1)
 function practiceRng(){practiceSeed=(practiceSeed+0x6D2B79F5)>>>0;let t=practiceSeed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}
 const isPractice=boot?.mode==="practice";
 const savedPractice=isPractice?boot?.resume:null;
-let g = online ? restoreGame(boot.room.game) : savedPractice ? restoreGame(savedPractice.game,practiceRng) : createGame(boot?.n || 3, boot?.pet || 'fox', isPractice?practiceRng:Math.random, boot?.reason || 'free', boot ? [{ pet: boot.pet, reason: boot.reason, adult: boot.adult, reasonLevel: boot.reasonLevel, reasonNodes: boot.reasonNodes, name: boot.name }] : null), session = 0, autoTimer = null, selected = null, hovered = null, modalName = null, lastNotice = 0, lastPub = 0, diceBusy = false, diceTimer = null, toastTimer = null, lastFx = -1, settingsN = boot?.n || g.n, settingsPet = boot?.pet || me(g).pet, settingsReason = boot?.reason || me(g).reason, theme = boot?.tableSkin === 'electronicTable' ? 'rabbit' : boot?.tableSkin === 'goddessTable' ? 'goddess' : 'wood', annQueue = [], annTimer = null;
+let g = online ? restoreGame(boot.room.game) : savedPractice ? restoreGame(savedPractice.game,practiceRng) : createGame(boot?.n || 3, boot?.pet || 'fox', isPractice?practiceRng:Math.random, boot?.reason || 'free', boot ? [{ pet: boot.pet, reason: boot.reason, adult: boot.adult, reasonLevel: boot.reasonLevel, reasonNodes: boot.reasonNodes, name: boot.name }] : null), session = 0, autoTimer = null, selected = null, hovered = null, modalName = null, lastNotice = 0, lastPub = 0, diceBusy = false, diceTimer = null, toastTimer = null, lastFx = -1, settingsN = boot?.n || g.n, settingsPet = boot?.pet || me(g).pet, settingsReason = boot?.reason || me(g).reason, theme = /^mastery191-table-/.test(boot?.tableSkin||'')?'mastery':boot?.tableSkin === 'electronicTable' ? 'rabbit' : boot?.tableSkin === 'goddessTable' ? 'goddess' : 'wood', annQueue = [], annTimer = null;
 if(boot?.mode==="tutorial"){initTutorial189(g);document.body.classList.add("tutorial189");}
 function savePracticeNow(){
  if(!isPractice)return true;
@@ -685,7 +685,7 @@ window.addEventListener("pagehide",savePracticeNow);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)savePracticeNow();});
 const world = $('world'), mini = $('minimap'), ctx = world.getContext('2d'), mctx = mini.getContext('2d'), images = {}, S = 33, ISO = .63;
 let pawnTouchRect = null, petTouch = null, petSpeechTimer = null, petLast = 0, petPulseUntil = 0, petLineLast = '';
-let W = 800, H = 500, D = 1, zoom = 1, camera = { x: 0, y: 0 }, hit = [], needsDraw = false, drag = null, pointers = new Map(), pinch = null, handSig = '', pawnMotion = null, riseStarts = new Map(), raisedTiles = new Set();
+let W = 800, H = 500, D = 1, zoom = 1, camera = { x: 0, y: 0 }, hit = [], needsDraw = false, drag = null, pointers = new Map(), pinch = null, handSig = '', pawnMotion = null, pendingStep191=null, riseStarts = new Map(), raisedTiles = new Set();
 const ICONS = { atk: 'en-atk', def: 'en-def', act: 'en-act', awake: 'stat-awake' };
 const SITE_ART = { camp: 'site-camp', shop: 'site-shop', relic: 'site-relic', card: 'stat-awake', portal: 'site-portal', festival: 'stat-xp', fragment: 'ui-fragment', altar: 'site-altar', offering: 'site-altar', gate: 'ann-gate', special: 'site-special', trial: 'ui-clue' };
 const iconImg = (k, alt = '', cls = '') => '<img class="assetIcon ' + cls + '" src="' + art(k) + '" alt="' + esc(alt) + '" draggable="false">';
@@ -699,7 +699,7 @@ const reasonImg = k => '<img class="reasonHeart" src="' + reasonArt(k) + '" alt=
 const woodWallpaper = 'assets/f064024d5af80ddc4324.webp';
 const rabbitWallpaper = ART['table-rabbit'];
 function setWallpaper() {
-    const sources = theme === 'wood' ? [woodWallpaper, 'assets/assets/f064024d5af80ddc4324.webp', art('bg-snow')] :
+    const sources = theme==='mastery'?[boot?.tableArt,woodWallpaper]:theme === 'wood' ? [woodWallpaper, 'assets/assets/f064024d5af80ddc4324.webp', art('bg-snow')] :
         theme === 'rabbit' ? [boot?.tableArt, rabbitWallpaper, woodWallpaper] :
             theme === 'goddess' ? [boot?.tableArt, art('bg-goddess'), woodWallpaper] : [art('bg-snow'), woodWallpaper];
     for (const id of ['wallpaper', 'wallpaperFill']) {
@@ -713,7 +713,7 @@ function setWallpaper() {
     }
     document.body.dataset.theme = theme;
 }
-function applyDiceSkin(id = 'obsidian') { $('diceStage').dataset.skin = id === 'obsidian' ? id : 'obsidian'; }
+function applyDiceSkin(id = boot?.diceSkin||'obsidian') {const el=$('diceStage'),custom=['fox','cat','slime','rabbit','deer'].includes(id);el.dataset.skin=custom?id:'obsidian';el.style.setProperty('--die-art191',custom?'url(assets/mastery191/dice-'+id+'.png)':'none');}
 function fitAnnouncement190(){
  const el=$('announcement'),txt=$('announceText');
  if(!el||el.hidden||!txt)return;
@@ -918,10 +918,19 @@ function drawWorld() {
                 drawEvent(t, xy[0], xy[1], r, p);
             }
         }
+    // Precise clue pins are private. Display the destination through fog without
+    // drawing hidden terrain or revealing any other events.
+    for(const h of activeHints(g,p).filter(h=>h.quality===2&&h.target)){
+      const t=tileAt(g,h.target);if(!t||p.seen.has(t.id))continue;
+      const {x,y}=screen(t);if(x<0||x>W||y<0||y>H)continue;
+      polygon(ctx,hex(x,y-10*zoom,r),'#ddac4025','#ffdb78',Math.max(2,2*zoom));
+      textCanvas(ctx,h.kind==='fragment'?'碎片':h.kind==='altar'?'祭壇':'大門',x,y-10*zoom,Math.max(11,14*zoom),'#ffe6a2');
+    }
     for (const q of g.players.filter(q => q.i === 0 || (!q.sleepUntil && q.pos && (carrying(q) || visible(g, p, q.pos))))) {
         const t = tileAt(g, q.pos), s = screen(t), rr = S * zoom;
         let x = s.x, y = s.y;
-        if (q.i === 0 && pawnMotion && pawnMotion.to === q.pos) {
+        if(q.i===0&&pendingStep191){const dest=tileAt(g,pendingStep191.to);if(dest){const b=screen(dest),f=clamp((Date.now()-pendingStep191.start)/190,0,1);x=s.x+(b.x-s.x)*f;y=s.y+(b.y-s.y)*f-Math.sin(f*Math.PI)*10*zoom;if(f<1)redraw();}}
+        else if (q.i === 0 && pawnMotion && pawnMotion.to === q.pos) {
             const f = clamp((Date.now() - pawnMotion.start) / 260, 0, 1), a = screen(tileAt(g, pawnMotion.from));
             x = a.x + (s.x - a.x) * f;
             y = a.y + (s.y - a.y) * f - Math.sin(f * Math.PI) * 12 * zoom;
@@ -1449,8 +1458,8 @@ function travelerAvatar(q,info){
  const src=info?.avatar ?? (q.i===0?boot?.avatar:null) ?? q.avatar;
  const valid=typeof src==='string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src);
  const frame=info?.frame ?? (q.i===0?boot?.frame:null);
- const assets=frame==='electronicAvatar'?travelerFrameAssets:frame==='goddessAvatar'?goddessFrameAssets:[];
- return '<span class="fcTravelerAvatar '+(assets.length?'fcTravelerEquipped '+(frame==='electronicAvatar'?'fcElectronic':'fcGoddess'):'')+'"><span class="fcTravelerFace">'+(valid?'<img src="'+esc(src)+'" alt="個人頭像">':'<span class="fcTravelerInitial" aria-hidden="true">'+esc((q.name||'旅').slice(0,1))+'</span>')+'</span>'+(assets.length?'<img class="fcTravelerArt" src="'+esc(assets[0])+'" alt="" aria-hidden="true">':'')+'</span>';
+ const master=/^mastery191-frame-(fox|cat|slime|rabbit|deer)$/.exec(frame||'');const assets=master?(bridge?.travelerFrameAssets?.(frame)||[]):frame==='electronicAvatar'?travelerFrameAssets:frame==='goddessAvatar'?goddessFrameAssets:[];const aPet=info?.avatarPet||(q.i===0?boot?.avatarPet:null)||q.avatarPet||q.pet;const fallbackArt=Object.hasOwn(PETS,aPet)?art(aPet):'';
+ return '<span class="fcTravelerAvatar '+(assets.length?'fcTravelerEquipped '+(master?'fcMasterFrame191':frame==='electronicAvatar'?'fcElectronic':'fcGoddess'):'')+'"'+(master?' data-pet191="'+master[1]+'"':'')+'><span class="fcTravelerFace">'+(valid?'<img src="'+esc(src)+'" alt="個人頭像">':fallbackArt?'<img src="'+esc(fallbackArt)+'" alt="魔獸頭像">':'<span class="fcTravelerInitial" aria-hidden="true">'+esc((q.name||'旅').slice(0,1))+'</span>')+'</span>'+(assets.length?'<img class="fcTravelerArt" src="'+esc(assets[0])+'" alt="" aria-hidden="true">':'')+'</span>';
 }
 if(travelerFrameAssets.length>1)setInterval(()=>{const url=travelerFrameAssets[Math.floor(Date.now()/120)%travelerFrameAssets.length];for(const img of document.querySelectorAll('.fcElectronic .fcTravelerArt'))if(img.getAttribute('src')!==url)img.src=url;},120);
 async function refreshTravelerProfiles(){
@@ -1465,8 +1474,8 @@ async function showTraveler(i){
  const q=g.players.find(x=>x.i===i);if(!q)return;
  let panel=document.getElementById('fcTravelerPanel');if(!panel){panel=document.createElement('section');panel.id='fcTravelerPanel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','旅人資訊');document.body.append(panel);}
  const ticket=++travelerRequest;panel.hidden=false;
- const draw=(info,msg='')=>{if(ticket!==travelerRequest)return;const cpu=!online&&i!==0;const n=info?.matches,w=info?.wins;
- panel.innerHTML='<button type="button" class="fcTravelerClose" aria-label="關閉">×</button><header>'+travelerAvatar(q,info)+'<div><b>'+esc(cpu?'電腦旅人 '+i:info?.name||q.name||'旅人')+'</b><small>旅人 ID：'+esc(info?.travelerId||'—')+'</small><small>'+esc(cpu?'練習對手':info?.rank||'段位未取得')+'</small><small>本場魔獸：'+esc(PETS[q.pet]?.species||q.pet)+'</small></div></header><div class="fcTravelerStats"><span>總場次<b>'+esc(n??'—')+'</b></span><span>勝場<b>'+esc(w??'—')+'</b></span><span>勝率<b>'+(n!=null&&w!=null?(n?Math.round(w/n*100):0)+'%':'—')+'</b></span></div><b>愛用魔獸</b><div class="fcTravelerPets">'+(info?.favorites?.length?info.favorites.map(x=>'<div>'+esc(PETS[x.pet]?.species||x.pet)+' · '+esc(x.games)+' 場 · 熟練度 '+esc(x.mastery??'—')+'</div>').join(''):'<small>'+esc(cpu?'不計入正式排位':msg||'尚無可用紀錄')+'</small>')+'</div>';
+ const draw=(info,msg='')=>{if(ticket!==travelerRequest)return;const title=/^mastery191-title-(fox|cat|slime|rabbit|deer)$/.exec(info?.title||'');const titleText={fox:'暖焰同行',cat:'月影相伴',slime:'翡翠夢語',rabbit:'星電共鳴',deer:'森冠守誓'};const titleHTML=title?'<span class="fcMasterTitle191" style="--title191:url(assets/mastery191/title-'+title[1]+'.png)">'+titleText[title[1]]+'</span>':'';const cpu=!online&&i!==0;const n=info?.matches,w=info?.wins;
+ panel.innerHTML='<button type="button" class="fcTravelerClose" aria-label="關閉">×</button><header>'+travelerAvatar(q,info)+'<div><b>'+esc(cpu?'電腦旅人 '+i:info?.name||q.name||'旅人')+'</b>'+titleHTML+'<small>旅人 ID：'+esc(info?.travelerId||'—')+'</small><small>'+esc(cpu?'練習對手':info?.rank||'段位未取得')+'</small><small>本場魔獸：'+esc(PETS[q.pet]?.species||q.pet)+'</small></div></header><div class="fcTravelerStats"><span>總場次<b>'+esc(n??'—')+'</b></span><span>勝場<b>'+esc(w??'—')+'</b></span><span>勝率<b>'+(n!=null&&w!=null?(n?Math.round(w/n*100):0)+'%':'—')+'</b></span></div><b>愛用魔獸</b><div class="fcTravelerPets">'+(info?.favorites?.length?info.favorites.map(x=>'<div>'+esc(PETS[x.pet]?.species||x.pet)+' · '+esc(x.games)+' 場 · 熟練度 '+esc(x.mastery??'—')+'</div>').join(''):'<small>'+esc(cpu?'不計入正式排位':msg||'尚無可用紀錄')+'</small>')+'</div>';
  panel.querySelector('.fcTravelerClose').onclick=()=>{++travelerRequest;panel.hidden=true;};};
  draw(travelerProfiles.get(i)||(i===0?bridge?.localTraveler?.():null),'讀取中…');if(!online&&i!==0){draw(null);return;}
  try{const info=await bridge?.travelerInfo?.(i);if(info)travelerProfiles.set(i,info);draw(info,info?'':'無法取得資料');}catch(e){draw(travelerProfiles.get(i)||(i===0?bridge?.localTraveler?.():null),'資料讀取失敗，請稍後重試');}
@@ -1617,16 +1626,18 @@ function showEvent() {
 function questProgress(name, v, max) { return '<div class="questRow"><b>' + name + '</b><span style="text-align:right;">' + Math.min(v, max) + ' / ' + max + '</span><div class="line"><i style="width:' + clamp(v / max * 100, 0, 100) + '%"></i></div></div>'; }
 function traitMeter(p) { return { fox: '幻力 ' + p.stack + '/' + (p.awake ? 12 : 8), cat: '捨牌連鎖 ' + (p.catPlays % 2) + '/2', slime: '複製 ' + (p.copyUsed ? '已用' : '可用'), rabbit: '電能 ' + p.energy + '/' + (p.awake ? 10 : 6) + ' · ' + (p.mode === 'eco' ? '節能' : '超頻'), deer: '誓約 ' + VOWS[p.vow] + ' · ' + (p.vowDone ? '完成' : '待完成') }[p.pet]; }
 function renderTraitDock(p) { $('traitDock').innerHTML = '<button id="traitShortcut" title="' + esc(PETS[p.pet].trait) + '">' + iconImg('stat-awake', '') + '<span>' + esc(traitMeter(p)) + '</span></button><button id="reasonShortcut" ' + (p.reasonUsed ? 'disabled' : '') + ' title="' + esc(REASONS[p.reason].skill) + '">' + reasonImg(p.reason) + '<span>Lv.' + (p.reasonLevel || 0) + (p.reasonUsed ? ' · 已用' : '') + '</span></button>'; const aff=Object.entries(p.ailments||{}).filter(([k,v])=>v>=g.round).map(([k,v])=>AILMENTS[k]);if(aff.length){const x=document.createElement('button');x.textContent=aff.join('・');x.className='fc178-ailment';x.onclick=showRelics;$('traitDock').append(x);}$('traitShortcut').onclick = showSelf; $('reasonShortcut').onclick = showReason187; }
+function clueDirection191(g,p,h){if(h.quality!==2||!h.target)return '';const t=tileAt(g,h.target),from=tileAt(g,p.pos);if(!t||!from)return '';if(t.id===from.id)return '就在此處';const a=pos(from),b=pos(t),angle=Math.atan2(b.y-a.y,b.x-a.x),labels=['東','東南','南','西南','西','西北','北','東北'];return labels[(Math.round(angle/(Math.PI/4))+8)%8]+'方';}
 function renderClueDock(p) {
-    const hs = activeHints(g, p), rows = hs.map((h, i) => { const m = measurement(g, p, h), v = m ? (m.lo === m.hi ? m.lo : m.lo + '–' + m.hi) : '？'; return '<div class="clueRow ' + (h.quality === 2 ? 'exact' : 'approx') + '"><span>' + iconImg(h.kind === 'gate' ? 'ann-gate' : h.kind === 'altar' ? 'site-altar' : 'ui-fragment', '') + ' ' + (h.kind === 'gate' ? '終點大門' : h.kind === 'altar' ? '祭壇' : '碎片 ' + (i + 1)) + '</span><b>' + v + '<small>格</small></b></div>'; }).join('');
+    const hs = activeHints(g, p), rows = hs.map((h, i) => { const m = measurement(g, p, h), v = m ? (m.lo === m.hi ? m.lo : m.lo + '–' + m.hi) : '？'; return '<div class="clueRow ' + (h.quality === 2 ? 'exact' : 'approx') + '"><span>' + iconImg(h.kind === 'gate' ? 'ann-gate' : h.kind === 'altar' ? 'site-altar' : 'ui-fragment', '') + ' ' + (h.kind === 'gate' ? '終點大門' : h.kind === 'altar' ? '祭壇' : '碎片 ' + (i + 1)) + (h.quality===2?' · '+clueDirection191(g,p,h):'') + '</span><b>' + v + '<small>格</small></b></div>'; }).join('');
     $('quest').innerHTML = '<div class="clueTitle">' + iconImg('ui-clue', '') + '<strong>線索簿</strong><span>' + hs.length + '</span></div>' + (hs.length ? '<div class="clueRows ' + (hs.length > 4 ? 'many' : '') + '">' + rows + '</div>' : '<div class="noClue">尚無有效線索</div>');
     $('quest').hidden = humanBattle();
     $('shardSupply').textContent = g.gateRound ? (g.round < g.gateRound ? '聖印已現 · 下輪開啟終點' : '終點大門已現世') : '未取得碎片 ' + (g.fragmentLeft ?? g.tiles.filter(t => t.event === 'fragment' && !t.claimed).length) + '/' + g.fragmentTotal;
 }
 function showQuest() {
     const p = me(g), hints = activeHints(g, p);
-    const html = hints.map((h, i) => { const m = measurement(g, p, h); return '<div class="hintEntry ' + (h.quality === 2 ? 'precise' : '') + '"><b>' + iconImg('ui-clue', '') + ' ' + (h.quality === 2 ? '精確密報' : '約略線索') + ' · ' + (h.kind === 'gate' ? '終點大門' : h.kind === 'altar' ? '祭壇' : '碎片') + ' ' + (i + 1) + '</b><small>' + esc(h.source) + '</small><strong class="clueDistance">' + (m ? (m.lo === m.hi ? m.lo : m.lo + '–' + m.hi) : '？') + ' 格</strong><small>距離你目前所在位置</small></div>'; }).join('');
-    openModal('quest', '<h2>' + iconImg('ui-clue', '') + ' 祕境線索簿</h2>' + questProgress(iconImg('ui-fragment', '') + ' 祭壇碎片', p.fragments.length, FRAGMENTS) + (html || '<p>尚無有效線索，探索事件或到商店購買密報。</p>') + '<p>移動後距離隨位置變化。初始旅記為約略距離；事件或商店可獲精確密報，只有自己看得到地圖標記。</p>');
+    const html = hints.map((h, i) => { const m = measurement(g, p, h); return '<div class="hintEntry ' + (h.quality === 2 ? 'precise' : '') + '"><b>' + iconImg('ui-clue', '') + ' ' + (h.quality === 2 ? '精確密報' : '約略線索') + ' · ' + (h.kind === 'gate' ? '終點大門' : h.kind === 'altar' ? '祭壇' : '碎片') + ' ' + (i + 1) + '</b><small>' + esc(h.source) + '</small><strong class="clueDistance">' + (m ? (m.lo === m.hi ? m.lo : m.lo + '–' + m.hi) : '？') + ' 格</strong><small>距離你目前所在位置'+(h.quality===2?' · '+esc(clueDirection191(g,p,h)):'')+'</small>'+(h.quality===2&&h.target?'<button class="choice" data-clue191="'+esc(h.target)+'">查看地圖位置</button>':'')+'</div>'; }).join('');
+    openModal('quest', '<h2>' + iconImg('ui-clue', '') + ' 祕境線索簿</h2>' + questProgress(iconImg('ui-fragment', '') + ' 祭壇碎片', p.fragments.length, FRAGMENTS) + (html || '<p>尚無有效線索，探索事件或到商店購買密報。</p>') + '<p>移動後距離隨位置變化。初始旅記已有一條精確及一條約略線索；每3大輪與取得碎片後補充精確指引，只有自己看得到地圖標記。</p>');
+    document.querySelectorAll('[data-clue191]').forEach(b=>b.onclick=()=>{const t=tileAt(g,b.dataset.clue191);if(!t)return;const point=pos(t);camera.x=point.x;camera.y=point.y;closeModal();redraw();});
 }
 function traitSummary(p) {
     return {
@@ -1893,7 +1904,7 @@ function applyRemote(room) {
         closeModal();
     closeCard();
     if (old !== me(g).pos) {
-        pawnMotion = { from: old, to: me(g).pos, start: Date.now() };
+        pawnMotion = pendingStep191?.to===me(g).pos?null:{ from: old, to: me(g).pos, start: Date.now() };
         focusMe();
     }
     render();
@@ -1902,17 +1913,20 @@ async function remoteSend(op, payload = {}) {
     if (!online || remoteBusy || countdownActive || g.finished)
         return false;
     remoteBusy = true;
+    if(op==='move'&&g.actor===0&&canStep(g,payload.tile)){pendingStep191={to:payload.tile,start:Date.now()};playSound('click');redraw();}
+    document.body.classList.add('fcSync191');
     try {
         const res = await bridge.action(remoteRev, op, payload);
         remoteBusy = false;
         if (res.room)
             applyRemote(res.room);
+        pendingStep191=null;redraw();document.body.classList.remove('fcSync191');
         if (!res.ok) {
             $('toast').textContent = res.error || '行動未完成';
             $('toast').classList.add('show');
             return false;
         }
-        if (['move', 'event', 'reason', 'trait', 'item', 'pass'].includes(op))
+        if (['event', 'reason', 'trait', 'item', 'pass'].includes(op))
             playSound(['reason', 'trait'].includes(op) ? 'play' : 'click');
         if (op === 'reason' && ['self','reason187'].includes(modalName))
             closeModal();
@@ -1921,7 +1935,7 @@ async function remoteSend(op, payload = {}) {
         return true;
     }
     catch (e) {
-        remoteBusy = false;
+        remoteBusy = false;pendingStep191=null;redraw();document.body.classList.remove('fcSync191');
         $('toast').textContent = '同步失敗，請重試';
         $('toast').classList.add('show');
         render();
@@ -1941,9 +1955,10 @@ async function remoteDice() {
     $('dicePrompt').textContent = '擲骰中…';
     cube.classList.add('tumbling');
     playSound('click');
+    const rollStart=Date.now();
     try {
         const res = await bridge.action(remoteRev, d.kind === 'move' ? 'roll' : 'battle', d.kind === 'move' ? {} : { action: 'roll' });
-        await new Promise(r => setTimeout(r, 720));
+        await new Promise(r => setTimeout(r,Math.max(0,250-(Date.now()-rollStart))));
         cube.classList.remove('tumbling');
         stage.classList.add('result');
         if (res.ok && Number.isFinite(res.value)) {
@@ -1952,7 +1967,7 @@ async function remoteDice() {
         }
         else
             $('dicePrompt').textContent = res.error || '同步中';
-        await new Promise(r => setTimeout(r, 550));
+        await new Promise(r => setTimeout(r,160));
         resetDice();
         remoteBusy = false;
         if (res.room)
@@ -1980,11 +1995,11 @@ if (online) {
     chooseLevel = (g, p, index) => { remoteSend('level', { index }); return false; };
     openGate = g => { remoteSend('gate'); return false; };
     let viewPending=false;
-    const poll=async()=>{if(viewPending||g.finished)return;viewPending=true;
+    const poll=async()=>{if(viewPending||g.finished||remoteBusy)return;viewPending=true;
       try{const r=await bridge.view(remoteRev);if(!r?.ok)throw Error(r?.error||"同步失敗");if(!remoteBusy&&!diceBusy&&!sceneLoading){if(r.room)applyRemote(r.room);else if(r.unchanged)syncClock(r);}else if(r.room?.selfQuit&&r.room.receipt)bridge.exit(r.room.receipt);}
       catch{connectionLost188=true;paintPresence();}finally{viewPending=false;}
     };
-    remoteTimer=setInterval(poll,1800);
+    remoteTimer=setInterval(poll,1100);
     window.addEventListener("online",poll);window.addEventListener("focus",poll);
 
 }
@@ -1993,7 +2008,7 @@ setInterval(renderTurnClock, 250);
 function initialSceneAssets181(){
     const tasks=new Map(), add=(key,url=ART[key])=>{if(url)tasks.set(key,url);};
     add('terrain');
-    add('wallpaper',theme==='rabbit'?(boot?.tableArt||rabbitWallpaper||woodWallpaper):theme==='goddess'?(boot?.tableArt||ART['bg-goddess']||woodWallpaper):woodWallpaper);
+    add('wallpaper',theme==='mastery'?(boot?.tableArt||woodWallpaper):theme==='rabbit'?(boot?.tableArt||rabbitWallpaper||woodWallpaper):theme==='goddess'?(boot?.tableArt||ART['bg-goddess']||woodWallpaper):woodWallpaper);
     for(const key of Object.keys(ART))if(/^(en-|stat-|ui-|ann-|site-)/.test(key))add(key);
     for(const player of g.players){
         add(player.pet);if(player.avatarPet)add(player.avatarPet);

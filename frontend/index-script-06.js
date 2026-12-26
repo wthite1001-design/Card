@@ -43,20 +43,21 @@ const GachaTest = (() => {
         if (drawing || ![1, 10].includes(n))
             return;
         drawError = '';
-        drawing = true;
+        drawing = true;render();
         try {
             {
                 if (!activeAccount || paidOwner !== activeAccount)
                     throw new Error('請重新登入後抽獎。');
                 const db=window.FCOnlineDB?.();if(!db)throw Error('請先使用 Google 登入，獎品由伺服器發放。');
-                const owner=paidOwner;if(!await window.FCCloudFlush?.())throw Error('存檔尚未同步完成');
+                const owner=paidOwner;
                 const pendingKey='fc178-gacha-pending:'+owner;let pending;try{pending=JSON.parse(localStorage.getItem(pendingKey)||'null')}catch{}
-                if(!pending){pending={request:crypto.randomUUID(),count:n,source};localStorage.setItem(pendingKey,JSON.stringify(pending));}
+                if(!pending){if(!await window.FCCloudFlush?.())throw Error('存檔尚未同步完成，請稍後重試');pending={request:crypto.randomUUID(),count:n,source};localStorage.setItem(pendingKey,JSON.stringify(pending));}
                 const r=await db.functions.invoke('fluffy-explore',{body:{version:1,op:'gacha',...pending}});
                 if(r.error||!r.data?.ok){let err=r.data?.error;try{err=err||(await r.error?.context?.json())?.error}catch{}if(err&&/不足|無效/.test(err))localStorage.removeItem(pendingKey);throw Error(err||'連線異常；再次抽獎會先確認上一筆交易。');}
                 if(owner!==activeAccount)throw Error('帳號已變更，請重新登入查看結果');
-                const receipt=r.data.receipt;window.FCAdoptGacha(receipt,owner);localStorage.removeItem(pendingKey);results=receipt.results;
-                await window.FCRefreshRank?.();window.FCRefreshServer?.();
+                const receipt=r.data.receipt;if(!Array.isArray(receipt?.results)||!receipt.results.length)throw Error('伺服器未回傳獎品，保留交易以便重試');
+                results=receipt.results;window.FCAdoptGacha(receipt,owner);localStorage.removeItem(pendingKey);
+                Promise.resolve(window.FCRefreshRank?.()).catch(console.warn);Promise.resolve(window.FCRefreshServer?.()).catch(console.warn);Promise.resolve(window.FCExploreRefresh191?.()).catch(console.warn);
                 try {
                     refreshHub();
                 }
@@ -75,7 +76,7 @@ const GachaTest = (() => {
         const finish = () => { if (finished)
             return; finished = true; drawing = false; render(); qs('gtResults')?.scrollIntoView({ block: 'nearest' }); };
         try {
-            window.FCPlayDraw(results, finish);
+            if(typeof window.FCPlayDraw==='function')window.FCPlayDraw(results, finish);else finish();
         }
         catch (e) {
             finish();
@@ -83,7 +84,7 @@ const GachaTest = (() => {
     }
     function result(r) { if (['back', 'cardframe'].includes(r.kind))
         return `<div class="gt-result"><small>第${r.n}抽</small><strong>${esc(r.name || '舊版外觀')}</strong><small>歷史紀錄・已下架</small></div>`; r = hydrateReward(r); if(r.kind==='supply'){const x=FC178Entry[r.id];return '<div class="gt-result purple"><small>第'+r.n+'抽</small>'+FC178EntryIcon(x?.icon||0)+'<strong>'+esc(r.name)+'</strong><small>入場道具</small></div>';} let rare = r.kind === 'up' || r.kind === 'standard' ? 'gold' : ['back', 'frame', 'cardframe', 'table', 'potion'].includes(r.kind) ? 'purple' : 'common'; return `<div class="gt-result ${rare}"><small>第${r.n}抽</small><img src="${r.src}" alt=""><strong>${esc(r.name)}</strong><small>${esc(r.label)}${r.gain ? '｜' + cashAmount('shards', '+' + r.gain) : ''}</small></div>`; }
-    function drawView() { let st = profile.gachaState; return `<div class="gt-banner"><img src="${A.banner}" alt="本期UP 電子兔姬 月兔"></div><div class="gt-actions"><button id="gtShop">前往心願商店</button></div><p class="gt-lock">伺服器抽獎｜${cashAmount('coins', profile.coins)}｜${cashAmount('tickets', profile.tickets)}｜${cashAmount('shards', profile.shards)}</p><div class="gt-stats"><div>魔獸保底 <b>${st.beast}/80</b><progress value="${st.beast}" max="80"></progress></div><div>特殊保底 <b>${st.special}/10</b><progress value="${st.special}" max="10"></progress></div></div><p class="gt-lock">${st.locked ? 'UP鎖定中｜下次魔獸必為月兔' : '普通狀態｜UP與常駐各50%（魔獸出現時）'}<br>累計 ${st.total} 抽・UP ${st.up}・常駐 ${st.standard}</p><div class="gt-actions"><button id="gtOne" ${profile.coins < 30 ? 'disabled' : ''}>${cashAmount('coins', 30)}・單抽</button><button id="gtTen" class="gt-primary" ${profile.coins < 270 ? 'disabled' : ''}>${cashAmount('coins', 270)}・十連抽</button><button id="gtTicket" ${profile.tickets < 1 ? 'disabled' : ''}>${cashAmount('tickets', 1)}・券十連抽</button></div><div id="gtResults">${results.length ? `<h3>本次結果 · ${results.length} 抽</h3><div class="gt-grid">${results.map(result).join('')}</div>` : '<p class="gt-muted">點擊十連抽開始。</p>'}</div><button id="gtHistory">抽獎紀錄（${profile.gachaHistory.length}）</button>${drawError ? `<p class="gt-lock" role="alert">${esc(drawError)}</p>` : ''}${profile.coins < 30 && !profile.gift ? '<button id="gtGift">前往活動領取初見禮</button>' : ''}<details><summary>機率及保底規則</summary><p>基礎：UP 1%、常駐1%、頭像框4%、牌桌4%、換心藥水5%、入場道具12%、珍寶73%（4分7%、3分13%、2分22%、1分31%）。</p><p>80抽必出魔獸；常駐後80抽內必UP。每10抽保證特殊物品或魔獸。單抽30絨幣，十連270絨幣；星彩券1張可十連。重複外觀＋2碎片、重複牌組＋10。絨幣抽獎與星彩券共用保底。</p></details>`; }
+    function drawView() { let st = profile.gachaState;let retry=false;try{retry=!!localStorage.getItem('fc178-gacha-pending:'+activeAccount)}catch{}return `<div class="gt-banner"><img src="${A.banner}" alt="本期UP 電子兔姬 月兔"></div><div class="gt-actions"><button id="gtShop">前往心願商店</button></div><p class="gt-lock">伺服器抽獎${retry?'｜有待確認的上一筆交易':''}｜${cashAmount('coins', profile.coins)}｜${cashAmount('tickets', profile.tickets)}｜${cashAmount('shards', profile.shards)}</p><div class="gt-stats"><div>魔獸保底 <b>${st.beast}/80</b><progress value="${st.beast}" max="80"></progress></div><div>特殊保底 <b>${st.special}/10</b><progress value="${st.special}" max="10"></progress></div></div><p class="gt-lock">${st.locked ? 'UP鎖定中｜下次魔獸必為月兔' : '普通狀態｜UP與常駐各50%（魔獸出現時）'}<br>累計 ${st.total} 抽・UP ${st.up}・常駐 ${st.standard}</p><div class="gt-actions"><button id="gtOne" ${drawing||(!retry&&profile.coins < 30) ? 'disabled' : ''}>${cashAmount('coins', 30)}・單抽</button><button id="gtTen" class="gt-primary" ${drawing||(!retry&&profile.coins < 270) ? 'disabled' : ''}>${cashAmount('coins', 270)}・十連抽</button><button id="gtTicket" ${drawing||(!retry&&profile.tickets < 1) ? 'disabled' : ''}>${cashAmount('tickets', 1)}・券十連抽</button></div><div id="gtResults">${drawing?'<p role="status">正在向伺服器確認抽獎…</p>':''}${results.length ? `<h3>本次結果 · ${results.length} 抽</h3><div class="gt-grid">${results.map(result).join('')}</div>` : '<p class="gt-muted">點擊十連抽開始。</p>'}</div><button id="gtHistory">抽獎紀錄（${profile.gachaHistory.length}）</button>${drawError ? `<p class="gt-lock" role="alert">${esc(drawError)}</p>` : ''}${profile.coins < 30 && !profile.gift ? '<button id="gtGift">前往活動領取初見禮</button>' : ''}<details><summary>機率及保底規則</summary><p>基礎：UP 1%、常駐1%、頭像框4%、牌桌4%、換心藥水5%、入場道具12%、珍寶73%（4分7%、3分13%、2分22%、1分31%）。</p><p>80抽必出魔獸；常駐後80抽內必UP。每10抽保證特殊物品或魔獸。單抽30絨幣，十連270絨幣；星彩券1張可十連。重複外觀＋2碎片、重複牌組＋10。絨幣抽獎與星彩券共用保底。</p></details>`; }
     function preview(){return '<div id="fc178RabbitPreview"></div>'; }
     function render() { root.querySelector('.gt-head h2').textContent = '絨之邂逅'; root.querySelector('.gt-head small').textContent = '絨幣或星彩券｜獎品入庫・共用保底'; qs('gtDrawTab').classList.toggle('gt-active', tab === 'draw'); qs('gtCardTab').classList.toggle('gt-active', tab === 'cards'); qs('gtBody').innerHTML = tab === 'draw' ? drawView() : tab === 'cards' ? preview() : `<button id="gtBack">返回卡池</button><h3>抽獎紀錄</h3><div class="gt-grid">${profile.gachaHistory.slice().reverse().map(result).join('')}</div>`; if (tab === 'draw') {
         if (qs('gtOne'))
@@ -91,7 +92,7 @@ const GachaTest = (() => {
         qs('gtTen').onclick = () => doDraw(10);
         if (qs('gtTicket'))
             qs('gtTicket').onclick = () => doDraw(10, 'ticket');
-        qs('gtHistory').onclick = () => { tab = 'history'; render(); };
+        qs('gtHistory').onclick = () => { if(drawing)return;tab = 'history'; render(); };
         if (qs('gtShop'))
             qs('gtShop').onclick = () => { if (drawing)
                 return; root.classList.add('hidden'); shopHub('wish', true); };
@@ -102,8 +103,7 @@ const GachaTest = (() => {
     else if(tab==='cards'){window.FC178DeckMount(qs('fc178RabbitPreview'),'rabbit',true);}
     else
         qs('gtBack').onclick = () => { tab = 'draw'; render(); }; }
-    function open() { if (drawing || !activeAccount)
-        return; paidOwner = activeAccount; results = []; drawError = ''; tab = 'draw'; root.classList.remove('hidden'); render(); root.querySelector('.gt-scroll').scrollTop = 0; }
+    function open() { if (drawing)return;if(!activeAccount){toast('請先登入再抽獎');return;} paidOwner = activeAccount; results = []; drawError = ''; tab = 'draw'; root.classList.remove('hidden'); render(); root.querySelector('.gt-scroll').scrollTop = 0; }
     window.openWishGacha = open;
     qs('hubGacha').onclick = open;
     qs('gtClose').onclick = () => { if (drawing)

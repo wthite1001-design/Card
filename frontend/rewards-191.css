@@ -1,0 +1,32 @@
+
+.fcMasterGrid191{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;align-items:center}
+.fcMasterTier191{padding:9px;border-radius:12px;border:1px solid #a9916655;background:#17243799;margin:8px 0}
+.fcMasterTier191 h3{margin:0 0 7px;font-size:15px}.fcMasterTier191 h3 small{font-weight:normal;color:#d5c49e}
+.fcMasterReward191{display:grid;justify-items:center;align-content:center;gap:5px;padding:7px;min-width:0}
+.fcMasterReward191>img{object-fit:contain;display:block;width:100%;height:clamp(72px,20vh,150px)}
+.fcMasterReward191>strong{font-size:12px;text-align:center}.fcMasterReward191>button{width:100%;min-height:32px}
+.fcMasterStory191{display:block;max-height:180px;max-width:100%;margin:auto;object-fit:contain}
+.fcMasterTitle191{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:120px;max-width:100%;height:42px;background:var(--title191) center/100% 100% no-repeat;color:#fff8ef;font-size:12px;font-weight:800;text-shadow:0 1px 3px #151525,0 0 3px #151525;padding:7px 12px;text-align:center;line-height:1.1}
+#fcTitleBadge191{width:92px;height:30px;font-size:10px;flex-shrink:0}
+.fcMasterFrame191{--mx191:51%;--my191:53%;--mw191:66%;--mh191:63%;position:relative!important;isolation:isolate!important;overflow:hidden!important}
+.fcMasterFrame191[data-pet191=fox]{--mx191:51.2%;--my191:52.8%;--mw191:70%;--mh191:62%}
+.fcMasterFrame191[data-pet191=cat]{--mx191:50%;--my191:55.3%;--mw191:66%;--mh191:63%}
+.fcMasterFrame191[data-pet191=slime]{--mx191:50%;--my191:54.7%;--mw191:65%;--mh191:65%}
+.fcMasterFrame191[data-pet191=rabbit]{--mx191:49.5%;--my191:55.9%;--mw191:66%;--mh191:58%}
+.fcMasterFrame191[data-pet191=deer]{--mx191:49%;--my191:52%;--mw191:68%;--mh191:56%}
+#home #profileBtn .fcMasterFrame191>img#playerAvatar,#dialog .fcMasterFrame191>img:first-child,.fcTravelerAvatar.fcMasterFrame191 .fcTravelerFace{position:absolute!important;inset:auto!important;left:var(--mx191)!important;top:var(--my191)!important;width:var(--mw191)!important;height:var(--mh191)!important;transform:translate(-50%,-50%)!important;border:0!important;border-radius:50%!important;clip-path:ellipse(50% 50%);object-fit:cover!important;z-index:1!important}
+#home #profileBtn .fcMasterFrame191>img.fcMasterArt191,#dialog .fcMasterFrame191>img.fcMasterArt191{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;border:0!important;border-radius:0!important;transform:none!important;z-index:3!important;pointer-events:none!important}
+#dialog .fcMasterFrame191{display:block;width:96px;height:96px}
+#diceStage:is([data-skin=fox],[data-skin=cat],[data-skin=slime],[data-skin=rabbit],[data-skin=deer]) .dieFace{background:var(--die-art191) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:15%}
+#diceStage:is([data-skin=fox],[data-skin=cat],[data-skin=slime],[data-skin=rabbit],[data-skin=deer]) .dieFace::before{display:none}
+#diceStage:is([data-skin=fox],[data-skin=cat],[data-skin=slime],[data-skin=rabbit],[data-skin=deer]) .dieFace strong{color:#fff!important;text-shadow:0 1px 3px #111,0 0 5px #111!important}
+#diceStage:is([data-skin=fox],[data-skin=cat],[data-skin=slime],[data-skin=rabbit],[data-skin=deer]) .pipGrid{width:52%;height:52%;filter:drop-shadow(0 1px 1px #000)}
+#diceStage:is([data-skin=fox],[data-skin=cat],[data-skin=slime],[data-skin=rabbit],[data-skin=deer]) .pipGrid .pipOn{background:#fff!important;border:1px solid #231b21}
+.fcUnread191{position:relative!important;box-shadow:0 0 0 1px #f3af65,0 0 11px #f7b56880!important;overflow:visible!important}
+.fcUnread191::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;z-index:9;border-radius:50%;background:#ff414d;border:1px solid #ffe4c1;box-shadow:0 0 6px #ff414d;pointer-events:none}
+.fcDaily191{padding:10px;color:#ffdead;background:#523d2e;border:1px solid #dcad72;border-radius:8px}
+#fcChatPanel{max-height:calc(var(--fc-h) - 12px)!important}
+html:has(#fcChatInput:focus) #fcChatPanel{top:5px!important;bottom:auto!important;height:calc(var(--fc-h) - 10px)!important;max-height:calc(var(--fc-h) - 10px)!important;width:min(440px,calc(var(--fc-w) - 12px))!important;right:6px!important}
+#fcChatInput{font-size:16px!important}
+body.fcSync191 #tileHint::after{content:" · 同步中";color:#ffdd99}
+@media (orientation:portrait){#fcChatPanel{width:calc(var(--fc-w) - 12px)!important;height:min(480px,calc(var(--fc-h) - 14px))!important}.fcMasterGrid191{grid-template-columns:repeat(2,minmax(0,1fr))}}

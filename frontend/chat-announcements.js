@@ -55,7 +55,27 @@
     const status = msg => { by('fcChatStatus').textContent = msg || ''; };
     function closeChat() { scope = null; request++; sending = false; polling = false; chat.hidden = true; by('fcChatInput').value = ''; by('fcChatMessages').replaceChildren(); lastRows = null; by('fcChatSend').disabled = false; status(''); }
     function argsFor(s, message = null, limit = 50) { return { p_scope: s.kind, p_peer: s.peer || null, p_room: s.room || null, p_message: message, p_limit: limit }; }
+    const unread191=new Map();let unreadBusy191=false;
+    const unreadKey191=(kind,room)=>[String(owner()),kind,room||''].join(':');
+    function updateUnread191(s,rows,read=false){
+     if(!owner()||!['world','room'].includes(s.kind))return;
+     const key=unreadKey191(s.kind,s.room),storeKey='fc-chat-read191:'+key;
+     const high=rows.at(-1)?.id;let seen=getStored(storeKey)||'0';
+     if(read&&high){setStored(storeKey,String(high));seen=String(high);}
+     let unread=false;try{unread=rows.some(r=>!r.own&&BigInt(r.id)>BigInt(seen));}catch{}
+     unread191.set(key,unread);
+     if(s.kind==='world')for(const n of [by('fcWorldOpen'),by('fcWorldPreview')])n?.classList.toggle('fcUnread191',unread);
+    }
+    async function pollUnread191(){
+     if(unreadBusy191||!owner()||!client()||document.hidden)return;
+     unreadBusy191=true;const who=owner();
+     try{const room=window.FCExploreBridge?.chatRoom?.(),scopes=[...(inHome()?[{kind:'world'}]:[]),...(room?[{kind:'room',room}]:[])];
+      await Promise.all(scopes.map(async s=>{if(scope?.kind===s.kind&&scope?.room===s.room&&!chat.hidden)return;
+       try{const data=await rpc('fc_chat',argsFor(s,null,20));if(who===owner())updateUnread191(s,data?.messages||[],scope?.kind===s.kind&&(scope?.room||null)===(s.room||null)&&!chat.hidden);}catch{}}));
+     }finally{unreadBusy191=false;}
+    }
     function drawMessages(rows) {
+        if(scope)updateUnread191(scope,rows,true);
         const box = by('fcChatMessages'), prev = box.scrollTop, atEnd = box.scrollHeight - box.clientHeight - prev < 42;
         const signature = rows.map(x => x.id).join(',');
         if (lastRows && signature === lastRows.map(x => x.id).join(','))
@@ -267,7 +287,7 @@
     function tick() {
         const who = owner();
         if (who !== account) {
-            account = who;
+            account = who;unread191.clear();for(const n of [by('fcWorldOpen'),by('fcWorldPreview')])n?.classList.remove('fcUnread191');
             closeChat();
             closeNews();
             lastPreview = 0;
@@ -290,7 +310,8 @@
         }
         void preview();
     }
-    window.FCChat = { open: openChat, close: closeChat, announcement: showNews };
+    window.FCChat = { open: openChat, close: closeChat, announcement: showNews,unread:(kind,room)=>!!unread191.get(unreadKey191(kind,room)) };
+    setInterval(pollUnread191,5000);
     setInterval(tick, 1000);
     setInterval(refreshChat, 3500);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) {

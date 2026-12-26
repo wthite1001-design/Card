@@ -20,7 +20,8 @@
  }
  function measure(){
   const {w,h,keyboard}=getViewport();
-  turned=h>w;
+  // Use the physical browser orientation. Never rotate the document or keyboard.
+  turned=false;
   const width=turned?h:w,height=turned?w:h;
   root.classList.toggle('fc-sideways',turned);
   root.classList.toggle('fc-compact',height<=520||width<850);
@@ -48,8 +49,10 @@
  // explicit fullscreen control, and CSS keeps the page landscape either way.
  window.FCEnterLandscape=async function(){
   stabilize();
-
- };
+  try{await window.top.FCLock191?.();}catch{}
+ };;
+ document.addEventListener('focusin',stabilize);
+ document.addEventListener('focusout',stabilize);
  measure();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',stabilize,{once:true});else stabilize();
  window.addEventListener('resize',stabilize);
@@ -61,4 +64,21 @@
  document.addEventListener('webkitfullscreenchange',stabilize);
 })();
 
-(function(){let tried=false;function doc(){try{return window.top.document}catch{return document}}function full(d){return d.fullscreenElement||d.webkitFullscreenElement}window.FCFull187=function(){const d=doc();try{const f=full(d)?(d.exitFullscreen||d.webkitExitFullscreen):(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen);if(f)Promise.resolve(f.call(full(d)?d:d.documentElement)).catch(()=>{});}catch{} };document.addEventListener('click',e=>{if(tried||!e.isTrusted)return;tried=true;const d=doc();if(full(d)||(window.top.matchMedia('(display-mode: standalone)').matches||window.top.navigator.standalone)||e.target.closest('[data-fc-fullscreen],#fcFull187,input,textarea,select'))return;window.FCFull187();},{capture:true});})();
+(function(){
+ let tried=false;
+ const topWindow=()=>{try{return window.top.document?window.top:window}catch{return window}};
+ function isFull(d){return d.fullscreenElement||d.webkitFullscreenElement}
+ async function lock(){const w=topWindow(),d=w.document;if(!w.matchMedia('(pointer:coarse)').matches)return;
+  if(!isFull(d)&&!w.matchMedia('(display-mode: standalone)').matches&&!w.navigator.standalone)return;
+  try{await w.screen.orientation?.lock?.('landscape');}catch{/* Browser/OS may require manual physical rotation. */}}
+ window.FCLock191=lock;
+ window.FCFull187=async function(){const w=topWindow(),d=w.document;try{
+  if(isFull(d)){w.screen.orientation?.unlock?.();await (d.exitFullscreen||d.webkitExitFullscreen)?.call(d);}
+  else{await (d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen)?.call(d.documentElement);await lock();}
+ }catch{}};
+ document.addEventListener('fullscreenchange',()=>{if(isFull(topWindow().document))void lock()});
+ document.addEventListener('click',e=>{if(tried||!e.isTrusted||e.target.closest('[data-fc-fullscreen],#fcFull187,input,textarea,select,[contenteditable]'))return;
+  tried=true;const w=topWindow(),d=w.document;if(isFull(d)||w.matchMedia('(display-mode: standalone)').matches||w.navigator.standalone){void lock();return;}
+  void window.FCFull187();
+ },{capture:true});
+})();
