@@ -1,4 +1,4 @@
-const CACHE = 'fluffy-offline-v0188-r2';
+const CACHE = 'fluffy-offline-v01811-r1';
 const OFFLINE = new URL('offline.html', self.registration.scope).href;
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

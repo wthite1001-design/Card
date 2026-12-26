@@ -58,8 +58,8 @@
             if(error)throw Error(error.message);
             if(who!==activeAccount||client!==db())return;
             await window.FCRefreshRank?.();
-            dailyDone=key;
-            if(data?.awarded===100)toast("森林女神的每日祝福：獲得 100 絨幣",5000);
+            dailyDone=key;window.FCDaily191?.confirm(who,day,data?.awarded===100);
+            if(data?.awarded===100){toast("森林女神的每日祝福：獲得 100 絨幣",5000);}
         })();
         dailyPending=task;
         try{await task;}finally{if(dailyPending===task)dailyPending=null;}
@@ -136,8 +136,9 @@
     function makeConfig(m, n, r) {
         const equipped = profile.equippedDecor?.['牌桌'];
         const tableSkin = profile.ownedDecor?.includes(equipped) && ['electronicTable', 'goddessTable'].includes(equipped) ? equipped : 'wood';
-        const tableArt = tableSkin === 'electronicTable' ? window.WISH_ART?.table : tableSkin === 'goddessTable' ? 'assets/goddess-table.gif' : null;
-        return { mode: m, n, pet: r, adult: adult(r), reason: profile.talent || "free", reasonLevel: skillLevel(), reasonNodes: currentReasonTree().nodes, name: profile.name, avatar: profile.avatar, frame: profile.equippedDecor?.["頭像框"], tableSkin, tableArt };
+        const custom=window.FCMastery191?.equipped('牌桌');const dice=window.FCMastery191?.equipped('骰子');const title=window.FCMastery191?.equipped('稱號');
+        const tableArt = custom?custom.src():tableSkin === 'electronicTable' ? window.WISH_ART?.table : tableSkin === 'goddessTable' ? 'assets/goddess-table.gif' : null;
+        return { mode: m, n, pet: r, adult: adult(r), reason: profile.talent || "free", reasonLevel: skillLevel(), reasonNodes: currentReasonTree().nodes, name: profile.name, avatar: profile.avatar, frame: profile.equippedDecor?.["頭像框"], tableSkin:custom?custom.id:tableSkin, tableArt, diceSkin:dice?.masteryPet||"obsidian",title:title?.id||null,avatarPet:profile.avatarPet };
     }
     const saveKey=()=> "fc-practice188:"+String(activeAccount);
     const rankKey=()=> "fc-ranked188:"+String(activeAccount);
@@ -173,9 +174,9 @@
     }
     window.FCExploreBridge = {
         boot: () => boot,
-        travelerFrameAssets: frame => frame==="goddessAvatar"?[new URL("assets/goddess-avatar.webp",document.baseURI).href]:frame==="electronicAvatar"?(window.WISH_ART?.avatars||[]).filter(x=>typeof x==="string").map(x=>new URL(x,document.baseURI).href):[],
+        travelerFrameAssets: frame => /^mastery191-frame-(fox|cat|slime|rabbit|deer)$/.test(frame||"")?[new URL("assets/mastery191/frame-"+frame.split("-").at(-1)+".png",document.baseURI).href]:frame==="goddessAvatar"?[new URL("assets/goddess-avatar.webp",document.baseURI).href]:frame==="electronicAvatar"?(window.WISH_ART?.avatars||[]).filter(x=>typeof x==="string").map(x=>new URL(x,document.baseURI).href):[],
         savePractice: storePractice,
-        localTraveler: ()=>{const r=window.FCRankInfo?.();return {name:profile.name,avatar:profile.avatar,frame:profile.equippedDecor?.["頭像框"],travelerId:$("fcTravelerID")?.textContent?.match(/\b\d{6}\b/)?.[0],rank:db()?(r?rankReward(r.points||0).name:"段位同步中"):"訪客（不計排位）",matches:r?.matches??null,wins:r?.wins??null,favorites:[]};},
+        localTraveler: ()=>{const r=window.FCRankInfo?.();return {name:profile.name,avatar:profile.avatar,avatarPet:profile.avatarPet,title:window.FCMastery191?.equipped("稱號")?.id,frame:profile.equippedDecor?.["頭像框"],travelerId:$("fcTravelerID")?.textContent?.match(/\b\d{6}\b/)?.[0],rank:db()?(r?rankReward(r.points||0).name:"段位同步中"):"訪客（不計排位）",matches:r?.matches??null,wins:r?.wins??null,favorites:[]};},
         travelerInfo: async i=>{const c=db();if(!c)return i===0?window.FCExploreBridge.localTraveler():null;const {data,error}=await c.rpc('fc_traveler184',{p_room:boot?.mode==='online'?(boot?.room?.id||room?.id):null,p_index:i});if(error)throw Error(error.message);return {...data,rank:rankReward(data.points||0).name};},
         assetsReady: async () => { if(boot)boot.loading=false;await window.FCLoad?.matchReady(); },
         assetProgress: (n,total)=>window.FCLoad?.progress(n,total),
@@ -198,6 +199,8 @@
             room = res.room; return res; },
         receipt: () => room?.receipt || null,
         sendFriend: async id=>{if(room?.status!=="finished"||!/^\d{6}$/.test(id))throw Error("對局尚未結束");const c=db();if(!c)throw Error("請登入");const {error}=await c.rpc("fluffy_social_action",{p_action:"request",p_id:id});if(error)throw Error(error.message);},
+        chatRoom:()=>boot?.mode==="online"&&room?.status==="playing"?room.id:null,
+        chatUnread:()=>!!window.FCChat?.unread("room",room?.id),
         openChat: () => { if (boot?.mode === "online" && room?.id)
             window.FCChat?.open("room", null, room.id); },
         sound: k => k === "pet" ? window.FluffyAudio?.pet?.(boot?.pet) : window.FluffyAudio?.effect?.(k, 100),
@@ -473,6 +476,7 @@
         const t = lastInfoOwner === activeAccount ? lastInfo?.tree : null;
         return t?.reason === profile.talent ? { reason: t.reason, points: Math.min(4, Math.max(0, Number(t.points) || 0)), nodes: Array.isArray(t.nodes) ? t.nodes.slice(0, 4) : [] } : localTree();
     }
+    window.FCExploreRefresh191=()=>readInfo();
     window.FCExploreLootCount = () => lastInfoOwner === activeAccount && lastInfo ? Number(lastInfo.materials) || 0 : null;
     function reasonTreeReady() { return !!(db() && lastInfoOwner === activeAccount && lastInfo?.tree?.reason === profile.talent); }
     function applyLocalTree(t) {
