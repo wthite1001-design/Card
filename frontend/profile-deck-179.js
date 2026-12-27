@@ -1,6 +1,6 @@
 (function () {
     "use strict";
-    const keys = ['slime','cat','fox','rabbit','deer'];
+    const keys = ['slime','cat','fox','rabbit','deer','snow'];
     const owned = r => Array.isArray(profile.ownedDecks) && profile.ownedDecks.includes(r);
     const selected = () => keys.includes(profile.equipped) ? profile.equipped : keys.find(owned) || 'slime';
     const title = r => FC178Deck[r]?.species || M[r].name;

@@ -1,0 +1,7 @@
+(function(global){
+"use strict";
+const tiers=[[0,1,2,9,13,14,24],[3,4,6,10,15,17,20,21,25,30],[8,11,12,16,18,19,23],[5,7,22,26,28,31],[27,29]],limits=[3500,4300,5400,6400,7500],min=[3,5,7,10,13],max=[4,6,9,12,16],snow=[1,2,3,5,8];
+function order(seed,idx,success){let x=(seed+idx*100003)%2147483647||1;const next=()=>x=x*48271%2147483647;let v=Math.min(99,next()%100+Math.min(success*3,45)),tier=idx===0?0:v<35?0:v<60?1:v<80?2:v<94?3:4,ids=tiers[tier],food=ids[next()%ids.length],slots=[2,6,8,12,17,19,22,26,27].includes(food)?[5,1,6,7]:[7,13,14,15,29,30,31].includes(food)?[5,4,1,8]:[0,1,2,3],n=min[tier]+next()%(max[tier]-min[tier]+1),seq=Array.from({length:n},()=>slots[next()%4]);return {food,tier,seq,limit:limits[tier],snow:snow[tier]};}
+function replay(seed,presses){let idx=0,ok=0,bad=0,s=0,pos=0,ord=order(seed,idx,ok),deadline=ord.limit,cool=false,food={};for(let [t,a] of [...presses,[90000,-1]]){while(deadline<=t&&deadline<90000){if(cool){ord=order(seed,++idx,ok);pos=0;deadline+=ord.limit;cool=false;}else{bad++;cool=true;deadline+=2000;}}if(a===-1){if(!cool)bad++;break;}if(cool)continue;if(ord.seq[pos]!==a){bad++;cool=true;deadline=t+2000;continue;}if(++pos===ord.seq.length){ok++;s+=ord.snow;food[ord.food]=(food[ord.food]||0)+1;ord=order(seed,++idx,ok);pos=0;deadline=t+ord.limit;}}return {success:ok,failed:bad,rate:ok/(ok+bad||1)*100,snow:s,food};}
+global.FCChristmasRules={order,replay};
+})(typeof window!=='undefined'?window:globalThis);

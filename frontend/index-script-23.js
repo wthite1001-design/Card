@@ -5,7 +5,7 @@
     const entries = [
         { title: 'S1・暖雪之約', desc: '進入連線探索', art: seasonArt, action: () => by('hubOnline').click() },
         { title: '絨之邂逅・月兔', desc: '前往抽獎', art: rabbitArt, action: () => by('hubGacha').click() },
-        { title: '聖誕活動', desc: '活動籌備中', art: christmasArt, action: () => hubModal('聖誕活動', '<p>雪林的聖誕活動正在籌備中，詳細內容將於森林公告公開。</p><button id="fcChristmasNotice">前往森林公告</button>') },
+        { title: '聖誕活動', desc: '聖誕大餐・雪花獻禮', art: christmasArt, action: () => window.FCOpenChristmas?.() },
         { title: '森林公告', desc: '查看最新消息與活動通知', art: forestArt, action: () => by('fcMailBtn').click() },
         { title: '森林女神・祈願賜福', desc: '20絨幣・每日5次', art: "assets/assets/exploration/supplies/goddess.png", action: () => window.FCOpenBlessing?.() }
     ];

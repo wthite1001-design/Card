@@ -118,12 +118,12 @@
         badgeBusy = true;
         badgesAt = Date.now();
         try {
-            const data = await rpc('fluffy_social_badges');
+            const [data,comp]=await Promise.all([rpc('fluffy_social_badges'),compensation192()]);
             if (!data)
                 return;
             setId(data.id);
             badge('fcFriendsBadge', num(data.friends) + num(data.invites));
-            badge('fcMailBadge', data.mail_attention ?? Math.max(num(data.mail), num(data.unclaimed)));
+            badge('fcMailBadge', num(data.mail_attention ?? Math.max(num(data.mail), num(data.unclaimed)))+(comp&&!comp.read_at?1:0));
             applyTotals(data.items);
             if (data.wallet_net != null && Number(data.wallet_net) !== (Number(profile._fcRankWalletNet) || 0))
                 void window.FCRefreshRank?.();
@@ -317,19 +317,35 @@
     function rewardList(rewards) {
         return Object.entries(rewards || {}).filter(([k, v]) => known(k) && num(v) > 0).map(([k, v]) => '<span class="fc-reward-chip">' + esc(itemNames[k]) + (permanent(k) ? '' : ' ×' + pretty(v)) + '</span>').join('');
     }
+    async function compensation192(read=false) {
+        try { return await rpc('fc_treasure192_notice',{p_read:read}); }
+        catch(e) { return null; }
+    }
+    function compensationRow192(m) {
+        if(!m||Number(m.materials)<=0)return '';
+        return '<button id="fcTreasureComp192" class="fc-mail-row'+(!m.read_at?' unread':'')+'"><span><strong>'+(!m.read_at?'● ':'')+'珍寶下架補償</strong><small>森林管理員 · '+esc(date(m.sent_at))+'</small></span><small>戰利品 ×'+pretty(m.materials)+' · 已入庫 ›</small></button>';
+    }
+    async function openCompensation192(m) {
+        hubModal('珍寶下架補償','<article class="fc-mail-detail"><small>森林管理員 · '+esc(date(m.sent_at))+'</small><p>舊珍寶已停止發放。依舊獎勵的分數，每件轉為1～4件怪物戰利品。保底與抽獎紀錄不受影響。</p><h3>已自動入庫：怪物戰利品 ×'+pretty(m.materials)+'</h3><p>不需再次領取，可直接用於心契強化。</p><div>'+ (Array.isArray(m.breakdown)?m.breakdown.map(x=>'<div>'+esc(x.name)+' ×'+pretty(x.count)+' → '+pretty(Number(x.count)*Number(x.tier))+'件</div>').join(''):'')+'</div><button id="fcCompBag192">前往背包</button></article>');
+        $('closeModal').onclick=()=>openMail(false);
+        $('fcCompBag192').onclick=()=>inventory('道具');
+        await compensation192(true);
+        void updateBadges(true);
+    }
     async function loadMail() {
         const box = $('fcMailBody');
         if (!box || mailBusy === box)
             return;
         mailBusy = box;
         try {
-            const data = await rpc('fluffy_mailbox', { p_offset: mailOffset });
+            const [data,comp] = await Promise.all([rpc('fluffy_mailbox', { p_offset: mailOffset }),compensation192()]);
             if (box !== $('fcMailBody'))
                 return;
             mailData = data;
             applyTotals(data.items);
-            box.innerHTML = (data.mail.map((m, i) => '<button class="fc-mail-row' + (!m.read_at ? ' unread' : '') + '" data-mail-index="' + i + '"><span><strong>' + (!m.read_at ? '● ' : '') + esc(m.title) + '</strong><small>森林管理員 · ' + esc(date(m.sent_at)) + '</small></span><small>' + (Object.keys(m.rewards || {}).length ? (m.claimed_at ? '已領取' : '有獎勵') : '查看') + ' ›</small></button>').join('') || '<p class="fc-social-empty">目前沒有信件。</p>') +
+            box.innerHTML = (mailOffset===0?compensationRow192(comp):'')+(data.mail.map((m, i) => '<button class="fc-mail-row' + (!m.read_at ? ' unread' : '') + '" data-mail-index="' + i + '"><span><strong>' + (!m.read_at ? '● ' : '') + esc(m.title) + '</strong><small>森林管理員 · ' + esc(date(m.sent_at)) + '</small></span><small>' + (Object.keys(m.rewards || {}).length ? (m.claimed_at ? '已領取' : '有獎勵') : '查看') + ' ›</small></button>').join('') || '<p class="fc-social-empty">目前沒有信件。</p>') +
                 '<div class="fc-mail-pages"><button id="fcMailPrev" ' + (mailOffset <= 0 ? 'disabled' : '') + '>上一頁</button><small>' + pretty(data.total) + ' 封信</small><button id="fcMailNext" ' + (mailOffset + 30 >= num(data.total) ? 'disabled' : '') + '>下一頁</button></div>';
+            if($('fcTreasureComp192'))$('fcTreasureComp192').onclick=()=>openCompensation192(comp);
             box.querySelectorAll('[data-mail-index]').forEach(b => b.onclick = () => openMailDetail(data.mail[+b.dataset.mailIndex]));
             $('fcMailPrev').onclick = () => { mailOffset = Math.max(0, mailOffset - 30); loadMail(); };
             $('fcMailNext').onclick = () => { mailOffset += 30; loadMail(); };
@@ -402,7 +418,7 @@
             return err(e);
         }
         const rewards = {};
-        const opt = Object.entries(itemNames).map(([k, n]) => '<option value="' + esc(k) + '">' + esc(n) + '</option>').join('');
+        const opt = Object.entries(itemNames).filter(([k])=>!k.startsWith('treasure:')).map(([k, n]) => '<option value="' + esc(k) + '">' + esc(n) + '</option>').join('');
         hubModal('管理者控制台', '<label>收件對象<select id="fcAdminAudience"><option value="single">指定玩家</option><option value="ALL">全服現有玩家</option></select></label><div id="fcAdminTargetBox"><div class="fc-social-search"><input id="fcAdminTarget" maxlength="6" inputmode="numeric" placeholder="6 位旅人 ID"><button type="button" id="fcAdminLookup">查詢玩家</button></div><button type="button" id="fcAdminSelf">寄給自己（測試）</button><div id="fcAdminTargetPreview"></div></div><div class="fc-social-search"><input id="fcAdminQuery" maxlength="16" placeholder="依名稱或 ID 搜尋玩家"><button id="fcAdminSearch">玩家搜尋</button></div><div id="fcAdminPlayers"></div><label>信件標題<input id="fcAdminTitle" maxlength="80" placeholder="例如：開服紀念獎勵"></label><label>訊息內容<textarea id="fcAdminBody" maxlength="1500" rows="5" placeholder="輸入要傳送給玩家的訊息"></textarea></label><h3>附加獎勵（選填）</h3><div class="fc-admin-items"><select id="fcAdminItem">' + opt + '</select><input id="fcAdminAmount" type="number" min="1" max="999999" value="1"><button id="fcAdminAdd">加入</button></div><div id="fcAdminRewards" class="fc-rewards"></div><button type="button" id="fcAdminSend" class="primary">預覽發送信件</button><p id="fcAdminResult" role="status" aria-live="polite"></p><section id="fcAdminSendPreview" hidden><h3>確認發送</h3><p id="fcAdminPreviewText"></p><button id="fcAdminConfirmSend" class="primary" type="button">確認發送</button><button id="fcAdminEditSend" type="button">返回編輯</button></section><button id="fcAdminWelcome" type="button">載入全服新手贈禮</button><button id="fcAdminHistory">發送紀錄</button><button id="fcAdminDev">本機開發測試工具</button>');
         $('fcAdminDev').onclick = () => adminOld();
         const amount = $('fcAdminAmount'), select = $('fcAdminItem');

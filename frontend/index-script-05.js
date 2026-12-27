@@ -3,6 +3,8 @@ WISH_ART.ticket = CURRENCY_ART.tickets;
 const wishPotionArt = CURRENCY_ART.potions;
 const WISH_ITEMS = { frame: { id: 'electronicAvatar', name: '電子月兔動態頭像框', cat: '頭像框', src: () => WISH_ART.avatars[0] }, table: { id: 'electronicTable', name: '電子月兔牌桌', cat: '牌桌', src: () => WISH_ART.table } };
 const wishItemList = [...Object.values(WISH_ITEMS), { id: 'goddessAvatar', name: '森林女神動態頭像框', cat: '頭像框', src: () => asset('goddess-avatar.webp') }, { id: 'goddessTable', name: '森林女神動態牌桌', cat: '牌桌', src: () => asset('goddess-table.gif') }], wishInt = x => Math.max(0, Math.min(9999999, Math.floor(Number(x) || 0)));
+const FCXmasDecor=[["xmasHome", "雪林聖誕小屋", "首頁背景", "home.webp"], ["xmasFrame", "金雪星輝", "頭像框", "frame.gif"], ["xmasDice", "雪晶骰子", "骰子", "dice.webp"], ["xmasTable", "暖木聖誕牌桌", "牌桌", "table.webp"], ["xmasIceTable", "冰藍霜木牌桌", "牌桌", "ice-table.webp"], ["xmasSnowTitle", "雪宴旅人", "稱號", "snow-title.webp"], ["xmasRank1", "雪宴冠冕", "稱號", "title1.webp"], ["xmasRank2", "霜華主廚", "稱號", "title2.webp"], ["xmasRank3", "暖雪名廚", "稱號", "title3.webp"], ["xmasRank4", "聖夜巧手", "稱號", "title4.webp"]];
+for(const [id,name,cat,file] of FCXmasDecor)wishItemList.push({id,name,cat,event:true,src:()=>'assets/christmas193/'+file});
 // Mastery rewards use the supplied individual assets. Only owned beasts with
 // the required mastery may equip them; no random drop or paid unlock.
 const FC191Pets=['fox','cat','slime','rabbit','deer'];
@@ -22,7 +24,7 @@ function FC191Equipped(cat,p=profile){const d=wishItemList.find(d=>d.cat===cat&&
 window.FCMastery191={equipped:FC191Equipped,asset:FC191Path,refresh:FC191Sync};
 function wishInit(p) { p.shards = wishInt(p.shards); p.tickets = wishInt(p.tickets); p.ownedDecor = Array.isArray(p.ownedDecor) ? p.ownedDecor.filter(k => wishItemList.some(d => d.id === k)) : []; p.equippedDecor = p.equippedDecor || {}; delete p.equippedDecor['牌框']; delete p.equippedDecor['牌背']; for (let k of Object.keys(p.equippedDecor))
     if (!p.ownedDecor.includes(p.equippedDecor[k]))
-        delete p.equippedDecor[k]; p.ownedDecks = Array.isArray(p.ownedDecks) ? [...new Set(p.ownedDecks.filter(k => [...ids, 'rabbit', 'deer'].includes(k)))] : [...ids]; p.gachaState = { total: 0, beast: 0, special: 0, locked: false, up: 0, standard: 0, ...(p.gachaState || {}) }; p.gachaHistory = Array.isArray(p.gachaHistory) ? p.gachaHistory : []; if (!p.starterPending && !p.ownedDecks.length)
+        delete p.equippedDecor[k]; p.ownedDecks = Array.isArray(p.ownedDecks) ? [...new Set(p.ownedDecks.filter(k => [...ids, 'rabbit', 'deer', 'snow'].includes(k)))] : [...ids]; p.gachaState = { total: 0, beast: 0, special: 0, locked: false, up: 0, standard: 0, ...(p.gachaState || {}) }; p.gachaHistory = Array.isArray(p.gachaHistory) ? p.gachaHistory : []; if (!p.starterPending && !p.ownedDecks.length)
     p.ownedDecks = ['slime']; if (!p.ownedDecks.includes(p.equipped))
     p.equipped = p.ownedDecks[0] || 'slime'; if (!p.ownedDecks.includes(p.avatarPet))
     p.avatarPet = p.ownedDecks.includes(p.equipped) ? p.equipped : p.ownedDecks[0] || ''; p.frames = Array.isArray(p.frames) ? p.frames : ['classic']; if (!p.frames.includes('classic'))
@@ -30,39 +32,6 @@ function wishInit(p) { p.shards = wishInt(p.shards); p.tickets = wishInt(p.ticke
 const oldNormalize = normalizeProfile;
 normalizeProfile = function (old) { return wishInit(oldNormalize(old)); };
 wishInit(profile);
-function grantWish(x, p = profile) { if (x.kind === 'up' || x.kind === 'standard') {
-    if (p.ownedDecks.includes(x.id)) {
-        p.shards += 10;
-        return 10;
-    }
-    p.ownedDecks.push(x.id);
-    return 0;
-} if (WISH_ITEMS[x.kind]) {
-    if (p.ownedDecor.includes(x.id)) {
-        p.shards += 2;
-        return 2;
-    }
-    p.ownedDecor.push(x.id);
-    return 0;
-} if (x.kind === 'potion') {
-    p.potions++;
-    return 0;
-} p.treasures[x.id] = (p.treasures[x.id] || 0) + 1; p.obtained[x.id] = (p.obtained[x.id] || 0) + 1; return 0; }
-function prepareWishDraw(current, n, source, rewardFn) {
-    if (![1, 10].includes(n) || !['coins', 'ticket'].includes(source))
-        return null;
-    const cost = n === 1 ? 30 : 270;
-    if (source === 'ticket' ? (n !== 10 || current.tickets < 1) : current.coins < cost)
-        return null;
-    const p = JSON.parse(JSON.stringify(current));
-    if (source === 'ticket')
-        p.tickets--;
-    else
-        p.coins -= cost;
-    const results = Array.from({ length: n }, () => { const x = rewardFn(GachaTest.pull(p.gachaState)); return { ...x, gain: grantWish(x, p) }; });
-    p.gachaHistory = [...p.gachaHistory, ...results].slice(-300);
-    return { profile: p, results };
-}
 function exchangeWish(p = profile) { if (p.shards < 50)
     return false; p.shards -= 50; p.tickets++; return true; }
 function starterSelect() { if (!profile.starterPending)
@@ -100,7 +69,7 @@ const oldEquip = equipMenu;
 equipMenu = function (fromSetup = false) { if (profile.starterPending) {
     starterSelect();
     return;
-} hubModal('裝備魔獸牌組', `<div class="equip-grid">${[...ids, 'rabbit', 'deer'].map(r => `<button class="equip-option ${r === profile.equipped ? 'selected' : ''}" data-equip="${r}" ${profile.ownedDecks.includes(r) ? '' : 'disabled'}><img src="${petArt(r)}"><strong>${M[r].name}</strong><small>${profile.equipped === r ? '裝備中' : profile.ownedDecks.includes(r) ? '點擊裝備' : '尚未解鎖'}</small></button>`).join('')}</div>`); document.querySelectorAll('[data-equip]').forEach(b => b.onclick = () => { if (!profile.ownedDecks.includes(b.dataset.equip))
+} hubModal('裝備魔獸牌組', `<div class="equip-grid">${[...ids, 'rabbit', 'deer', 'snow'].map(r => `<button class="equip-option ${r === profile.equipped ? 'selected' : ''}" data-equip="${r}" ${profile.ownedDecks.includes(r) ? '' : 'disabled'}><img src="${petArt(r)}"><strong>${M[r].name}</strong><small>${profile.equipped === r ? '裝備中' : profile.ownedDecks.includes(r) ? '點擊裝備' : '尚未解鎖'}</small></button>`).join('')}</div>`); document.querySelectorAll('[data-equip]').forEach(b => b.onclick = () => { if (!profile.ownedDecks.includes(b.dataset.equip))
     return; profile.equipped = b.dataset.equip; choose(profile.equipped); saveProfile(); closeModal(); if (fromSetup)
     showMatch(); }); };
 const oldDeck = deckHub;
@@ -116,12 +85,12 @@ deckHub = function (mode, r = profile.equipped) { if (r === 'rabbit') {
 } oldDeck(mode, r); };
 const oldMaster = masteryHub;
 masteryHub = function(r=profile.equipped){
- FC191Sync(profile);if(!FC191Pets.includes(r))r=profile.equipped;const xp=Number(profile.mastery?.[r]||0),owned=profile.ownedDecks.includes(r);
+ FC191Sync(profile);if(r==='snow'){let xp=Number(profile.mastery?.snow||0),owned=profile.ownedDecks.includes('snow');hubModal('雪精靈・熟練度','<div class="hub-tabs">'+[...FC191Pets,'snow'].map(k=>'<button data-xmas-master="'+k+'">'+(M[k]?.name||k)+'</button>').join('')+'</div><div class="master-head"><img src="'+petArt('snow')+'"><div><h3>雪精靈</h3><p>'+xp+' / 3000 熟練度</p><p>雪徑尋蹤・探索型</p></div></div><p>3000 熟練度解鎖成年形態。</p><img style="max-height:180px;object-fit:contain" src="assets/christmas193/snow-adult.webp"><button id="fcSnowAdult" '+(!owned||xp<3000?'disabled':'')+'>'+(profileAdult('snow')?'切回毛茸茸':'切換成年體')+'</button>');document.querySelectorAll('[data-xmas-master]').forEach(b=>b.onclick=()=>masteryHub(b.dataset.xmasMaster));$('fcSnowAdult').onclick=()=>{if(!owned||xp<3000)return;profile.forms=profile.forms||{};profile.adultUnlocked=profile.adultUnlocked||{};profile.adultArt=profile.adultArt||{};profile.forms.snow=profileAdult('snow')?'pet':'adult';profile.adultUnlocked.snow=true;profile.adultArt.snow='assets/christmas193/snow-adult.webp';saveProfile();refreshHub();masteryHub('snow');};return;}if(!FC191Pets.includes(r))r=FC191Pets[0];const xp=Number(profile.mastery?.[r]||0),owned=profile.ownedDecks.includes(r);
  const allowed=n=>owned&&xp>=n;
  const reward=k=>{const [cat,n,label]=FC191Kinds[k],d=wishItemList.find(x=>x.id==='mastery191-'+k+'-'+r);return '<article class="fcMasterReward191">'+decorPicture(d)+'<strong>'+esc(k==='title'?FC191Titles[r]:label)+'</strong><button data-master191-equip="'+d.id+'" '+(allowed(n)?'':'disabled')+'>'+ (profile.equippedDecor[cat]===d.id?'卸下':allowed(n)?'裝備':'未解鎖')+'</button></article>';};
  const row=(n,title,items)=>'<section class="fcMasterTier191"><h3>'+esc(title)+' · '+n+' <small>'+(allowed(n)?'已解鎖':'未解鎖')+'</small></h3><div class="fcMasterGrid191">'+items+'</div></section>';
  const story=(n,k,label)=>'<button data-master191-story="'+k+'" '+(allowed(n)?'':'disabled')+'>'+label+'</button>';
- hubModal('魔獸熟練度','<div class="hub-tabs">'+FC191Pets.map(k=>'<button data-master191="'+k+'" class="'+(k===r?'primary':'')+'">'+FC191Names[k]+(profile.ownedDecks.includes(k)?'':'（未取得）')+'</button>').join('')+'</div><div class="master-head"><img src="'+petArt(r)+'"><div><h3>'+FC191Names[r]+'</h3><p>'+xp+' / 3000 熟練度</p><progress max="3000" value="'+Math.min(xp,3000)+'"></progress></div></div>'+
+ hubModal('魔獸熟練度','<div class="hub-tabs">'+[...FC191Pets,'snow'].map(k=>'<button data-master191="'+k+'" class="'+(k===r?'primary':'')+'">'+(FC191Names[k]||'雪精靈')+(profile.ownedDecks.includes(k)?'':'（未取得）')+'</button>').join('')+'</div><div class="master-head"><img src="'+petArt(r)+'"><div><h3>'+FC191Names[r]+'</h3><p>'+xp+' / 3000 熟練度</p><progress max="3000" value="'+Math.min(xp,3000)+'"></progress></div></div>'+
  row(300,'暖心之伴',reward('title')+'<article class="fcMasterReward191"><img src="'+petArt(r)+'"><strong>魔獸頭像</strong><button id="masterAvatar191" '+(allowed(300)?'':'disabled')+'>使用頭像</button></article>')+
  row(900,'共夢之友',reward('dice')+story(900,0,'閱讀魔獸故事'))+
  row(1800,'靈魂之契',reward('frame')+reward('table')+story(1800,1,'閱讀羈絆篇'))+
@@ -133,22 +102,21 @@ masteryHub = function(r=profile.equipped){
  $('masterForm191').onclick=()=>{if(!owned||(!allowed(3000)&&!profile.adultUnlocked?.[r]))return;profile.adultUnlocked[r]=true;profile.adultArt=profile.adultArt||{};profile.adultArt[r]=profile.adultArt[r]||'assets/explore-adult-'+r+'.png';profile.forms[r]=profileAdult(r)?'pet':'adult';saveProfile();refreshHub();masteryHub(r);};
 };
 function decorPicture(d) { if(d.masteryPet&&d.kind==='frame')return '<span class="wish-sample-avatar fcMasterFrame191" data-pet191="'+d.masteryPet+'"><img src="'+avatarSource()+'" alt=""><img class="fcMasterArt191" src="'+d.src()+'" alt=""></span>';if(d.masteryPet&&d.kind==='title')return '<span class="fcMasterTitle191" style="--title191:url('+d.src()+')">'+FC191Titles[d.masteryPet]+'</span>';if (d.cat === '頭像框')
-    return `<span class="wish-sample-avatar"><img src="${avatarSource()}" alt=""><img class="${d.id === 'goddessAvatar' ? 'fc-goddess-frame-preview' : 'wish-animate-avatar'}" src="${d.src()}" alt=""></span>`; return `<img class="wish-decor-image" src="${d.src()}" alt="${d.name}">`; }
-function inventory(cat = '道具') { FC191Sync(profile);let cats = ['道具', '珍寶', '頭像', '頭像框', '牌桌', '骰子','稱號','魔獸牌組']; let body = `<div class="wish-summary">${cashAmount('coins', profile.coins)}　${cashAmount('shards', profile.shards)}　${cashAmount('tickets', profile.tickets)}</div><div class="wish-tabs">${cats.map(c => `<button data-bag-cat="${c}" class="${c === cat ? 'primary' : ''}">${c}</button>`).join('')}</div>`; if (cat === '道具') {
-    body += `<div class="wish-items"><article><img src="assets/assets/exploration/icon/ui-bag.webp" alt="戰利品"><strong>怪物戰利品 ×${window.FCExploreLootCount?.() ?? "—"}</strong><small>排位擊敗魔物獲得・兌換心契點數</small><button id="fcBagReasonTree">前往心契樹</button></article><article><img src="${wishPotionArt}"><strong>換心藥水 ×${profile.potions}</strong><small>更換天賦一次</small><button id="usePotion" ${profile.potions && profile.talent ? '' : 'disabled'}>使用</button></article><article><img src="${WISH_ART.ticket}"><strong>星彩抽獎券 ×${profile.tickets}</strong><small>每張可抽10次</small><button id="bagGacha">前往抽獎</button></article><article><img src="${CURRENCY_ART.shards}" alt="心願碎片"><strong>心願碎片 ×${profile.shards}</strong><small>50碎片兌換1張券</small><button id="bagWishShop">前往兌換</button></article></div>`;
-}
-else if (cat === '珍寶') {
-    body += `<div class="collection">${E.T.map(t => `<div style="opacity:${profile.treasures[t[0]] > 0 ? 1 : .42}"><img src="${treasureArt(t)}" alt=""><br>${t[0]}<br>×${amount(profile.treasures[t[0]])}</div>`).join('')}</div><button id="dex">珍寶圖鑑</button>`;
+    return `<span class="wish-sample-avatar"><img src="${avatarSource()}" alt=""><img class="${d.id === 'xmasFrame' ? 'fcXFrame193' : d.id === 'goddessAvatar' ? 'fc-goddess-frame-preview' : 'wish-animate-avatar'}" src="${d.src()}" alt=""></span>`; return `<img class="wish-decor-image" src="${d.src()}" alt="${d.name}">`; }
+function inventory(cat = '道具') { if(cat==='珍寶')cat='道具'; FC191Sync(profile);let cats = ['道具', '頭像', '頭像框', '牌桌', '骰子','稱號','首頁背景','魔獸牌組']; let body = `<div class="wish-summary">${cashAmount('coins', profile.coins)}　${cashAmount('shards', profile.shards)}　${cashAmount('tickets', profile.tickets)}</div><div class="wish-tabs">${cats.map(c => `<button data-bag-cat="${c}" class="${c === cat ? 'primary' : ''}">${c}</button>`).join('')}</div>`; if (cat === '道具') {
+    body += `<div class="wish-items"><article><img src="assets/assets/exploration/icon/ui-bag.webp" alt="戰利品"><strong><span id="fcLootBalance192">怪物戰利品 ×${window.FCExploreLootCount?.() ?? "讀取中"}</span></strong><small>排位擊敗魔物、探索事件及抽獎獲得・兌換心契點數</small><button id="fcBagReasonTree">前往心契樹</button></article><article><img src="${wishPotionArt}"><strong>換心藥水 ×${profile.potions}</strong><small>更換天賦一次</small><button id="usePotion" ${profile.potions && profile.talent ? '' : 'disabled'}>使用</button></article><article><img src="${WISH_ART.ticket}"><strong>星彩抽獎券 ×${profile.tickets}</strong><small>每張可抽10次</small><button id="bagGacha">前往抽獎</button></article><article><img src="${CURRENCY_ART.shards}" alt="心願碎片"><strong>心願碎片 ×${profile.shards}</strong><small>50碎片兌換1張券</small><button id="bagWishShop">前往兌換</button></article></div>`;
 }
 else if (cat === '頭像') {
-    body += `<div class="wish-items fc-inventory-avatars">${[...ids, 'rabbit', 'deer'].map(r => `<article><img src="${petArt(r)}" alt=""><strong>${M[r].name}頭像</strong><small>${profile.ownedDecks.includes(r) ? '已取得' : '取得牌組時贈送'}</small><button data-bag-avatar="${r}" ${!profile.ownedDecks.includes(r) || !profile.avatar && avatarPetChoice() === r ? 'disabled' : ''}>${profile.ownedDecks.includes(r) && !profile.avatar && avatarPetChoice() === r ? '使用中' : '使用'}</button></article>`).join('')}</div>`;
+    body += `<div class="wish-items fc-inventory-avatars">${[...ids, 'rabbit', 'deer', 'snow'].map(r => `<article><img src="${petArt(r)}" alt=""><strong>${M[r].name}頭像</strong><small>${profile.ownedDecks.includes(r) ? '已取得' : '取得牌組時贈送'}</small><button data-bag-avatar="${r}" ${!profile.ownedDecks.includes(r) || !profile.avatar && avatarPetChoice() === r ? 'disabled' : ''}>${profile.ownedDecks.includes(r) && !profile.avatar && avatarPetChoice() === r ? '使用中' : '使用'}</button></article>`).join('')}</div>`;
 }
 else if (cat === '魔獸牌組') {
-    body += `<div class="wish-items">${[...ids, 'rabbit', 'deer'].map(r => `<article><img src="${petArt(r)}"><strong>${M[r].name}</strong><small>${profile.ownedDecks.includes(r) ? '已解鎖・40張' : '未取得'}</small><button data-bag-deck="${r}" ${!profile.ownedDecks.includes(r) || profile.equipped === r ? 'disabled' : ''}>${profile.equipped === r ? '裝備中' : '裝備'}</button></article>`).join('')}</div>`;
+    body += `<div class="wish-items">${[...ids, 'rabbit', 'deer', 'snow'].map(r => `<article><img src="${petArt(r)}"><strong>${M[r].name}</strong><small>${profile.ownedDecks.includes(r) ? '已解鎖・40張' : '未取得'}</small><button data-bag-deck="${r}" ${!profile.ownedDecks.includes(r) || profile.equipped === r ? 'disabled' : ''}>${profile.equipped === r ? '裝備中' : '裝備'}</button></article>`).join('')}</div>`;
 }
 else {
     body += `<div class="wish-items">${cat === '牌桌' ? `<article><img src="assets/f064024d5af80ddc4324.webp" alt="森林木樁"><strong>森林木樁</strong><small>預設牌桌・永久可用</small><button id="fcWoodTable" ${!profile.equippedDecor['牌桌'] ? 'disabled' : ''}>${profile.equippedDecor['牌桌'] ? '裝備' : '裝備中'}</button></article>` : ''}${wishItemList.filter(d => d.cat === cat).map(d => `<article>${decorPicture(d)}<strong>${d.name}</strong><small>${profile.ownedDecor.includes(d.id) ? '已取得' : (d.masteryPet?'熟練度 '+d.xp+' 解鎖':'尚未取得・可預覽')}</small><button data-wish-equip="${d.id}" ${profile.ownedDecor.includes(d.id) ? '' : 'disabled'}>${profile.equippedDecor[cat] === d.id ? '卸下' : '裝備'}</button></article>`).join('')}${cat === '頭像框' ? Object.entries(frames).map(([k, f]) => `<article><span class="wish-sample-avatar basic" style="border:4px solid ${f.color}"><img src="${avatarSource()}"></span><strong>${f.name}</strong><small>${profile.frames.includes(k) ? '已取得' : '尚未取得'}</small><button data-basic-frame="${k}" ${profile.frames.includes(k) ? '' : 'disabled'}>${profile.frame === k && !profile.equippedDecor[cat] ? '裝備中' : '裝備'}</button></article>`).join('') : ''}</div><p class="tiny">純外觀，不影響卡牌數值。未取得可查看，但不能裝備。</p>`;
-} hubModal('森之藏匣・背包', body); document.querySelectorAll('[data-bag-cat]').forEach(b => b.onclick = () => inventory(b.dataset.bagCat)); document.querySelectorAll('[data-bag-avatar]').forEach(b => b.onclick = () => { let r = b.dataset.bagAvatar; if (!profile.ownedDecks.includes(r))
+} hubModal('森之藏匣・背包', body); 
+if(cat==='道具'&&window.FCOnlineDB?.()){const owner=activeAccount,el=$('fcLootBalance192');Promise.resolve(window.FCExploreRefresh191?.()).then(()=>{if(owner===activeAccount&&el===$('fcLootBalance192')&&el)el.textContent='怪物戰利品 ×'+(window.FCExploreLootCount?.()??'讀取中');}).catch(()=>{if(owner===activeAccount&&el===$('fcLootBalance192')&&el&&window.FCExploreLootCount?.()==null)el.textContent='怪物戰利品・讀取失敗，請重開背包';});}
+document.querySelectorAll('[data-bag-cat]').forEach(b => b.onclick = () => inventory(b.dataset.bagCat)); document.querySelectorAll('[data-bag-avatar]').forEach(b => b.onclick = () => { let r = b.dataset.bagAvatar; if (!profile.ownedDecks.includes(r))
     return; profile.avatar = ''; profile.avatarPet = r; saveProfile(); inventory('頭像'); }); document.querySelectorAll('[data-wish-equip]').forEach(b => b.onclick = () => { let d = wishItemList.find(d => d.id === b.dataset.wishEquip); if (!profile.ownedDecor.includes(d.id))
     return; if (profile.equippedDecor[d.cat] === d.id)
     delete profile.equippedDecor[d.cat];
@@ -160,11 +128,10 @@ else
     $('fcBagReasonTree').onclick = () => talentHub(); if ($('usePotion'))
     $('usePotion').onclick = potionHub; if ($('bagGacha'))
     $('bagGacha').onclick = () => { closeModal(); openWishGacha(); }; if ($('bagWishShop'))
-    $('bagWishShop').onclick = () => shopHub('wish'); if ($('dex'))
-    $('dex').onclick = collectionHub; }
+    $('bagWishShop').onclick = () => shopHub('wish');  }
 const legacyShop = shopHub;
 shopHub = function (zone = 'coins', fromGacha = false) { if (zone !== 'wish')
-    zone = 'coins'; hubModal('森林商店', `<div class="wish-tabs"><button id="coinShop" class="${zone === 'coins' ? 'primary' : ''}">${cashIcon('coins')} 絨幣區</button><button id="wishShop" class="${zone === 'wish' ? 'primary' : ''}">${cashIcon('shards')} 心願碎片區</button></div><p>${cashAmount('coins', profile.coins)}｜${cashAmount('shards', profile.shards)}｜${cashAmount('tickets', profile.tickets)}</p>${zone === 'wish' ? `<div class="wish-shop-item"><img src="${WISH_ART.ticket}"><div><strong>星彩抽獎券</strong><p>${cashAmount('shards', 50)} → ${cashAmount('tickets', 1)}（可十連抽）</p><button id="exchangeTicket" class="primary" ${profile.shards < 50 ? 'disabled' : ''}>兌換1張</button></div></div><p>重複抽中裝飾 ${cashAmount('shards', '＋2')}；重複魔獸牌組 ${cashAmount('shards', '＋10')}。珍寶及藥水可重複入庫。</p><button id="shopGacha">前往抽獎</button>` : `<div class="wish-shop-item"><img src="${wishPotionArt}"><div><strong>換心藥水</strong><p>持有 ${cashAmount('potions', profile.potions)}｜更換天賦一次</p><button id="buyWishPotion" ${profile.coins < 120 ? 'disabled' : ''}>${cashAmount('coins', 120)}</button></div></div><button id="oldFrameShop">原有頭像框商店</button><button id="shopGacha">前往抽獎</button>`}`); $('coinShop').onclick = () => shopHub('coins', fromGacha); $('wishShop').onclick = () => shopHub('wish', fromGacha); $('shopGacha').onclick = () => { closeModal(); openWishGacha(); }; if ($('exchangeTicket'))
+    zone = 'coins'; hubModal('森林商店', `<div class="wish-tabs"><button id="coinShop" class="${zone === 'coins' ? 'primary' : ''}">${cashIcon('coins')} 絨幣區</button><button id="wishShop" class="${zone === 'wish' ? 'primary' : ''}">${cashIcon('shards')} 心願碎片區</button></div><p>${cashAmount('coins', profile.coins)}｜${cashAmount('shards', profile.shards)}｜${cashAmount('tickets', profile.tickets)}</p>${zone === 'wish' ? `<div class="wish-shop-item"><img src="${WISH_ART.ticket}"><div><strong>星彩抽獎券</strong><p>${cashAmount('shards', 50)} → ${cashAmount('tickets', 1)}（可十連抽）</p><button id="exchangeTicket" class="primary" ${profile.shards < 50 ? 'disabled' : ''}>兌換1張</button></div></div><p>重複抽中裝飾 ${cashAmount('shards', '＋2')}；重複魔獸牌組 ${cashAmount('shards', '＋10')}。戰利品及藥水可重複入庫。</p><button id="shopGacha">前往抽獎</button>` : `<div class="wish-shop-item"><img src="${wishPotionArt}"><div><strong>換心藥水</strong><p>持有 ${cashAmount('potions', profile.potions)}｜更換天賦一次</p><button id="buyWishPotion" ${profile.coins < 120 ? 'disabled' : ''}>${cashAmount('coins', 120)}</button></div></div><button id="oldFrameShop">原有頭像框商店</button><button id="shopGacha">前往抽獎</button>`}`); $('coinShop').onclick = () => shopHub('coins', fromGacha); $('wishShop').onclick = () => shopHub('wish', fromGacha); $('shopGacha').onclick = () => { closeModal(); openWishGacha(); }; if ($('exchangeTicket'))
     $('exchangeTicket').onclick = () => { if (exchangeWish()) {
         saveProfile();
         shopHub('wish', fromGacha);
@@ -172,17 +139,12 @@ shopHub = function (zone = 'coins', fromGacha = false) { if (zone !== 'wish')
     $('buyWishPotion').onclick = () => { if (profile.coins < 120)
         return; profile.coins -= 120; profile.potions++; saveProfile(); shopHub('coins', fromGacha); }; if ($('oldFrameShop'))
     $('oldFrameShop').onclick = legacyShop; };
-function controlPanel(category = '道具') { let list = category === '道具' ? [['coins', '絨幣', profile.coins], ['shards', '心願碎片', profile.shards], ['tickets', '星彩抽獎券', profile.tickets], ['potions', '換心藥水', profile.potions]] : category === '珍寶' ? E.T.map(t => ['treasure:' + t[0], t[0], profile.treasures[t[0]] || 0]) : category === '魔獸牌組' ? [...ids, 'rabbit', 'deer'].map(r => ['deck:' + r, M[r].name, profile.ownedDecks.includes(r) ? 1 : 0]) : [...wishItemList.map(d => ['decor:' + d.id, d.name, profile.ownedDecor.includes(d.id) ? 1 : 0]), ...Object.entries(frames).filter(([k]) => k !== 'classic').map(([k, f]) => ['basic:' + k, f.name, profile.frames.includes(k) ? 1 : 0])]; list = list.filter(([k]) => !['deck:deer', 'decor:goddessAvatar', 'decor:goddessTable'].includes(k)); hubModal('開發測試控制台', `<p class="wish-warning">只修改目前登入的本機帳號。不是正式玩家功能。刪除已裝備物品會自動卸下。</p><div class="wish-tabs">${['道具', '珍寶', '外觀', '魔獸牌組'].map(c => `<button data-control-cat="${c}" class="${category === c ? 'primary' : ''}">${c}</button>`).join('')}</div><label>增減數量 <input id="controlAmount" type="number" min="1" max="999999" value="1"></label><div class="wish-control-list">${list.map(([k, n, v]) => `<div class="wish-control-row"><div><strong>${CURRENCY_ART[k] ? cashIcon(k) + ' ' : ''}${esc(n)}</strong><small>目前 ${v}</small></div><button data-control="${esc(k)}" data-delta="1">＋</button><button data-control="${esc(k)}" data-delta="-1" ${v ? '' : 'disabled'}>－</button></div>`).join('')}</div><button id="controlBag">查看背包</button><button id="controlShop">心願商店</button><button id="controlDraw">星彩券抽獎</button>`); document.querySelectorAll('[data-control-cat]').forEach(b => b.onclick = () => controlPanel(b.dataset.controlCat)); document.querySelectorAll('[data-control]').forEach(b => b.onclick = () => { let n = Math.max(1, wishInt($('controlAmount').value)) * Number(b.dataset.delta); controlChange(b.dataset.control, n); saveProfile(); controlPanel(category); }); $('controlBag').onclick = () => inventory(category === '外觀' ? '頭像框' : category); $('controlShop').onclick = () => shopHub('wish'); $('controlDraw').onclick = () => { closeModal(); openWishGacha(); }; }
+function controlPanel(category = '道具') { if(category==='珍寶')category='道具'; let list = category === '道具' ? [['coins', '絨幣', profile.coins], ['shards', '心願碎片', profile.shards], ['tickets', '星彩抽獎券', profile.tickets], ['potions', '換心藥水', profile.potions]] : category === '魔獸牌組' ? [...ids, 'rabbit', 'deer', 'snow'].map(r => ['deck:' + r, M[r].name, profile.ownedDecks.includes(r) ? 1 : 0]) : [...wishItemList.map(d => ['decor:' + d.id, d.name, profile.ownedDecor.includes(d.id) ? 1 : 0]), ...Object.entries(frames).filter(([k]) => k !== 'classic').map(([k, f]) => ['basic:' + k, f.name, profile.frames.includes(k) ? 1 : 0])]; list = list.filter(([k]) => !['deck:deer', 'decor:goddessAvatar', 'decor:goddessTable'].includes(k)); hubModal('開發測試控制台', `<p class="wish-warning">只修改目前登入的本機帳號。不是正式玩家功能。刪除已裝備物品會自動卸下。</p><div class="wish-tabs">${['道具', '外觀', '魔獸牌組'].map(c => `<button data-control-cat="${c}" class="${category === c ? 'primary' : ''}">${c}</button>`).join('')}</div><label>增減數量 <input id="controlAmount" type="number" min="1" max="999999" value="1"></label><div class="wish-control-list">${list.map(([k, n, v]) => `<div class="wish-control-row"><div><strong>${CURRENCY_ART[k] ? cashIcon(k) + ' ' : ''}${esc(n)}</strong><small>目前 ${v}</small></div><button data-control="${esc(k)}" data-delta="1">＋</button><button data-control="${esc(k)}" data-delta="-1" ${v ? '' : 'disabled'}>－</button></div>`).join('')}</div><button id="controlBag">查看背包</button><button id="controlShop">心願商店</button><button id="controlDraw">星彩券抽獎</button>`); document.querySelectorAll('[data-control-cat]').forEach(b => b.onclick = () => controlPanel(b.dataset.controlCat)); document.querySelectorAll('[data-control]').forEach(b => b.onclick = () => { let n = Math.max(1, wishInt($('controlAmount').value)) * Number(b.dataset.delta); controlChange(b.dataset.control, n); saveProfile(); controlPanel(category); }); $('controlBag').onclick = () => inventory(category === '外觀' ? '頭像框' : category); $('controlShop').onclick = () => shopHub('wish'); $('controlDraw').onclick = () => { closeModal(); openWishGacha(); }; }
 function controlChange(k, n) { if (!activeAccount)
     return false; if (['coins', 'shards', 'tickets', 'potions'].includes(k)) {
     profile[k] = wishInt(profile[k] + n);
     return true;
-} let [type, id] = k.split(':'); if (type === 'treasure') {
-    if (!E.T.some(t => t[0] === id))
-        return false;
-    profile.treasures[id] = wishInt((profile.treasures[id] || 0) + n);
-    return true;
-} let a = type === 'deck' ? profile.ownedDecks : type === 'decor' ? profile.ownedDecor : type === 'basic' ? profile.frames : null; if (!a)
+} let [type, id] = k.split(':'); if (type === 'treasure')return false; let a = type === 'deck' ? profile.ownedDecks : type === 'decor' ? profile.ownedDecor : type === 'basic' ? profile.frames : null; if (!a)
     return false; if (n > 0) {
     if (!a.includes(id))
         a.push(id);
@@ -212,3 +174,8 @@ $('hubBag').onclick = () => inventory();
 $('hubShop').onclick = () => shopHub();
 $('hubControl').onclick = () => controlPanel();
 $('hubMastery').onclick = () => masteryHub();
+
+// V0.18.12: disable the old collection route; keep old data solely for migration.
+collectionHub=function(){inventory('道具');};
+if($('hubDex'))$('hubDex').onclick=()=>talentHub();
+if($('collection'))$('collection').onclick=()=>inventory('道具');

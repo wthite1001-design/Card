@@ -1,0 +1,40 @@
+#fcChristmas193{position:fixed;inset:0;z-index:9998;overflow:auto;background:linear-gradient(100deg,#10202be8,#132533dc),url('../assets/christmas193/home.webp') center/cover;color:#fdf4db;font-family:inherit;touch-action:pan-y}
+#fcChristmas193[hidden]{display:none!important}
+.fcXmasShell{min-height:100%;max-width:1500px;margin:auto;padding:clamp(12px,2vw,28px);box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
+.fcXmasShell header,.fcXmasDialog header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.fcXmasShell h1,.fcXmasShell h2,.fcXmasDialog h2{margin:0;color:#ffe8ac}
+.fcXmasShell h1{font-size:clamp(23px,3vw,38px)}.fcXmasShell h2{font-size:clamp(17px,2vw,24px)}
+.fcXmasShell p,.fcXmasDialog p{margin:6px 0;color:#e4ebf0;line-height:1.5;font-size:clamp(13px,1.5vw,17px)}
+.fcXmasShell small{color:#d2dce8;display:block}.fcXmasCurrency{display:flex;align-items:center;gap:5px;white-space:nowrap}.fcXmasCurrency img{width:36px;height:36px;object-fit:contain}
+.fcXmasShell main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px;flex:1;align-items:start}
+.fcXmasHero,.fcXmasRank{border:1px solid #c5ac72;border-radius:15px;background:#101a2cdb;box-shadow:0 6px 26px #05091088;overflow:hidden}
+.fcXmasHero{display:grid;grid-template-columns:minmax(125px,.8fr) minmax(0,1.3fr);align-items:stretch}
+.fcXmasSnow{position:relative;min-height:300px;background:radial-gradient(ellipse at 50% 50%,#c3ecff54,transparent 70%);display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+.fcXAdult{width:100%;max-height:55vh;min-height:230px;object-fit:contain;object-position:center bottom}
+.fcXSpeech{background:#152d46e8;border:1px solid #b5cddf88;border-radius:10px;padding:10px;line-height:1.5;font-size:clamp(12px,1.3vw,16px);margin:8px}
+.fcXmasActions,.fcXmasRank{padding:14px;display:grid;gap:8px}.fcXmasActions>button{width:100%}
+#fcChristmas193 button{border:1px solid #bca474;background:#233a4f;color:#fff2d5;min-height:36px;padding:8px 13px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation}
+#fcChristmas193 button:disabled{opacity:.4;cursor:default}#fcChristmas193 .fcXPrimary{background:linear-gradient(#98443c,#5b262d);border-color:#f6d891;min-height:46px}
+.fcXmasBest,.fcXPity{color:#ffe3a6;font-size:14px;padding:8px;border-radius:8px;background:#172b40}
+.fcXmasBoxRow{display:flex;align-items:center;gap:8px;background:#1d2a3c;padding:9px;border-radius:12px}.fcXmasBoxRow>img{width:70px;height:77px;object-fit:contain}.fcXmasBoxRow>div{display:grid;gap:4px;flex:1}.fcXmasNote{font-size:12px!important;color:#bed0e2!important}
+.fcXmasRank table{width:100%;border-collapse:collapse;font-size:clamp(12px,1.35vw,16px);font-variant-numeric:tabular-nums}.fcXmasRank th,.fcXmasRank td{padding:5px 4px;text-align:center;border-bottom:1px solid #c7ba8f30}.fcXmasRank td:nth-child(2),.fcXmasRank th:nth-child(2){text-align:left;overflow-wrap:anywhere}.fcXmasRank tr:nth-child(-n+3) td:first-child{color:#ffd66d;font-weight:bold}.fcXBoxSmall{height:31px;width:31px;object-fit:contain}
+.fcXmasShell footer{min-height:22px;color:#ffcf87;position:sticky;bottom:0;background:#142235ee;padding:5px}
+.fcXCommission{border:1px solid #e6c47a;padding:10px;border-radius:10px;background:#473526}
+.fcXmasDialog{position:fixed;inset:0;display:grid;place-items:center;background:#08121bdc;z-index:10000;padding:12px}.fcXmasDialog>div{width:min(900px,96vw);max-height:92vh;overflow:auto;padding:18px;background:#15263b;border:1px solid #d4b978;border-radius:15px;box-sizing:border-box}.fcXRewardGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0}.fcXRewardGrid article{display:flex;flex-direction:column;align-items:center;padding:8px;background:#21384c;border-radius:9px;text-align:center}.fcXRewardGrid img{width:100%;height:100px;object-fit:contain}.fcXRewardGrid p{font-size:13px}
+.fcXmasGame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#151d2c}
+.fcXHome193{background-image:url('../assets/christmas193/home.webp')!important;background-size:cover!important;background-position:center!important}
+.fcXFrame193{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:2}
+.fcXTitle193{display:inline-grid;place-items:center;min-height:28px;min-width:112px;padding:2px 14px;background-size:100% 100%;background-repeat:no-repeat;color:#533b25;font-weight:bold;font-size:12px;text-shadow:0 0 3px white}
+@media(max-width:760px) and (orientation:portrait){.fcXmasShell main{grid-template-columns:1fr}.fcXmasHero{grid-template-columns:120px minmax(0,1fr)}.fcXAdult{max-height:270px}.fcXmasShell header{gap:6px}.fcXmasShell header button{padding:6px}.fcXmasCurrency img{width:25px;height:25px}}
+@media(max-height:520px) and (orientation:landscape){.fcXmasShell{padding:8px}.fcXmasShell main{grid-template-columns:1.35fr 1fr;gap:8px}.fcXmasHero{grid-template-columns:100px minmax(0,1fr)}.fcXmasActions,.fcXmasRank{padding:8px}.fcXmasHero h2,.fcXmasRank h2{font-size:16px}.fcXmasBoxRow>img{width:45px;height:49px}.fcXmasShell h1{font-size:22px}.fcXmasRank td{padding:2px}.fcXBoxSmall{height:24px;width:24px}}
+#home #profileBtn .fcXmasFrame{position:relative!important;display:block!important;isolation:isolate!important;overflow:hidden!important}
+#home #profileBtn .fcXmasFrame #playerAvatar,#dialog .wish-sample-avatar:has(.fcXFrame193)>img:first-child,.fcTravelerAvatar.fcXmasFrame .fcTravelerFace{position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;width:68%!important;height:68%!important;transform:translate(-50%,-50%)!important;object-fit:cover!important;border-radius:50%!important;overflow:hidden!important;margin:0!important}
+#home #profileBtn .fcXmasFrame .fcXFrame193,#dialog .wish-sample-avatar .fcXFrame193{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;z-index:3!important}
+#diceStage[data-skin=xmasDice] .dieFace{background:var(--die-art191) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
+#diceStage[data-skin=xmasDice] .dieFace::before{display:none}
+#diceStage[data-skin=xmasDice] .dieFace strong{color:#18314d!important;text-shadow:0 0 3px #fff!important}
+#diceStage[data-skin=xmasDice] .pipGrid{width:52%;height:52%}
+#diceStage[data-skin=xmasDice] .pipGrid .pipOn{background:#163652!important;border:1px solid #e6f7ff}
+.fcXBattleTitle{display:inline-grid;place-items:center;padding:1px 12px;min-height:24px;background-size:100% 100%;color:#533b25;font-size:12px;font-weight:bold}
+/* The measured transparent opening of the supplied animated frame is slightly above center. */
+#home #profileBtn .fcXmasFrame #playerAvatar,#dialog .wish-sample-avatar:has(.fcXFrame193)>img:first-child,.fcTravelerAvatar.fcXmasFrame .fcTravelerFace{top:47%!important;width:70%!important;height:63%!important}
