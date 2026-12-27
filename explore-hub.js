@@ -1,11 +1,11 @@
 (function () {
     "use strict";
-    const role = { fox: "戰鬥型", rabbit: "探索型", cat: "探索型", slime: "輔助型", deer: "輔助型" };
-    const species = { fox: "九尾幻狐", cat: "月影幻貓", slime: "夢境史萊姆", rabbit: "電子兔姬", deer: "森冠聖鹿" };
+    const role = { fox: "戰鬥型", rabbit: "探索型", cat: "探索型", slime: "輔助型", deer: "輔助型",snow:"探索型" };
+    const species = { fox: "九尾幻狐", cat: "月影幻貓", slime: "夢境史萊姆", rabbit: "電子兔姬", deer: "森冠聖鹿",snow:"雪精靈" };
     const supply = {"attack":["赤焰戰符",40,"開局攻擊力 +1",0],"defense":["鐵壁護腕",40,"開局防禦力 +1",1],"charm":["守護護符",40,"生命上限與生命 +5",2],"moon":["月光墜飾",35,"魔力上限與魔力 +10",3],"barrier":["聖盾寶珠",35,"首次受負面狀態時抵抗一次",4],"spark":["雷光護符",35,"第1輪行動能量 +1",5],"deckpack":["旅人卡袋",30,"開局額外抽1張卡",6],"boots":["飛羽靴",40,"首次行動骰額外 +2 步",7],"wreath":["森葉花環",30,"前2輪額外回復5 MP",8],"luck":["幸運草吊墜",35,"開局額外獲得10局內絨幣",9],"scroll":["旅人卷軸",30,"開局額外抽1張卡牌",10],"compass":["暖雪指南針",35,"額外取得一條約略線索",11],"potion":["暖心藥水",25,"額外攜帶一瓶暖心藥水",0]};
-    const adultPaths = { fox: "assets/explore-adult-fox.png", cat: "assets/explore-adult-cat.png", slime: "assets/explore-adult-slime.png", deer: "assets/explore-adult-deer.png", rabbit: "assets/explore-adult-rabbit.png" };
+    const adultPaths = { fox: "assets/explore-adult-fox.png", cat: "assets/explore-adult-cat.png", slime: "assets/explore-adult-slime.png", deer: "assets/explore-adult-deer.png", rabbit: "assets/explore-adult-rabbit.png",snow:"assets/christmas193/snow-adult.webp" };
     const reasonNames = { rest: "疲憊之心", quiet: "紛擾之心", warm: "牽絆之心", restart: "迷途之心", release: "烈焰之心", free: "自由之心" };
-    const growthWords = { fox: "旅人，我的九尾終於能化作人形了。往後，也請讓我陪在你身旁。", cat: "這段旅程裡的月光與溫柔，我都記得。現在，換我守護你。", slime: "原來長大是這樣的感覺！我還是最喜歡你的摸摸。", rabbit: "形態同步完成。新的旅程啟動！請繼續與我同行。", deer: "森林見證了我們的誓約。我的新形態，願為你守護每一段旅途。" };
+    const growthWords = { fox: "旅人，我的九尾終於能化作人形了。往後，也請讓我陪在你身旁。", cat: "這段旅程裡的月光與溫柔，我都記得。現在，換我守護你。", slime: "原來長大是這樣的感覺！我還是最喜歡你的摸摸。", rabbit: "形態同步完成。新的旅程啟動！請繼續與我同行。", deer: "森林見證了我們的誓約。我的新形態，願為你守護每一段旅途。",snow:"我會把每一條雪徑都記在心裡。" };
     const itemIcon=i=>'<span class="fc178-sprite entry" style="--sx:'+((i%4)*100/3)+'%;--sy:'+(Math.floor(i/4)*50)+'%"></span>';
     const e = s => esc(String(s ?? "")), db = () => window.FCOnlineDB?.();
     let room = null, active = false, busy = false, pollBusy=false, cancelBusy=false, cancelPending=false, mutation=null, attempt=null, deckOpen=false, watch = null, boot = null, lastInfo = null, lastInfoOwner = null, infoSeq = 0, checked = new Set(), petChoice = null, seats = 3, mode = "queue", errorText = "", serial = 0, owner = null, growthQueue = [];
@@ -136,9 +136,9 @@
     function makeConfig(m, n, r) {
         const equipped = profile.equippedDecor?.['牌桌'];
         const tableSkin = profile.ownedDecor?.includes(equipped) && ['electronicTable', 'goddessTable'].includes(equipped) ? equipped : 'wood';
-        const custom=window.FCMastery191?.equipped('牌桌');const dice=window.FCMastery191?.equipped('骰子');const title=window.FCMastery191?.equipped('稱號');
+        const event=cat=>wishItemList.find(d=>d.event&&d.cat===cat&&profile.ownedDecor?.includes(d.id)&&profile.equippedDecor?.[cat]===d.id);const custom=event('牌桌')||window.FCMastery191?.equipped('牌桌');const dice=event('骰子')||window.FCMastery191?.equipped('骰子');const title=event('稱號')||window.FCMastery191?.equipped('稱號');
         const tableArt = custom?custom.src():tableSkin === 'electronicTable' ? window.WISH_ART?.table : tableSkin === 'goddessTable' ? 'assets/goddess-table.gif' : null;
-        return { mode: m, n, pet: r, adult: adult(r), reason: profile.talent || "free", reasonLevel: skillLevel(), reasonNodes: currentReasonTree().nodes, name: profile.name, avatar: profile.avatar, frame: profile.equippedDecor?.["頭像框"], tableSkin:custom?custom.id:tableSkin, tableArt, diceSkin:dice?.masteryPet||"obsidian",title:title?.id||null,avatarPet:profile.avatarPet };
+        return { mode: m, n, pet: r, adult: adult(r), reason: profile.talent || "free", reasonLevel: skillLevel(), reasonNodes: currentReasonTree().nodes, name: profile.name, avatar: profile.avatar, frame: profile.equippedDecor?.["頭像框"], tableSkin:custom?custom.id:tableSkin, tableArt, diceSkin:dice?.event?dice.id:dice?.masteryPet||"obsidian",title:title?.id||null,avatarPet:profile.avatarPet };
     }
     const saveKey=()=> "fc-practice188:"+String(activeAccount);
     const rankKey=()=> "fc-ranked188:"+String(activeAccount);
@@ -174,9 +174,9 @@
     }
     window.FCExploreBridge = {
         boot: () => boot,
-        travelerFrameAssets: frame => /^mastery191-frame-(fox|cat|slime|rabbit|deer)$/.test(frame||"")?[new URL("assets/mastery191/frame-"+frame.split("-").at(-1)+".png",document.baseURI).href]:frame==="goddessAvatar"?[new URL("assets/goddess-avatar.webp",document.baseURI).href]:frame==="electronicAvatar"?(window.WISH_ART?.avatars||[]).filter(x=>typeof x==="string").map(x=>new URL(x,document.baseURI).href):[],
+        travelerFrameAssets: frame => frame==="xmasFrame"?[new URL("assets/christmas193/frame.gif",document.baseURI).href]:/^mastery191-frame-(fox|cat|slime|rabbit|deer)$/.test(frame||"")?[new URL("assets/mastery191/frame-"+frame.split("-").at(-1)+".png",document.baseURI).href]:frame==="goddessAvatar"?[new URL("assets/goddess-avatar.webp",document.baseURI).href]:frame==="electronicAvatar"?(window.WISH_ART?.avatars||[]).filter(x=>typeof x==="string").map(x=>new URL(x,document.baseURI).href):[],
         savePractice: storePractice,
-        localTraveler: ()=>{const r=window.FCRankInfo?.();return {name:profile.name,avatar:profile.avatar,avatarPet:profile.avatarPet,title:window.FCMastery191?.equipped("稱號")?.id,frame:profile.equippedDecor?.["頭像框"],travelerId:$("fcTravelerID")?.textContent?.match(/\b\d{6}\b/)?.[0],rank:db()?(r?rankReward(r.points||0).name:"段位同步中"):"訪客（不計排位）",matches:r?.matches??null,wins:r?.wins??null,favorites:[]};},
+        localTraveler: ()=>{const r=window.FCRankInfo?.();return {name:profile.name,avatar:profile.avatar,avatarPet:profile.avatarPet,title:profile.ownedDecor?.includes(profile.equippedDecor?.["稱號"])?profile.equippedDecor["稱號"]:null,frame:profile.equippedDecor?.["頭像框"],travelerId:$("fcTravelerID")?.textContent?.match(/\b\d{6}\b/)?.[0],rank:db()?(r?rankReward(r.points||0).name:"段位同步中"):"訪客（不計排位）",matches:r?.matches??null,wins:r?.wins??null,favorites:[]};},
         travelerInfo: async i=>{const c=db();if(!c)return i===0?window.FCExploreBridge.localTraveler():null;const {data,error}=await c.rpc('fc_traveler184',{p_room:boot?.mode==='online'?(boot?.room?.id||room?.id):null,p_index:i});if(error)throw Error(error.message);return {...data,rank:rankReward(data.points||0).name};},
         assetsReady: async () => { if(boot)boot.loading=false;await window.FCLoad?.matchReady(); },
         assetProgress: (n,total)=>window.FCLoad?.progress(n,total),
@@ -477,6 +477,10 @@
         return t?.reason === profile.talent ? { reason: t.reason, points: Math.min(4, Math.max(0, Number(t.points) || 0)), nodes: Array.isArray(t.nodes) ? t.nodes.slice(0, 4) : [] } : localTree();
     }
     window.FCExploreRefresh191=()=>readInfo();
+    window.FCExploreAdoptLoot192=(owner,receipt)=>{
+       if(owner!==activeAccount||lastInfoOwner!==owner||!lastInfo||!Number.isSafeInteger(Number(receipt?.materials))||receipt?.materials==null)return;
+       lastInfo={...lastInfo,materials:Number(receipt.materials)};
+    };
     window.FCExploreLootCount = () => lastInfoOwner === activeAccount && lastInfo ? Number(lastInfo.materials) || 0 : null;
     function reasonTreeReady() { return !!(db() && lastInfoOwner === activeAccount && lastInfo?.tree?.reason === profile.talent); }
     function applyLocalTree(t) {
