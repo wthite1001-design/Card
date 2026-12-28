@@ -63,7 +63,7 @@ async function launch(practice){
  try{
   if(!practice&&(!state?.accepting||!db()))throw Error('活動尚未正式開始或已截止');if(!practice&&state.remainingToday===0)throw Error('今日正式料理 30 場已用完，仍可練習');
   run={ranked:!practice,petArt:petArt()};
-  activeFrame=document.createElement('iframe');activeFrame.className='fcXmasGame';activeFrame.title='聖誕料理挑戰';activeFrame.allow='fullscreen';activeFrame.setAttribute('allowfullscreen','');activeFrame.src='christmas-cook.html?v=0.18.14';root.append(activeFrame);
+  activeFrame=document.createElement('iframe');activeFrame.className='fcXmasGame';activeFrame.title='聖誕料理挑戰';activeFrame.allow='fullscreen; autoplay';activeFrame.setAttribute('allowfullscreen','');activeFrame.src='christmas-cook.html?v=0.18.15';root.append(activeFrame);
  }catch(e){busy=false;render();msg(e.message);}finally{busy=false;}
 }
 async function settle(id,presses){
