@@ -12,7 +12,7 @@ function profileAdult(r) { return typeof profile !== 'undefined' && profile.form
 function formAdult(p) { return !!(p && (p.adultForm ?? (p === g?.players[0] && profileAdult(p.r)))); }
 function adultCard(c, p = g?.players[0]) { return p ? formAdult(p) : profileAdult(c.r); }
 const cardArt = (c, p = g?.players[0]) => adultCard(c, p) && FC_ADULT_CARDS[c.r]?.[c.i] ? FC_ADULT_CARDS[c.r][c.i] : c.r === 'rabbit' ? window.RABBIT_TEST_ART.cards[[0, 1, 2, 3, 4, 5, 6, 9, 7, 8][c.i]] : asset(c.r + c.i + '.webp');
-const petArt = (r, expression = 'idle') => r === 'snow' ? 'assets/christmas193/snow-'+(expression==='pat'?'pat':'pet')+'.webp' : r === 'deer' ? asset(expression === 'pat' ? 'deer-pat.webp' : 'deer-idle.webp') : r === 'rabbit' ? window.RABBIT_TEST_ART.pet : asset(r + '-' + expression + '.webp');
+const petArt = (r, expression = 'idle') => r === 'snow' ? window.FCChristmasArt('snow-'+(expression==='pat'?'pat':'pet')+'.webp') : r === 'deer' ? asset(expression === 'pat' ? 'deer-pat.webp' : 'deer-idle.webp') : r === 'rabbit' ? window.RABBIT_TEST_ART.pet : asset(r + '-' + expression + '.webp');
 const treasureArt = t => asset('treasure' + t[4] + '.webp');
 let choice = 'slime', g = null, aiTimer = null, toastTimer = null, awTimer = null, epoch = 0, paused = false, modalType = '', myTime = 100000, lastTick = 0, lastRound = 0, drag = null, selected = null, sound = false, recorded = false, collectionSaved = false, trimIds = new Set(), aiBusy = false, matchDifficulty = 'normal';
 const PET_WORDS = {snow:{welcome:'雪花帶我回到你的身邊。',ai:['跟著霜痕走吧。'],online:['我會替大家照亮雪徑。'],battle:['這裡有冰晶的氣息。','旅人，往這邊走。']}, deer: { welcome: '旅人，森林歡迎你。', ai: ['選擇今日的誓約吧。', '我會守護這片森林。'], online: ['願森林庇佑大家。', '期待下一次同行。'], battle: ['聽見森林的低語了嗎？', '讓誓約指引我們。', '翡翠會一直陪著你。'] },
@@ -394,7 +394,7 @@ function animateAwake(i) {
     clearTimeout(aiTimer);
     showTurn();
     let p = g.players[i], m = M[p.r], aw = $('awakening'), r = p.r;
-    let adultStart = formAdult(p), adult = adultStart ? ((i === 0 && profile.adultArt?.[r]) || FC_LOGIN_ADULTS[r] || FC_ADULT_CARDS[r][7]) : null, portrait = adultStart ? adult : petArt(r);
+    let adultStart = formAdult(p), adult = adultStart ? ((i === 0 && (r==='snow'?window.FCChristmasArt('snow-adult.webp'):profile.adultArt?.[r])) || FC_LOGIN_ADULTS[r] || FC_ADULT_CARDS[r][7]) : null, portrait = adultStart ? adult : petArt(r);
     aw.className = 'awakening fc-awake ' + r + (adultStart ? ' fc-adult-start' : ' fc-beast-awake');
     let fx = r === 'slime' ? '<div class="fc-aw-bubble-ring"></div>' + Array.from({ length: 12 }, (_, j) => `<i class="fc-aw-bubble" style="--x:${(j * 37) % 95}%;--s:${18 + (j % 4) * 16}px;--d:${j * .075}s"></i>`).join('') + Array.from({ length: 4 }, (_, j) => `<img class="fc-aw-clone" src="${adultStart ? adult : petArt(r)}" style="--x:${Math.cos(j * Math.PI / 2) * 110}px;--y:${Math.sin(j * Math.PI / 2) * 110}px;--d:${j * .08}s">`).join('') :
         r === 'cat' ? '<div class="fc-aw-moon"></div>' + Array.from({ length: 8 }, (_, j) => `<i class="fc-aw-butterfly" style="--x:${Math.cos(j * Math.PI / 4) * 145}px;--y:${Math.sin(j * Math.PI / 4) * 115}px;--d:${j * .12}s"></i>`).join('') :
@@ -647,7 +647,7 @@ function syncDay() { if (profile.day !== today()) {
 function avatarPetChoice(p = profile) { let owned = Array.isArray(p.ownedDecks) ? p.ownedDecks : []; return owned.includes(p.avatarPet) ? p.avatarPet : owned[0] || ''; }
 function avatarSource(p = profile) { return p.avatar || petArt(avatarPetChoice(p) || 'cat'); }
 function refreshHub() { let a = $('playerAvatar'); if (!a)
-    return; a.src = avatarSource(); a.style.borderColor = (frames[profile.frame] || frames.classic).color; $('playerName').textContent = profile.name; $('playerRank').textContent = `${rankName()} · ${profile.rank}點（人機）`; $('wallet').innerHTML = cashAmount('coins', profile.coins); $('hubTalent').textContent = profile.talent ? `${E.TALENTS[profile.talent].name} · 心契 ${treeState().nodes.length}/${TREE_CAP} · ${E.TALENTS[profile.talent].skill}` : '尚未完成首次天賦測驗'; let r = profile.equipped || 'slime', pets = $('hubPets'); let src = profileAdult(r) ? (profile.adultArt?.[r] || FC_LOGIN_ADULTS[r] || petArt(r)) : petArt(r); if (pets.dataset.equipped !== r + src.slice(-30)) {
+    return; a.src = avatarSource(); a.style.borderColor = (frames[profile.frame] || frames.classic).color; $('playerName').textContent = profile.name; $('playerRank').textContent = `${rankName()} · ${profile.rank}點（人機）`; $('wallet').innerHTML = cashAmount('coins', profile.coins); $('hubTalent').textContent = profile.talent ? `${E.TALENTS[profile.talent].name} · 心契 ${treeState().nodes.length}/${TREE_CAP} · ${E.TALENTS[profile.talent].skill}` : '尚未完成首次天賦測驗'; let r = profile.equipped || 'slime', pets = $('hubPets'); let src = profileAdult(r) ? ((r==='snow'?window.FCChristmasArt('snow-adult.webp'):profile.adultArt?.[r]) || FC_LOGIN_ADULTS[r] || petArt(r)) : petArt(r); if (pets.dataset.equipped !== r + src.slice(-30)) {
     pets.dataset.equipped = r + src.slice(-30);
     pets.innerHTML = `<img src="${src}" alt="${M[r].nick}">`;
 } $('equippedName').textContent = M[r].name + '・' + MASTER[tier(r)][0]; if (profile.title)
@@ -762,7 +762,7 @@ else
     doAccount(false); };
 showLogin();
 function collection() { collectionHub(); }
-const FC_LOGIN_ADULTS = {snow:'assets/christmas193/snow-adult.webp', "deer": "assets/deer-adult.webp", "slime": "assets/f9bfe1fc24e97bb93a4c.webp", "cat": "assets/27f9360ce158ecee64fa.webp", "fox": "assets/c0e2efbabc87e1e009b8.webp" };
+const FC_LOGIN_ADULTS = {snow:window.FCChristmasArt('snow-adult.webp'), "deer": "assets/deer-adult.webp", "slime": "assets/f9bfe1fc24e97bb93a4c.webp", "cat": "assets/27f9360ce158ecee64fa.webp", "fox": "assets/c0e2efbabc87e1e009b8.webp" };
 $('loginPets').innerHTML = ids.map(r => `<img src="${FC_LOGIN_ADULTS[r]}" alt="${M[r].name} 成年體">`).join('');
 const MASTER = [['初遇之絨', 0, '基本牌組與撫摸'], ['暖心之伴', 300, '專屬頭像與稱號'], ['共夢之友', 900, '專屬卡背與故事'], ['靈魂之契', 1800, '專屬邊框與羈絆篇'], ['永恆之絆', 3000, '成年形態及自由切換']];
 function seat(i) { return i === 0 ? '我方' : '電腦' + i; }
@@ -773,7 +773,7 @@ function renderSeats() { let lead = E.leader(g); let high = Math.max(0, ...g.pla
 function animateAdultForm(r) {
     if (g || !profileAdult(r))
         return;
-    let aw = $('awakening'), img = profile.adultArt?.[r] || FC_LOGIN_ADULTS[r] || FC_ADULT_CARDS[r][7], session = epoch;
+    let aw = $('awakening'), img = (r==='snow'?window.FCChristmasArt('snow-adult.webp'):profile.adultArt?.[r]) || FC_LOGIN_ADULTS[r] || FC_ADULT_CARDS[r][7], session = epoch;
     clearTimeout(awTimer);
     aw.className = 'awakening fc-adult-unlock';
     aw.innerHTML = `<div class="fc-form-glow"></div><img class="fc-form-portrait" src="${img}" alt="成年體"><div class="fc-form-label"><strong>成年形態</strong><small>${M[r].name}・專屬卡面已切換</small></div>`;

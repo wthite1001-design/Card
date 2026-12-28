@@ -10,7 +10,8 @@
             config.pet = o.pet;
     }
     catch { }
-    let unlocked = false, exploreScene = null, scene = '', music = null, musicEpoch = 0, fx = {}, last = {}, revealTimer = null;
+    src.christmas = src.lobby;
+    let christmasScene = false, unlocked = false, exploreScene = null, scene = '', music = null, musicEpoch = 0, fx = {}, last = {}, revealTimer = null;
     const levels = { click: .45, draw: .65, play: .7, win: .65, pet: .5, slime: .6, chest: .75, blue: .65, purple: .75, gold: .85 };
     const store = () => { try {
         localStorage.setItem(key, JSON.stringify(config));
@@ -37,7 +38,7 @@
         clearInterval(timer);
         done?.();
     } }, 45); }
-    function desired() { return exploreScene ? exploreScene === 'battle' ? 'battle' : 'lobby' : !byId('gachaOverlay').classList.contains('hidden') ? 'gacha' : !byId('battle').classList.contains('hidden') ? 'battle' : 'lobby'; }
+    function desired() { return christmasScene ? 'christmas' : exploreScene ? exploreScene === 'battle' ? 'battle' : 'lobby' : !byId('gachaOverlay').classList.contains('hidden') ? 'gacha' : !byId('battle').classList.contains('hidden') ? 'battle' : 'lobby'; }
     function sync() { let next = desired(); if (!unlocked || document.hidden || !config.music) {
         if (music) {
             music.pause();
@@ -158,7 +159,7 @@
     }
     else
         sync(); });
-    window.FluffyAudio = { reveal, settings, config, scene: () => scene, pet, effect, setExploreScene(s) { exploreScene = ['explore', 'battle'].includes(s) ? s : null; unlock(); sync(); }, setConfig(k, v) { if (k === 'pet')
+    window.FluffyAudio = { reveal, settings, config, scene: () => scene, pet, effect, setChristmasScene(on) { christmasScene = !!on; unlock(); sync(); }, setExploreScene(s) { exploreScene = ['explore', 'battle'].includes(s) ? s : null; unlock(); sync(); }, setConfig(k, v) { if (k === 'pet')
             config.pet = !!v;
         else if (['music', 'sfx'].includes(k) && Number.isFinite(v))
             config[k] = Math.max(0, Math.min(1, v)); update(); } };

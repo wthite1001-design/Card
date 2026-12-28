@@ -1,4 +1,4 @@
-#fcChristmas193{position:fixed;inset:0;z-index:9998;overflow:auto;background:linear-gradient(100deg,#10202be8,#132533dc),url('../assets/christmas193/home.webp') center/cover;color:#fdf4db;font-family:inherit;touch-action:pan-y}
+#fcChristmas193{position:fixed;inset:0;z-index:9998;overflow:auto;background:linear-gradient(100deg,#10202bbd,#132533bd),var(--fcXmasHomeArt) center/cover;color:#fdf4db;font-family:inherit;touch-action:pan-y}
 #fcChristmas193[hidden]{display:none!important}
 .fcXmasShell{min-height:100%;max-width:1500px;margin:auto;padding:clamp(12px,2vw,28px);box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
 .fcXmasShell header,.fcXmasDialog header{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -22,7 +22,7 @@
 .fcXCommission{border:1px solid #e6c47a;padding:10px;border-radius:10px;background:#473526}
 .fcXmasDialog{position:fixed;inset:0;display:grid;place-items:center;background:#08121bdc;z-index:10000;padding:12px}.fcXmasDialog>div{width:min(900px,96vw);max-height:92vh;overflow:auto;padding:18px;background:#15263b;border:1px solid #d4b978;border-radius:15px;box-sizing:border-box}.fcXRewardGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:10px 0}.fcXRewardGrid article{display:flex;flex-direction:column;align-items:center;padding:8px;background:#21384c;border-radius:9px;text-align:center}.fcXRewardGrid img{width:100%;height:100px;object-fit:contain}.fcXRewardGrid p{font-size:13px}
 .fcXmasGame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#151d2c}
-.fcXHome193{background-image:url('../assets/christmas193/home.webp')!important;background-size:cover!important;background-position:center!important}
+.fcXHome193{background-image:var(--fcXmasHomeArt)!important;background-size:cover!important;background-position:center!important}
 .fcXFrame193{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:2}
 .fcXTitle193{display:inline-grid;place-items:center;min-height:28px;min-width:112px;padding:2px 14px;background-size:100% 100%;background-repeat:no-repeat;color:#533b25;font-weight:bold;font-size:12px;text-shadow:0 0 3px white}
 @media(max-width:760px) and (orientation:portrait){.fcXmasShell main{grid-template-columns:1fr}.fcXmasHero{grid-template-columns:120px minmax(0,1fr)}.fcXAdult{max-height:270px}.fcXmasShell header{gap:6px}.fcXmasShell header button{padding:6px}.fcXmasCurrency img{width:25px;height:25px}}
@@ -38,3 +38,8 @@
 .fcXBattleTitle{display:inline-grid;place-items:center;padding:1px 12px;min-height:24px;background-size:100% 100%;color:#533b25;font-size:12px;font-weight:bold}
 /* The measured transparent opening of the supplied animated frame is slightly above center. */
 #home #profileBtn .fcXmasFrame #playerAvatar,#dialog .wish-sample-avatar:has(.fcXFrame193)>img:first-child,.fcTravelerAvatar.fcXmasFrame .fcTravelerFace{top:47%!important;width:70%!important;height:63%!important}
+
+/* 0.18.14: fit the supplied adult portrait in short landscape windows. */
+.fcXmasSnow{position:sticky;top:0;align-self:start;min-height:0;justify-content:flex-start}
+.fcXAdult{min-height:0;max-height:clamp(125px,46vh,380px);width:100%;object-fit:contain}
+@media(max-height:520px) and (orientation:landscape){.fcXAdult{height:clamp(115px,43vh,185px)}.fcXSpeech{margin:4px;padding:6px;font-size:11px}.fcXmasShell header{gap:5px}.fcXmasActions{gap:5px}.fcXmasActions>button#fcXmasPoolTop{min-height:28px;padding:4px;font-size:12px}}
