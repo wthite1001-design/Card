@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b221e">
+<meta name="theme-color" content="#712b2e">
 <title>絨語祕境｜聖誕大餐</title>
 <style>
 :root{--bg:#0a201b;--panel:#142e28;--panel2:#1d3830;--line:#a68b5055;--gold:#e8cd91;--text:#f7f0df;--muted:#a7bcac;--green:#89dca6;--red:#ff9b94;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--text);font-size:16px}
@@ -209,10 +209,55 @@
   .sequence-panel{padding:3px 5px;gap:3px}
 }
 @media(orientation:portrait){.sequence{--cue-size:clamp(38px,12vw,58px)}.sequence[data-rows="1"]{--cue-size:clamp(40px,15vw,72px)}}
+
+/* v0.18.15: Original Christmas kitchen, stable standalone asset URL.
+   Background is independent from game JS and remains visible during cooking. */
+:root{--bg:#7f4634;--panel:#fff1d7;--panel2:#f4d5ac;--line:#f6d8a1;--gold:#ffe1a1;--text:#fff5e5;--muted:#ffe8cf;--green:#bdf4bd;--red:#ffc4b9}
+html,body{background:#865340}
+body{background:#865340;isolation:isolate}
+.scene-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+ background-color:#a26743;
+ background-image:url("./assets/christmas193/kitchen-background.webp?v=0.18.15"),url("./assets/christmas193/cooking/background.webp?v=0.18.15");
+ background-size:cover;background-position:center bottom;background-repeat:no-repeat}
+.app{z-index:1}
+.top{background:linear-gradient(100deg,rgba(95,25,34,.93),rgba(124,48,40,.83));border-color:#f5d8a0;box-shadow:0 3px 14px #52230c50}
+.brand small{color:#ffe5ba}.brand h1{color:#fff3d8}
+.metric b{color:#ffecd0}.metric:first-child b{color:#bdf4bd}
+.minor{background:#843839ed;color:#fff1d8;border-color:#f2d5a59c;box-shadow:0 2px 3px #54241935}
+.minor:hover{background:#a54a45}
+.panel{--text:#49251d;--muted:#643a2d;--gold:#8c382e;--red:#a82029;
+ color:var(--text);background:linear-gradient(135deg,rgba(255,241,216,.88),rgba(250,222,182,.73));border-color:#ffe2ab;
+ box-shadow:0 4px 14px #532c1640;backdrop-filter:none}
+.sequence-heading h2,.sequence-heading .progress b,.dish-title h2{color:#682f28}
+.category{color:#7b352b;background:#fff4ddc9;border-color:#c88952a8}
+.tier{color:#35552c;background:#fff4dcbd}
+.tier[data-tier="1"]{color:#286077}.tier[data-tier="2"]{color:#68419b}.tier[data-tier="3"]{color:#8d5108}.tier[data-tier="4"]{color:#a03248}
+.dish-time{color:#7d372c}.dish-clock .time-bar,.panel .time-bar{background:#8d4c3050}
+.dish-clock .time-bar i{background:linear-gradient(90deg,#af6b25,#dc9e3d)}
+.dish-clock.urgent .time-bar i{background:#bd2936}
+.sequence .cue{background:#fff6e2a8;border-color:#c4834988;box-shadow:0 2px 4px #80472b22}
+.sequence .cue.active{background:#fff0cbbb;border:2px solid #b14b26;box-shadow:0 0 12px #fff5bf}
+.sequence .cue.active:after{background:#a43f25}
+.sequence .cue.done{background:#d8e4b4b0;border-color:#56864e;opacity:.6}
+.sequence .cue.done:after{color:#35552c}
+.sequence .cue .cue-key,.tools .hand .action .key{background:#712d30ed;border-color:#fbdca9a6;color:#fff}
+.footer{background:linear-gradient(90deg,#722c30e6,#91483ae0);border-color:#f2cd8b}
+.feedback-text{color:#fff0d7}.feedback-text.success{color:#c9f6c1}.feedback-text.failure{color:#ffc8c0}
+.tools .hand .action{background:#7c2c32dd;border-color:#ffdb9b;box-shadow:0 3px 0 #632d1e,0 4px 10px #4a241f55}
+.tools .hand .action .name{background:#672629ec;color:#fff4df}
+.companion img{filter:drop-shadow(0 7px 5px #5c2e1e65)}
+.modal-bg{background:#32140e65;backdrop-filter:blur(2px)}
+.modal{background:linear-gradient(150deg,#fff1d9,#f1cca0);border-color:#fff2ca;color:#542e24;--muted:#764834;--gold:#87402f;--line:#ba7c4e99}
+.modal h2{color:#762b32}.modal .kicker{color:#8a4430}.modal .intro{color:#64372a}
+.modal .primary{background:linear-gradient(#ad4448,#862b36);color:#fff4df;border-color:#f4ca88;box-shadow:0 3px 0 #62242a}
+.modal .primary:hover{background:linear-gradient(#c75c57,#9c3440)}
+.modal .result-item{background:#fff7e6b8;border-color:#c58e59;color:#542e24}
+.modal .result-item b{color:#87402f}
+
 </style>
 </head>
 <body>
-<img class="scene-bg" id="scene-bg" alt="" draggable="false">
+<div class="scene-bg" id="scene-bg" aria-hidden="true"></div>
 <main class="app">
 <header class="top">
 <div class="brand"><small>絨語祕境　聖誕活動</small><h1>聖誕大餐</h1></div>
@@ -239,7 +284,7 @@
 </nav>
 </main>
 <div class="modal-bg" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
-<script src="frontend/christmas-rules-193.js?v=0.18.14"></script>
+<script src="frontend/christmas-rules-193.js?v=0.18.15"></script>
 <script>
 "use strict";
 const ACTIONS=["煎","煮","炒","炸","沖泡","備料","調湯","燉煮","調飲"].map((name,art)=>({name,art}));
@@ -258,7 +303,7 @@ const FOOD=[
 ["香濃肉醬麵",3,0,2],["奶油蔬菜湯",3,1,2],["蛋包飯",3,2,1],["蒸香肉包",3,3,1],["奶油魚肉濃湯",3,4,3],["彩蔬炒肉",3,5,2],
 ["綜合蔬菜沙拉",4,0,0],["鮮蔬三明治",4,1,1],["特製拉麵",4,2,3],["聖誕暖心火鍋",4,3,4],["黃金焗烤",4,4,3],["水果塔",4,5,4],["聖誕水果飲",5,0,1],["甜點午茶套餐",5,1,3]
 ].map(([name,row,col,tier],id)=>({name,row,col,tier,id}));
-const ART={"food":["assets/christmas193/cooking/food-00.webp?v=0.18.14","assets/christmas193/cooking/food-01.webp?v=0.18.14","assets/christmas193/cooking/food-02.webp?v=0.18.14","assets/christmas193/cooking/food-03.webp?v=0.18.14","assets/christmas193/cooking/food-04.webp?v=0.18.14","assets/christmas193/cooking/food-05.webp?v=0.18.14","assets/christmas193/cooking/food-06.webp?v=0.18.14","assets/christmas193/cooking/food-07.webp?v=0.18.14","assets/christmas193/cooking/food-08.webp?v=0.18.14","assets/christmas193/cooking/food-09.webp?v=0.18.14","assets/christmas193/cooking/food-10.webp?v=0.18.14","assets/christmas193/cooking/food-11.webp?v=0.18.14","assets/christmas193/cooking/food-12.webp?v=0.18.14","assets/christmas193/cooking/food-13.webp?v=0.18.14","assets/christmas193/cooking/food-14.webp?v=0.18.14","assets/christmas193/cooking/food-15.webp?v=0.18.14","assets/christmas193/cooking/food-16.webp?v=0.18.14","assets/christmas193/cooking/food-17.webp?v=0.18.14","assets/christmas193/cooking/food-18.webp?v=0.18.14","assets/christmas193/cooking/food-19.webp?v=0.18.14","assets/christmas193/cooking/food-20.webp?v=0.18.14","assets/christmas193/cooking/food-21.webp?v=0.18.14","assets/christmas193/cooking/food-22.webp?v=0.18.14","assets/christmas193/cooking/food-23.webp?v=0.18.14","assets/christmas193/cooking/food-24.webp?v=0.18.14","assets/christmas193/cooking/food-25.webp?v=0.18.14","assets/christmas193/cooking/food-26.webp?v=0.18.14","assets/christmas193/cooking/food-27.webp?v=0.18.14","assets/christmas193/cooking/food-28.webp?v=0.18.14","assets/christmas193/cooking/food-29.webp?v=0.18.14","assets/christmas193/cooking/food-30.webp?v=0.18.14","assets/christmas193/cooking/food-31.webp?v=0.18.14"],"actions":{"0":"assets/christmas193/cooking/action-0.webp?v=0.18.14","1":"assets/christmas193/cooking/action-1.webp?v=0.18.14","2":"assets/christmas193/cooking/action-2.webp?v=0.18.14","3":"assets/christmas193/cooking/action-3.webp?v=0.18.14","4":"assets/christmas193/cooking/action-4.webp?v=0.18.14","5":"assets/christmas193/cooking/action-5.webp?v=0.18.14","6":"assets/christmas193/cooking/action-6.webp?v=0.18.14","7":"assets/christmas193/cooking/action-7.webp?v=0.18.14","8":"assets/christmas193/cooking/action-8.webp?v=0.18.14"},"burn":"assets/christmas193/cooking/burn.webp?v=0.18.14","background":"assets/christmas193/cooking/background.webp?v=0.18.14","companion":"assets/christmas193/cooking/companion.webp?v=0.18.14"};
+const ART={"food":["assets/christmas193/cooking/food-00.webp?v=0.18.15","assets/christmas193/cooking/food-01.webp?v=0.18.15","assets/christmas193/cooking/food-02.webp?v=0.18.15","assets/christmas193/cooking/food-03.webp?v=0.18.15","assets/christmas193/cooking/food-04.webp?v=0.18.15","assets/christmas193/cooking/food-05.webp?v=0.18.15","assets/christmas193/cooking/food-06.webp?v=0.18.15","assets/christmas193/cooking/food-07.webp?v=0.18.15","assets/christmas193/cooking/food-08.webp?v=0.18.15","assets/christmas193/cooking/food-09.webp?v=0.18.15","assets/christmas193/cooking/food-10.webp?v=0.18.15","assets/christmas193/cooking/food-11.webp?v=0.18.15","assets/christmas193/cooking/food-12.webp?v=0.18.15","assets/christmas193/cooking/food-13.webp?v=0.18.15","assets/christmas193/cooking/food-14.webp?v=0.18.15","assets/christmas193/cooking/food-15.webp?v=0.18.15","assets/christmas193/cooking/food-16.webp?v=0.18.15","assets/christmas193/cooking/food-17.webp?v=0.18.15","assets/christmas193/cooking/food-18.webp?v=0.18.15","assets/christmas193/cooking/food-19.webp?v=0.18.15","assets/christmas193/cooking/food-20.webp?v=0.18.15","assets/christmas193/cooking/food-21.webp?v=0.18.15","assets/christmas193/cooking/food-22.webp?v=0.18.15","assets/christmas193/cooking/food-23.webp?v=0.18.15","assets/christmas193/cooking/food-24.webp?v=0.18.15","assets/christmas193/cooking/food-25.webp?v=0.18.15","assets/christmas193/cooking/food-26.webp?v=0.18.15","assets/christmas193/cooking/food-27.webp?v=0.18.15","assets/christmas193/cooking/food-28.webp?v=0.18.15","assets/christmas193/cooking/food-29.webp?v=0.18.15","assets/christmas193/cooking/food-30.webp?v=0.18.15","assets/christmas193/cooking/food-31.webp?v=0.18.15"],"actions":{"0":"assets/christmas193/cooking/action-0.webp?v=0.18.15","1":"assets/christmas193/cooking/action-1.webp?v=0.18.15","2":"assets/christmas193/cooking/action-2.webp?v=0.18.15","3":"assets/christmas193/cooking/action-3.webp?v=0.18.15","4":"assets/christmas193/cooking/action-4.webp?v=0.18.15","5":"assets/christmas193/cooking/action-5.webp?v=0.18.15","6":"assets/christmas193/cooking/action-6.webp?v=0.18.15","7":"assets/christmas193/cooking/action-7.webp?v=0.18.15","8":"assets/christmas193/cooking/action-8.webp?v=0.18.15"},"burn":"assets/christmas193/cooking/burn.webp?v=0.18.15","background":"assets/christmas193/cooking/background.webp?v=0.18.15","companion":"assets/christmas193/cooking/companion.webp?v=0.18.15"};
 function actionImg(a){return '<img class="art" src="'+ART.actions[a.art]+'" alt="" draggable="false">'}
 function actionKey(id){return play.activeKeys[play.activeActions.indexOf(id)]||""}
 function allButtons(){return [...$("left-hand").children,...$("right-hand").children]}
@@ -283,8 +328,70 @@ const host=window.parent!==window?window.parent.FCChristmas:null;
 const session=host?.session?.()||null;
 const ranked=!!(session?.ranked||session?.id);let seed=session?.seed||Math.floor(Math.random()*2147483645)+1,pressLog=[],startAt=0,lastPress=-100,started=false,submitted=false;
 const play={state:"ready",seconds:90,deadline:0,dishDeadline:0,cooldownUntil:0,activeActions:[],activeKeys:[],dish:null,sequence:[],index:0,success:0,fail:0,combo:0,maxCombo:0,orders:0,inventory:{},lastId:-1,raf:0};
-let soundEnabled=true,ctx=null; 
-function sfx(ok){if(!soundEnabled)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume().catch(()=>{});const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type="sine";o.frequency.setValueAtTime(ok?700:180,t);o.frequency.exponentialRampToValueAtTime(ok?430:85,t+.05);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.075)}catch{}}
+// Independent kitchen click SFX, no reliance on the parent iframe's autoplay state.
+const soundKey="fluffy_kitchen_sfx_v2";
+let soundEnabled=true,ctx=null,clickBuffer=null,decoding=false;
+const activeSoundNodes=new Set();
+try{soundEnabled=localStorage.getItem(soundKey)!=="off"}catch{}
+const clickURL="./assets/christmas193/cooking/button-click.mp3?v=0.18.15";
+let clickBytes=null;
+const clickPool=[];let clickPoolIndex=0;
+const fetchClick=fetch(clickURL).then(r=>{if(!r.ok)throw Error("click unavailable");return r.arrayBuffer()}).then(bytes=>{clickBytes=bytes;decodeClick()}).catch(()=>{});
+function decodeClick(){
+ if(!ctx||!clickBytes||decoding||clickBuffer)return;
+ decoding=true;
+ try{ctx.decodeAudioData(clickBytes.slice(0),b=>{clickBuffer=b;decoding=false},()=>{decoding=false})}catch{decoding=false}
+}
+function unlockSound(){
+ if(!soundEnabled)return;
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return;
+  if(!ctx)ctx=new C();
+  if(ctx.state!=="running")ctx.resume().catch(()=>{});
+  decodeClick();
+ }catch{}
+}
+function htmlClick(){
+ try{
+  const i=clickPoolIndex++%4;
+  const a=clickPool[i]||(clickPool[i]=new Audio(clickURL));
+  a.volume=.82;a.currentTime=0;a.play().catch(()=>{});
+ }catch{}
+}
+function oscillatorClick(failure){
+ if(!ctx)return;
+ try{
+  const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=failure?"triangle":"sine";
+  o.frequency.setValueAtTime(failure?245:940,t);
+  o.frequency.exponentialRampToValueAtTime(failure?95:410,t+.055);
+  g.gain.setValueAtTime(failure?.095:.145,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+.08);
+  o.connect(g);g.connect(ctx.destination);activeSoundNodes.add(o);o.onended=()=>activeSoundNodes.delete(o);o.start(t);o.stop(t+.085);
+ }catch{}
+}
+function clickSound(){
+ if(!soundEnabled)return;
+ unlockSound();
+ if(!ctx||ctx.state!=="running"){htmlClick();return}
+ try{
+  if(!clickBuffer){oscillatorClick(false);return}
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
+  source.buffer=clickBuffer;gain.gain.value=.82;source.connect(gain);gain.connect(ctx.destination);activeSoundNodes.add(source);source.onended=()=>activeSoundNodes.delete(source);source.start();
+ }catch{htmlClick()}
+}
+function sfx(ok){
+ if(!soundEnabled)return;
+ if(ok){clickSound();return}
+ unlockSound();oscillatorClick(true);
+}
+document.addEventListener("pointerdown",unlockSound,true);
+document.addEventListener("keydown",unlockSound,true);
+document.addEventListener("click",e=>{
+ const button=e.target.closest("button");
+ if(button&&!button.disabled&&!button.matches("[data-action],#sound"))clickSound();
+},true);
 function randomInt(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function fmt(total){let s=Math.max(0,Math.ceil(total));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function displayTimer(now){
@@ -342,12 +449,12 @@ function press(a){
   let t=Math.floor(performance.now()-startAt),now=startAt+t;if(t-lastPress<35||!checkTime(now))return;
   let btn=allButtons().find(b=>Number(b.dataset.action)===a);
   if(!btn||btn.disabled)return;lastPress=t;pressLog.push([t,a]);
-  btn.classList.add("pressed");setTimeout(()=>btn.classList.remove("pressed"),90);
+  btn.classList.add("pressed");setTimeout(()=>btn.classList.remove("pressed"),90);clickSound();
   if(play.sequence[play.index]!==a){failDish("按錯步驟",now);return}
   let cues=$("sequence").children;cues[play.index].classList.remove("active");cues[play.index].classList.add("done");
-  play.index++;sfx(true);if(play.index===play.sequence.length){completeDish(now)}else{cues[play.index].classList.add("active");stats()}
+  play.index++;if(play.index===play.sequence.length){completeDish(now)}else{cues[play.index].classList.add("active");stats()}
 }
-function start(seconds){if(started)return;started=true;seconds=90;pressLog=[];lastPress=-100;cancelAnimationFrame(play.raf);Object.assign(play,{state:"running",seconds,cooldownUntil:0,success:0,fail:0,combo:0,maxCombo:0,orders:0,inventory:{},lastId:-1,index:0});let now=performance.now();startAt=now;play.deadline=now+seconds*1000;$("modal").hidden=true;$("end").hidden=false;$("inventory").disabled=true;enableActions(true);feedback("開始料理！依照金色提示輸入。","",null);nextDish(now);if(soundEnabled){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{})}catch{}}play.raf=requestAnimationFrame(tick)}
+function start(seconds){if(started)return;started=true;seconds=90;pressLog=[];lastPress=-100;cancelAnimationFrame(play.raf);Object.assign(play,{state:"running",seconds,cooldownUntil:0,success:0,fail:0,combo:0,maxCombo:0,orders:0,inventory:{},lastId:-1,index:0});let now=performance.now();startAt=now;play.deadline=now+seconds*1000;$("modal").hidden=true;$("end").hidden=false;$("inventory").disabled=true;enableActions(true);feedback("開始料理！依照金色提示輸入。","",null);nextDish(now);unlockSound();play.raf=requestAnimationFrame(tick)}
 function finish(manual=false){if(play.state!=="running")return;play.state="ended";cancelAnimationFrame(play.raf);enableActions(false);$("end").hidden=true;$("inventory").disabled=true;stats();displayTimer(performance.now());showResult(manual);if(!manual&&ranked&&!submitted){submitted=true;Promise.resolve(host.finish(session.id,pressLog)).then(r=>{if(!r)return;const el=$("server-settle");if(el)el.textContent="已入庫 "+r.snow+" 片雪花｜成功 "+r.success+" 道・成功率 "+Number(r.rate).toFixed(1)+"%";}).catch(e=>{const el=$("server-settle");if(el)el.textContent="已保存結算紀錄，回活動頁可重試："+e.message;});}}
 function enableActions(enabled){for(let el of allButtons())el.disabled=!enabled}
 function openModal(html){$("modal").innerHTML='<section class="modal">'+html+'</section>';$("modal").hidden=false}
@@ -385,9 +492,11 @@ function syncMusic(){const on=musicState();$("music").textContent="音樂 "+(on?
 $("music").textContent="音樂 "+(musicState()?"開":"關");
 $("music").onclick=()=>{if(parentAudio)parentAudio.setConfig('music',musicState()?0:.35);else localMusic=!localMusic;syncMusic();};
 if(localBgm){document.addEventListener('pointerdown',syncMusic,{capture:true,once:true});document.addEventListener('keydown',syncMusic,{capture:true,once:true});document.addEventListener('visibilitychange',syncMusic);}
-$("sound").onclick=()=>{soundEnabled=!soundEnabled;$("sound").textContent="音效 "+(soundEnabled?"開":"關")};$("fullscreen").onclick=toggleFullscreen;$("end").onclick=()=>{if(play.state==="ended"){$("end").textContent="結束";$("end").hidden=true;showStart()}else if(play.state==="running"){if(confirm("提前退出不計入排行榜，也不獲得雪花。確定離開？")){failDish("提前結束",performance.now(),false);finish(true)}}};
+function syncSound(){$("sound").textContent="音效 "+(soundEnabled?"開":"關");$("sound").setAttribute("aria-pressed",String(soundEnabled))}
+syncSound();
+$("sound").onclick=()=>{soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?"on":"off")}catch{}syncSound();if(soundEnabled){unlockSound();clickSound()}else{clickPool.forEach(a=>a?.pause());for(const node of activeSoundNodes){try{node.stop()}catch{}}activeSoundNodes.clear()}};$("fullscreen").onclick=toggleFullscreen;$("end").onclick=()=>{if(play.state==="ended"){$("end").textContent="結束";$("end").hidden=true;showStart()}else if(play.state==="running"){if(confirm("提前退出不計入排行榜，也不獲得雪花。確定離開？")){failDish("提前結束",performance.now(),false);finish(true)}}};
 $("inventory").onclick=showShop;
-$("scene-bg").src=ART.background;$("companion-img").src=session?.petArt||host?.petArt?.()||ART.companion;
+$("companion-img").src=session?.petArt||host?.petArt?.()||ART.companion;
 showStart();
 </script>
 </body>
